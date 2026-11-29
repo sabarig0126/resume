@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { toAvifUrl } from '../lib/assetPreloader';
 import { triggerCrystalBurst } from '../lib/glassEffects';
 import { CloseIcon } from './NextGenIcons';
 import { PortfolioItem } from '../types/portfolio';
@@ -134,13 +135,18 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
                         className="h-full w-full object-contain"
                       />
                       <span className="pointer-events-none absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(0,0,0,0.55),0_0_0_2px_rgba(7,27,27,0.4)] sm:h-11 sm:w-11">
-                        <img
-                          src={item.badgeLogoUrl}
-                          alt={item.badgeLogoAlt ?? `${item.title} logo`}
-                          className="h-full w-full object-contain"
-                          loading="eager"
-                          decoding="async"
-                        />
+                        <picture className="contents">
+                          {toAvifUrl(item.badgeLogoUrl) && (
+                            <source srcSet={toAvifUrl(item.badgeLogoUrl)} type="image/avif" />
+                          )}
+                          <img
+                            src={item.badgeLogoUrl}
+                            alt={item.badgeLogoAlt ?? `${item.title} logo`}
+                            className="h-full w-full object-contain"
+                            loading="eager"
+                            decoding="async"
+                          />
+                        </picture>
                       </span>
                     </div>
                   </div>

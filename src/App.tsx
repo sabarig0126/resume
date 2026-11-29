@@ -32,7 +32,7 @@ import {
 } from './lib/consent';
 import { FEATURE_PATHS, updateFeatureSeo } from './lib/seo';
 import { scheduleBackgroundPrewarm } from './lib/assetPreloader';
-import { triggerCrystalBurst, triggerGlassRipple } from './lib/glassEffects';
+import { triggerGlassRipple } from './lib/glassEffects';
 import { soundEffects } from './lib/soundEffects';
 import { FeatureId, PortfolioItem } from './types/portfolio';
 

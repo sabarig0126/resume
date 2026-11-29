@@ -25,27 +25,45 @@ const MODAL_CHUNK_LOADERS = {
 
 export type ModalChunkKey = keyof typeof MODAL_CHUNK_LOADERS;
 
-export const PRIORITY_ORGANIZATION_LOGOS: readonly string[] = [
-  '/assets/organizations/infosys-springboard.webp',
-  '/assets/organizations/simplilearn-skillup.webp',
-  '/assets/organizations/tech-mahindra-foundation.webp',
-  '/assets/organizations/mongodb.webp',
-  '/assets/organizations/ecell-iit-bombay.webp',
-  '/assets/organizations/ibm-career-education.webp',
-  '/assets/organizations/tedx-srit.webp',
-  '/assets/organizations/mathworks.webp',
-  '/assets/organizations/nptel-iit-madras.webp',
-];
-
-export const ACHIEVEMENT_ASSET_URLS: readonly string[] = [
-  '/assets/organizations/nptel-iit-madras.webp',
+const AVIF_CAPABLE_PREFIXES = [
+  '/assets/certificates/thumbs/',
+  '/assets/organizations/',
   '/assets/aistudio/Watercolor_Dog-Filter_Group_Selfie_a2b3ea92.webp',
-  '/assets/organizations/sih-logo.webp',
-  '/assets/organizations/ecell-iit-bombay.webp',
-  '/assets/organizations/tedx-srit.webp',
-];
+] as const;
+
+let cachedSupportsAvif: boolean | null = null;
+
+function supportsAvifDisplay(): boolean {
+  if (cachedSupportsAvif !== null) return cachedSupportsAvif;
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    cachedSupportsAvif = canvas.toDataURL('image/avif').startsWith('data:image/avif');
+  } catch {
+    cachedSupportsAvif = false;
+  }
+  return cachedSupportsAvif;
+}
+
+export function toAvifUrl(url: string): string | undefined {
+  if (!url) return undefined;
+  if (url.endsWith('.avif')) return url;
+  const isEligible = AVIF_CAPABLE_PREFIXES.some((prefix) => url.startsWith(prefix));
+  if (!isEligible) return undefined;
+  return url.replace(/\.(webp|png|jpe?g)$/i, '.avif');
+}
+
+export function toCertificateThumbUrl(url: string): string {
+  if (!url.startsWith('/assets/certificates/') || url.includes('/thumbs/')) {
+    return url;
+  }
+  return url.replace('/assets/certificates/', '/assets/certificates/thumbs/');
+}
 
 const prefetchedChunks = new Map<string, Promise<unknown>>();
+const prefetchedLinks = new Set<string>();
 const warmedImages = new Set<string>();
 const decodedImages = new Set<string>();
 let backgroundPrewarmStarted = false;
@@ -53,6 +71,10 @@ let backgroundPrewarmStarted = false;
 interface NetworkInformationLike {
   saveData?: boolean;
   effectiveType?: string;
+}
+
+interface IdleDeadlineLike {
+  timeRemaining?: () => number;
 }
 
 function isConstrainedNetwork(): boolean {
@@ -73,6 +95,26 @@ function runLoaderOnce(key: string, loader: ChunkLoader): Promise<unknown> {
   });
   prefetchedChunks.set(key, promise);
   return promise;
+}
+
+export function injectPrefetchHint(
+  url: string,
+  asType: 'image' | 'script' | 'style' = 'image',
+  mimeType?: string
+): void {
+  if (typeof document === 'undefined' || !url || prefetchedLinks.has(url) || isConstrainedNetwork()) {
+    return;
+  }
+  prefetchedLinks.add(url);
+
+  const link = document.createElement('link');
+  link.rel = 'prefetch';
+  link.as = asType;
+  link.href = url;
+  if (mimeType) {
+    link.type = mimeType;
+  }
+  document.head.appendChild(link);
 }
 
 export function prefetchViewChunk(feature: FeatureId): void {
@@ -115,14 +157,26 @@ export function warmImage(
 ): void {
   if (typeof window === 'undefined' || !url) return;
 
+  const resolvedUrl =
+    supportsAvifDisplay() ? toAvifUrl(url) ?? url : url;
+
   const wantsDecode = Boolean(options?.decode);
-  if (warmedImages.has(url) && (!wantsDecode || decodedImages.has(url))) {
+  if (warmedImages.has(resolvedUrl) && (!wantsDecode || decodedImages.has(resolvedUrl))) {
     return;
   }
 
-  warmedImages.add(url);
+  warmedImages.add(resolvedUrl);
   if (wantsDecode) {
-    decodedImages.add(url);
+    decodedImages.add(resolvedUrl);
+  }
+
+  if (options?.priority === 'low') {
+    injectPrefetchHint(
+      resolvedUrl,
+      'image',
+      resolvedUrl.endsWith('.avif') ? 'image/avif' : resolvedUrl.endsWith('.webp') ? 'image/webp' : undefined
+    );
+    return;
   }
 
   const img = new Image();
@@ -134,11 +188,11 @@ export function warmImage(
   }
 
   img.onerror = () => {
-    warmedImages.delete(url);
-    decodedImages.delete(url);
+    warmedImages.delete(resolvedUrl);
+    decodedImages.delete(resolvedUrl);
   };
 
-  img.src = url;
+  img.src = resolvedUrl;
   if (wantsDecode && typeof img.decode === 'function') {
     void img.decode().catch(() => {
       // Fallback gracefully if image decode rejects before load
@@ -148,7 +202,7 @@ export function warmImage(
 
 export function warmImageBatch(
   urls: readonly string[],
-  options?: { decode?: boolean; limit?: number }
+  options?: { decode?: boolean; limit?: number; priority?: 'high' | 'low' | 'auto' }
 ): void {
   if (typeof window === 'undefined' || isConstrainedNetwork()) return;
 
@@ -156,22 +210,28 @@ export function warmImageBatch(
   const targetUrls = urls.slice(0, maxCount);
 
   for (const url of targetUrls) {
-    warmImage(url, { decode: options?.decode, priority: 'low' });
+    warmImage(url, {
+      decode: options?.decode,
+      priority: options?.priority ?? 'low',
+    });
   }
 }
 
-function scheduleIdleTask(task: () => void, fallbackDelayMs: number): number {
+function scheduleIdleTask(
+  task: (deadline?: IdleDeadlineLike) => void,
+  fallbackDelayMs: number
+): number {
   if (typeof window === 'undefined') return 0;
   const win = window as Window & {
     requestIdleCallback?: (
-      cb: () => void,
+      cb: (deadline: IdleDeadlineLike) => void,
       opts?: { timeout?: number }
     ) => number;
   };
   if (typeof win.requestIdleCallback === 'function') {
-    return win.requestIdleCallback(task, { timeout: fallbackDelayMs + 600 });
+    return win.requestIdleCallback(task, { timeout: fallbackDelayMs + 700 });
   }
-  return window.setTimeout(task, fallbackDelayMs);
+  return window.setTimeout(() => task(), fallbackDelayMs);
 }
 
 export function scheduleBackgroundPrewarm(): void {
@@ -184,27 +244,45 @@ export function scheduleBackgroundPrewarm(): void {
   }
   backgroundPrewarmStarted = true;
 
-  // Stage 1 (immediate idle): warm interactive modals, chatbot, top route chunks, and key audio buffers
-  scheduleIdleTask(() => {
-    soundEffects.preloadIdleBuffers();
-    prefetchModalChunk('aboutModal');
-    prefetchModalChunk('projectLightbox');
-    prefetchModalChunk('chatbot');
-    prefetchViewChunk('achievements');
-    prefetchViewChunk('skills');
-    prefetchViewChunk('certifications');
-    prefetchViewChunk('education');
-  }, 120);
+  const idleQueue: Array<() => void> = [
+    () => soundEffects.preloadIdleBuffers(),
+    () => prefetchModalChunk('chatbot'),
+    () => prefetchModalChunk('aboutModal'),
+    () => prefetchModalChunk('projectLightbox'),
+    () => prefetchViewChunk('achievements'),
+    () => prefetchViewChunk('certifications'),
+    () => prefetchViewChunk('skills'),
+    () => prefetchViewChunk('education'),
+    () => prefetchViewChunk('projects'),
+    () => prefetchViewChunk('resume'),
+    () => prefetchViewChunk('portfolioPdf'),
+    () => prefetchViewChunk('contact'),
+    () => prefetchViewChunk('privacy'),
+    () => prefetchViewChunk('terms'),
+    // Low-priority prefetch hints only for lead achievement & assistant avatar
+    () => warmImage('/assets/organizations/nptel-iit-madras.webp', { priority: 'low' }),
+  ];
 
-  // Stage 2: warm remaining navigation views + compact achievement & org logo thumbnails (~74 KB total)
-  scheduleIdleTask(() => {
-    prefetchViewChunk('projects');
-    prefetchViewChunk('resume');
-    prefetchViewChunk('portfolioPdf');
-    prefetchViewChunk('contact');
-    prefetchViewChunk('privacy');
-    prefetchViewChunk('terms');
-    warmImageBatch(ACHIEVEMENT_ASSET_URLS, { decode: true });
-    warmImageBatch(PRIORITY_ORGANIZATION_LOGOS, { decode: false });
-  }, 450);
+  let index = 0;
+  const drainQueue = (deadline?: IdleDeadlineLike) => {
+    while (index < idleQueue.length) {
+      idleQueue[index]();
+      index += 1;
+      if (
+        index < idleQueue.length &&
+        deadline?.timeRemaining &&
+        deadline.timeRemaining() <= 3
+      ) {
+        scheduleIdleTask(drainQueue, 180);
+        return;
+      }
+      // Yield between steps even when requestIdleCallback isn't supported
+      if (index < idleQueue.length && !deadline?.timeRemaining) {
+        scheduleIdleTask(drainQueue, 60);
+        return;
+      }
+    }
+  };
+
+  scheduleIdleTask(drainQueue, 180);
 }

@@ -286,17 +286,20 @@ export function Header({
               aria-expanded={isAboutOpen}
               aria-label="Open Sabarivasan G About Me Highlight Card"
               title="About Me"
-              className="touch-press group relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#F05BEA]/40 bg-[#082020]/90 shadow-[0_0_16px_-4px_rgba(240,91,234,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] transition-all duration-200 hover:border-[#C8FF27]/75 hover:shadow-[0_0_18px_-3px_rgba(200,255,39,0.5)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF27]"
+              className="touch-press group relative inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#F05BEA]/40 bg-[#082020]/90 shadow-[0_0_16px_-4px_rgba(240,91,234,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] transition-all duration-200 hover:border-[#C8FF27]/75 hover:shadow-[0_0_18px_-3px_rgba(200,255,39,0.5)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF27]"
             >
-              <img
-                src="/assets/portal-logo.png"
-                alt="Sabarivasan G portfolio portal emblem"
-                width={28}
-                height={28}
-                decoding="async"
-                draggable={false}
-                className="header-logo-pulse h-7 w-7 object-contain drop-shadow-[0_0_8px_rgba(34,211,238,0.45)] transition-transform duration-200 group-hover:scale-105"
-              />
+              <picture className="contents">
+                <source srcSet="/assets/portal-logo.webp" type="image/webp" />
+                <img
+                  src="/assets/portal-logo.png"
+                  alt="Sabarivasan G portfolio portal emblem"
+                  width={28}
+                  height={28}
+                  decoding="async"
+                  draggable={false}
+                  className="header-logo-pulse h-7 w-7 object-contain drop-shadow-[0_0_8px_rgba(34,211,238,0.45)] transition-transform duration-200 group-hover:scale-105"
+                />
+              </picture>
             </motion.button>
 
             <span

@@ -6,6 +6,7 @@ import {
   TECHNICAL_SKILLS,
 } from '../../data/projects';
 import { AnimatedCounter } from '../AnimatedCounter';
+import { GlassCard } from '../GlassCard';
 import { TiltCard } from '../TiltCard';
 
 export function SkillsView() {
@@ -73,7 +74,7 @@ export function SkillsView() {
         </div>
       </div>
 
-      <div className="mt-8 border-t border-white/10 pt-7 sm:mt-10 sm:pt-9">
+      <div className="below-fold-defer mt-8 border-t border-white/10 pt-7 sm:mt-10 sm:pt-9">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="font-road-rage text-2xl font-normal tracking-wide text-[#FF4D4D] sm:text-3xl">
             Professional &amp; Soft Skills
@@ -82,35 +83,39 @@ export function SkillsView() {
             <AnimatedCounter value={SOFT_SKILLS.length} /> Core Competencies
           </span>
         </div>
-        <div className="mt-4 grid grid-cols-1 gap-3.5 sm:mt-5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-          {SOFT_SKILLS.map((skill, idx) => (
-            <motion.div
-              key={skill}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.08,
-                delay: 0.02 + idx * 0.008,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="h-full"
-            >
-              <TiltCard
-                maxTiltDeg={4.5}
-                glowColor={idx % 2 === 0 ? 'lime' : 'pink'}
-                className="glass-surface glass-interactive flex h-full items-center gap-3.5 rounded-xl px-5 py-4 font-kalam text-[15px] font-normal text-[#FFFFFF] sm:py-4.5 sm:text-base"
-              >
-                <span className="font-kalam text-xs font-bold text-[#C8FF27] tabular-nums sm:text-sm">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <span>{skill}</span>
-              </TiltCard>
-            </motion.div>
-          ))}
-        </div>
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: 0.08,
+            delay: 0.02,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className="mt-4 sm:mt-5"
+        >
+          <GlassCard
+            interactive
+            accent="lime"
+            className="rounded-2xl p-5 sm:p-7"
+          >
+            <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4 lg:grid-cols-4">
+              {SOFT_SKILLS.map((skill, idx) => (
+                <li
+                  key={skill}
+                  className="flex items-center gap-3 font-kalam text-[15px] font-normal text-[#FFFFFF] sm:text-base"
+                >
+                  <span className="font-kalam text-xs font-bold text-[#C8FF27] tabular-nums sm:text-sm">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span>{skill}</span>
+                </li>
+              ))}
+            </ul>
+          </GlassCard>
+        </motion.div>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-5 border-t border-white/10 pt-7 sm:mt-10 sm:gap-8 sm:pt-9 md:grid-cols-2">
+      <div className="below-fold-defer mt-8 grid grid-cols-1 gap-5 border-t border-white/10 pt-7 sm:mt-10 sm:gap-8 sm:pt-9 md:grid-cols-2">
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           whileInView={{ opacity: 1, y: 0 }}

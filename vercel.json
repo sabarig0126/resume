@@ -48,7 +48,7 @@
       ]
     },
     {
-      "source": "/assets/(portal-logo\\.png|og-preview\\.jpg|favicon-32x32\\.png|apple-touch-icon\\.png)",
+      "source": "/assets/(portal-logo\\.(?:avif|webp|png)|og-preview\\.jpg|favicon-32x32\\.png|apple-touch-icon\\.png)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -183,7 +183,7 @@ async function startServer() {
         etag: true,
         lastModified: true,
         setHeaders: (res, filePath) => {
-          if (/\.(webp|png|jpe?g|svg|ico|pdf)$/i.test(filePath)) {
+          if (/\.(avif|webp|png|jpe?g|svg|ico|pdf)$/i.test(filePath)) {
             res.setHeader(
               'Cache-Control',
               'public, max-age=3600, stale-while-revalidate=86400'
@@ -224,7 +224,7 @@ async function startServer() {
             );
             return;
           }
-          if (/\.(webp|png|jpe?g|svg|ico|pdf)$/i.test(normalized)) {
+          if (/\.(avif|webp|png|jpe?g|svg|ico|pdf)$/i.test(normalized)) {
             res.setHeader(
               'Cache-Control',
               'public, max-age=604800, stale-while-revalidate=2592000'

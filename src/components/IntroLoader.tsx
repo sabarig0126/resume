@@ -424,17 +424,20 @@ export function IntroLoader({
                 <div className="portal-logo-aura" />
                 <div ref={logoDissolveRef} className="portal-logo-dissolve-wrap">
                   <div className="portal-logo-float">
-                    <img
-                      src="/assets/portal-logo.png"
-                      alt=""
-                      aria-hidden="true"
-                      width={158}
-                      height={154}
-                      loading="eager"
-                      decoding="sync"
-                      draggable={false}
-                      className="portal-logo-img"
-                    />
+                    <picture className="contents">
+                      <source srcSet="/assets/portal-logo.webp" type="image/webp" />
+                      <img
+                        src="/assets/portal-logo.png"
+                        alt=""
+                        aria-hidden="true"
+                        width={158}
+                        height={154}
+                        loading="eager"
+                        decoding="sync"
+                        draggable={false}
+                        className="portal-logo-img"
+                      />
+                    </picture>
                   </div>
                 </div>
                 <div className="portal-logo-sheen" />

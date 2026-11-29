@@ -150,7 +150,7 @@ export function OverviewView({ onNavigateFeature }: OverviewViewProps) {
         </div>
 
         {/* 4-Column Academic & Credential Summary Boxes */}
-        <SectionReveal>
+        <SectionReveal className="below-fold-defer">
         <div className="mt-8 grid grid-cols-1 gap-3.5 border-t border-white/10 pt-6 sm:mt-10 sm:grid-cols-2 sm:gap-5 sm:pt-8 lg:grid-cols-4">
           {PROOF_METRICS.map((metric, idx) => (
             <motion.div
@@ -184,7 +184,7 @@ export function OverviewView({ onNavigateFeature }: OverviewViewProps) {
         </div>
         </SectionReveal>
 
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-7 md:grid-cols-2">
+        <div className="below-fold-defer mt-6 grid grid-cols-1 gap-4 sm:mt-7 md:grid-cols-2">
           <p className="nav-hint-glass relative flex h-full w-full items-center justify-center rounded-xl px-4 py-3.5 text-center text-xs leading-relaxed text-[#FFF7ED] sm:px-6 sm:py-4 sm:text-[13.5px]">
             <span aria-hidden="true" className="nav-hint-sweep" />
             <span className="relative z-10">

@@ -108,7 +108,7 @@ export function EducationView() {
       </div>
 
       {/* Areas of Interest & Academic Learning */}
-      <SectionReveal>
+      <SectionReveal className="below-fold-defer">
       <div className="mt-8 grid flex-1 grid-cols-1 gap-8 border-t border-white/10 pt-8 sm:mt-10 sm:gap-10 sm:pt-10 lg:grid-cols-12 lg:items-stretch">
         <motion.div
           initial={{ opacity: 0, y: 6 }}

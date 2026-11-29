@@ -177,15 +177,18 @@ export function AboutMeHighlightModal({
               {/* Hero Identity Row: Enlarged App Logo Left + SABARIVASAN G Right */}
               <div className="mt-3 flex flex-row items-center gap-3.5 border-b border-white/10 pb-4 sm:mt-4 sm:gap-6 sm:pb-6">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[#F05BEA]/45 bg-gradient-to-br from-[#082020]/95 via-[#071B1B]/95 to-[#051414]/95 shadow-[0_0_28px_-6px_rgba(240,91,234,0.48),inset_0_1px_0_rgba(255,255,255,0.2)] sm:h-24 sm:w-24 md:h-28 md:w-28">
-                  <img
-                    src="/assets/portal-logo.png"
-                    alt="Sabarivasan G geometric portal emblem"
-                    width={84}
-                    height={84}
-                    decoding="async"
-                    draggable={false}
-                    className="h-11 w-11 object-contain drop-shadow-[0_0_14px_rgba(34,211,238,0.6)] sm:h-16 sm:w-16 md:h-20 md:w-20"
-                  />
+                  <picture className="contents">
+                    <source srcSet="/assets/portal-logo.webp" type="image/webp" />
+                    <img
+                      src="/assets/portal-logo.png"
+                      alt="Sabarivasan G geometric portal emblem"
+                      width={84}
+                      height={84}
+                      decoding="async"
+                      draggable={false}
+                      className="h-11 w-11 object-contain drop-shadow-[0_0_14px_rgba(34,211,238,0.6)] sm:h-16 sm:w-16 md:h-20 md:w-20"
+                    />
+                  </picture>
                 </div>
 
                 <div className="min-w-0 flex-1">

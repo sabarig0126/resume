@@ -1,28 +1,67 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { toAvifUrl } from '../lib/assetPreloader';
 import { ImageBrokenIcon } from './NextGenIcons';
 
 interface ResilientImageProps {
   src: string;
+  avifSrc?: string;
   alt: string;
   fallbackTitle: string;
   className?: string;
   loading?: 'eager' | 'lazy';
   fetchPriority?: 'high' | 'low' | 'auto';
+  width?: number;
+  height?: number;
+  deferUntilNearViewport?: boolean;
 }
 
 export function ResilientImage({
   src,
+  avifSrc,
   alt,
   fallbackTitle,
   className = '',
   loading = 'lazy',
   fetchPriority,
+  width,
+  height,
+  deferUntilNearViewport = false,
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
+  const [shouldMountImg, setShouldMountImg] = useState(
+    () => !deferUntilNearViewport || loading === 'eager'
+  );
+  const hostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setHasError(false);
-  }, [src]);
+    setShouldMountImg(!deferUntilNearViewport || loading === 'eager');
+  }, [src, deferUntilNearViewport, loading]);
+
+  useEffect(() => {
+    if (shouldMountImg) return;
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShouldMountImg(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setShouldMountImg(true);
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { rootMargin: '180px 0px 180px 0px', threshold: 0.01 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldMountImg]);
 
   if (hasError || !src) {
     return (
@@ -39,10 +78,45 @@ export function ResilientImage({
     );
   }
 
+  if (!shouldMountImg) {
+    return (
+      <div
+        ref={hostRef}
+        role="img"
+        aria-label={alt}
+        className={`bg-white/5 ${className}`}
+      />
+    );
+  }
+
+  const resolvedAvif = avifSrc ?? toAvifUrl(src);
+
+  if (resolvedAvif) {
+    return (
+      <picture className="contents">
+        <source srcSet={resolvedAvif} type="image/avif" />
+        <img
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          loading={loading}
+          fetchPriority={fetchPriority}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setHasError(true)}
+          className={className}
+        />
+      </picture>
+    );
+  }
+
   return (
     <img
       src={src}
       alt={alt}
+      width={width}
+      height={height}
       loading={loading}
       fetchPriority={fetchPriority}
       decoding="async"

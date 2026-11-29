@@ -2093,6 +2093,11 @@ button:not(:disabled):not(.touch-press):not([data-no-press="true"]):active,
   contain: layout style;
 }
 
+.below-fold-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
 @keyframes header-logo-pulse-kf {
   0%, 100% {
     opacity: 1;

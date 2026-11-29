@@ -604,13 +604,18 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                   />
 
                   {/* Fixed TV Channel Watermark Overlay (Upper-Right Inside TV Screen) */}
-                  <img
-                    src="/assets/portal-logo.png"
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    className="pointer-events-none absolute top-2.5 right-2.5 z-20 h-6 w-6 select-none object-contain opacity-55 sm:top-4 sm:right-5 sm:h-10 sm:w-10 md:top-5 md:right-6 md:h-12 md:w-12"
-                  />
+                  <picture className="contents">
+                    <source srcSet="/assets/portal-logo.webp" type="image/webp" />
+                    <img
+                      src="/assets/portal-logo.png"
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                      className="pointer-events-none absolute top-2.5 right-2.5 z-20 h-6 w-6 select-none object-contain opacity-55 sm:top-4 sm:right-5 sm:h-10 sm:w-10 md:top-5 md:right-6 md:h-12 md:w-12"
+                    />
+                  </picture>
 
                   {/* Scaled 960x540 Canonical TV Broadcast Stage (Zero Clipping / Zero Scroll) */}
                   <div

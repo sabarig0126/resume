@@ -1,4 +1,4 @@
-import { Fragment, memo, useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { Fragment, memo, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { Check, Copy } from 'lucide-react';
 import type { PrismTokenNode } from '../lib/prismSetup';
 import { triggerCrystalBurst } from '../lib/glassEffects';
@@ -405,6 +405,16 @@ function renderPrismTokenNode(node: PrismTokenNode, key: string): ReactNode {
 const CodeBlock = memo(function CodeBlock({ code, lang }: { code: string; lang: string }) {
   const [copied, setCopied] = useState(false);
   const [prismMod, setPrismMod] = useState<PrismSetupModule | null>(cachedPrismModule);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (prismMod) return;
@@ -431,7 +441,13 @@ const CodeBlock = memo(function CodeBlock({ code, lang }: { code: string; lang: 
     soundEffects.playCopy();
     triggerCrystalBurst(buttonEl, 'sparkle');
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopied(false);
+    }, 1600);
     void navigator.clipboard.writeText(code).catch(() => {
       // Ignore clipboard permission errors in restricted contexts
     });

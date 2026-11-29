@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { ArrowUpRightIcon } from '../NextGenIcons';
-import { prefetchModalChunk, warmImage } from '../../lib/assetPreloader';
+import { prefetchModalChunk, toAvifUrl, warmImage } from '../../lib/assetPreloader';
 import { PortfolioItem } from '../../types/portfolio';
 import { DomainArtwork } from '../DomainArtwork';
 import { ProjectImageReveal } from '../ProjectImageReveal';
@@ -42,6 +42,7 @@ export function AchievementsView({
                 delay: idx * 0.015,
                 ease: [0.16, 1, 0.3, 1],
               }}
+              className={idx >= 2 ? 'below-fold-defer' : undefined}
             >
               <TiltCard
                 maxTiltDeg={2.5}
@@ -93,8 +94,9 @@ export function AchievementsView({
                                   src={item.imageUrl}
                                   alt={item.imageAlt ?? item.title}
                                   fallbackTitle={item.title}
-                                  loading="eager"
-                                  fetchPriority={isLead ? 'high' : undefined}
+                                  loading={isLead ? 'eager' : 'lazy'}
+                                  fetchPriority={isLead ? 'high' : 'low'}
+                                  deferUntilNearViewport={!isLead}
                                   className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                                 />
                                 <div
@@ -103,13 +105,22 @@ export function AchievementsView({
                                 />
                                 {item.badgeLogoUrl && (
                                   <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(0,0,0,0.55),0_0_0_2px_rgba(7,27,27,0.4)] sm:h-10 sm:w-10">
-                                    <img
-                                      src={item.badgeLogoUrl}
-                                      alt={item.badgeLogoAlt ?? `${item.title} logo`}
-                                      className="h-full w-full object-contain"
-                                      loading="eager"
-                                      decoding="async"
-                                    />
+                                    <picture className="contents">
+                                      {toAvifUrl(item.badgeLogoUrl) && (
+                                        <source
+                                          srcSet={toAvifUrl(item.badgeLogoUrl)}
+                                          type="image/avif"
+                                        />
+                                      )}
+                                      <img
+                                        src={item.badgeLogoUrl}
+                                        alt={item.badgeLogoAlt ?? `${item.title} logo`}
+                                        className="h-full w-full object-contain"
+                                        loading={isLead ? 'eager' : 'lazy'}
+                                        fetchPriority={isLead ? undefined : 'low'}
+                                        decoding="async"
+                                      />
+                                    </picture>
                                   </span>
                                 )}
                               </div>
@@ -127,8 +138,9 @@ export function AchievementsView({
                                 src={item.imageUrl}
                                 alt={item.imageAlt ?? item.title}
                                 fallbackTitle={item.title}
-                                loading="eager"
-                                fetchPriority={isLead ? 'high' : undefined}
+                                loading={isLead ? 'eager' : 'lazy'}
+                                fetchPriority={isLead ? 'high' : 'low'}
+                                deferUntilNearViewport={!isLead}
                                 className={`h-full w-full transition-transform duration-500 ease-out ${
                                   item.imageUrl.includes('/assets/certificates/') ||
                                   item.imageUrl.includes('/assets/organizations/')

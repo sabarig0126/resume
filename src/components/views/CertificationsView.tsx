@@ -11,7 +11,8 @@ import {
 import { CERTIFICATES, type CertificateItem } from '../../data/certificates';
 import { PROFILE } from '../../data/projects';
 import {
-  PRIORITY_ORGANIZATION_LOGOS,
+  toAvifUrl,
+  toCertificateThumbUrl,
   warmImage,
   warmImageBatch,
 } from '../../lib/assetPreloader';
@@ -19,6 +20,7 @@ import { triggerCrystalBurst } from '../../lib/glassEffects';
 import { soundEffects } from '../../lib/soundEffects';
 import { AnimatedCounter } from '../AnimatedCounter';
 import { GlassCard } from '../GlassCard';
+import { ResilientImage } from '../ResilientImage';
 import { TiltCard } from '../TiltCard';
 
 const MAX_FILTER_LENGTH = 80;
@@ -181,8 +183,8 @@ const OrganizationCard = memo(function OrganizationCard({
 
   const handleWarmOrgCertificates = useCallback(() => {
     warmImageBatch(
-      group.certificates.map((cert) => cert.imageUrl),
-      { decode: true }
+      group.certificates.slice(0, 3).map((cert) => toCertificateThumbUrl(cert.imageUrl)),
+      { priority: 'low' }
     );
   }, [group.certificates]);
 
@@ -191,7 +193,9 @@ const OrganizationCard = memo(function OrganizationCard({
       maxTiltDeg={2.4}
       glowColor={isAccentLime ? 'lime' : 'pink'}
       scaleOnHover={1.008}
-      className="cert-grid-card glass-surface glass-interactive flex flex-col rounded-2xl"
+      className={`cert-grid-card glass-surface glass-interactive flex flex-col rounded-2xl ${
+        eager ? '' : 'below-fold-defer'
+      }`}
     >
       <button
         type="button"
@@ -210,15 +214,21 @@ const OrganizationCard = memo(function OrganizationCard({
           }`}
         >
           {logoAsset ? (
-            <img
-              src={logoAsset.src}
-              alt={logoAsset.alt}
-              width={logoAsset.width}
-              height={logoAsset.height}
-              loading={eager ? 'eager' : 'lazy'}
-              decoding="async"
-              className="max-h-full max-w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-            />
+            <picture className="contents">
+              {toAvifUrl(logoAsset.src) && (
+                <source srcSet={toAvifUrl(logoAsset.src)} type="image/avif" />
+              )}
+              <img
+                src={logoAsset.src}
+                alt={logoAsset.alt}
+                width={logoAsset.width}
+                height={logoAsset.height}
+                loading={eager ? 'eager' : 'lazy'}
+                fetchPriority={eager ? undefined : 'low'}
+                decoding="async"
+                className="max-h-full max-w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+              />
+            </picture>
           ) : (
             <div className="flex flex-col items-center justify-center gap-2 text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#C8FF27]/35 bg-[#C8FF27]/10 font-road-rage text-2xl tracking-wider text-[#FFFF00]">
@@ -282,6 +292,9 @@ const CertificateCard = memo(function CertificateCard({
   highPriority,
   onSelect,
 }: CertificateCardProps) {
+  const thumbWebp = toCertificateThumbUrl(cert.imageUrl);
+  const thumbAvif = toAvifUrl(thumbWebp);
+
   const handleWarmCertificate = useCallback(() => {
     warmImage(cert.imageUrl, { decode: true, priority: 'high' });
   }, [cert.imageUrl]);
@@ -291,7 +304,9 @@ const CertificateCard = memo(function CertificateCard({
       maxTiltDeg={2.4}
       glowColor="pink"
       scaleOnHover={1.008}
-      className="cert-grid-card glass-surface glass-interactive flex flex-col rounded-2xl"
+      className={`cert-grid-card glass-surface glass-interactive flex flex-col rounded-2xl ${
+        eager ? '' : 'below-fold-defer'
+      }`}
     >
       <button
         type="button"
@@ -304,14 +319,16 @@ const CertificateCard = memo(function CertificateCard({
         className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF27]"
       >
         <div className="relative aspect-[14/10] w-full overflow-hidden rounded-xl border border-white/15 bg-white p-1.5 shadow-inner">
-          <img
-            src={cert.imageUrl}
+          <ResilientImage
+            src={thumbWebp}
+            avifSrc={thumbAvif}
             alt={cert.alt}
-            width={1400}
-            height={1000}
+            fallbackTitle={cert.title}
+            width={640}
+            height={452}
             loading={eager ? 'eager' : 'lazy'}
-            fetchPriority={highPriority ? 'high' : undefined}
-            decoding="async"
+            fetchPriority={highPriority ? 'high' : 'low'}
+            deferUntilNearViewport={!eager}
             className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.02]"
           />
           <span
@@ -360,10 +377,6 @@ export function CertificationsView() {
   const [selectedOrgName, setSelectedOrgName] = useState<string | null>(null);
   const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
   const closeCertButtonRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    warmImageBatch(PRIORITY_ORGANIZATION_LOGOS, { decode: true });
-  }, []);
 
   const organizationGroups = useMemo(
     () => buildOrganizationGroups(CERTIFICATES),
@@ -638,7 +651,7 @@ export function CertificationsView() {
                 <CertificateCard
                   key={cert.id}
                   cert={cert}
-                  eager={idx < 6}
+                  eager={idx < 3}
                   highPriority={idx < 3}
                   onSelect={handleSelectCert}
                 />
@@ -683,7 +696,7 @@ export function CertificationsView() {
                   matchingCount={
                     normalizedQuery ? matchingCertificates.length : undefined
                   }
-                  eager
+                  eager={idx < 3}
                   isAccentLime={idx % 2 === 1}
                   onSelect={handleSelectOrg}
                 />
@@ -707,7 +720,7 @@ export function CertificationsView() {
                   <CertificateCard
                     key={cert.id}
                     cert={cert}
-                    eager={idx < 6}
+                    eager={idx < 3}
                     highPriority={idx < 3}
                     onSelect={handleSelectCert}
                   />
@@ -776,11 +789,21 @@ export function CertificationsView() {
               </div>
 
               <div className="mt-3 flex min-h-0 flex-1 items-center justify-center rounded-xl border border-white/15 bg-white p-1.5 sm:mt-4 sm:p-3">
-                <img
-                  src={selectedCert.imageUrl}
-                  alt={selectedCert.alt}
-                  className="block h-auto max-h-[calc(92dvh-12rem)] w-auto max-w-full object-contain sm:max-h-[calc(92dvh-13.5rem)]"
-                />
+                <picture className="contents">
+                  {toAvifUrl(selectedCert.imageUrl) && (
+                    <source srcSet={toAvifUrl(selectedCert.imageUrl)} type="image/avif" />
+                  )}
+                  <img
+                    src={selectedCert.imageUrl}
+                    alt={selectedCert.alt}
+                    width={1400}
+                    height={990}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="block h-auto max-h-[calc(92dvh-12rem)] w-auto max-w-full object-contain sm:max-h-[calc(92dvh-13.5rem)]"
+                  />
+                </picture>
               </div>
             </motion.div>
           </motion.div>

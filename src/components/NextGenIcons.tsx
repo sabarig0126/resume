@@ -609,33 +609,6 @@ export function ExternalPortalIcon({
   );
 }
 
-/** Download Dock — Precision Tray with Kinetic Arrow */
-export function DownloadTrayIcon({
-  strokeWidth = 1.8,
-  ...props
-}: NextGenIconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <path d="M12 4.25V14.75" />
-      <path d="M7.75 10.75L12 15.25L16.25 10.75" />
-      <path
-        d="M4.25 15.25V17.75C4.25 19 5.25 20 6.5 20H17.5C18.75 20 19.75 19 19.75 17.75V15.25"
-        fill="currentColor"
-        fillOpacity="0.1"
-      />
-    </svg>
-  );
-}
-
 /** Pagination Chevron Left — Dual-Faceted Precision Arrow */
 export function ChevronPrevIcon({
   strokeWidth = 1.9,
@@ -680,29 +653,6 @@ export function ChevronNextIcon({
   );
 }
 
-/** Zoom Out — Optical Loupe with Precision Minus */
-export function ZoomOutLensIcon({
-  strokeWidth = 1.8,
-  ...props
-}: NextGenIconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <circle cx="10.75" cy="10.75" r="7.25" fill="currentColor" fillOpacity="0.1" />
-      <path d="M8 10.75H13.5" />
-      <path d="M16.25 16.25L20.5 20.5" />
-    </svg>
-  );
-}
-
 /** Zoom In — Optical Loupe with Precision Crosshair Plus */
 export function ZoomInLensIcon({
   strokeWidth = 1.8,
@@ -722,29 +672,6 @@ export function ZoomInLensIcon({
       <circle cx="10.75" cy="10.75" r="7.25" fill="currentColor" fillOpacity="0.1" />
       <path d="M8 10.75H13.5M10.75 8V13.5" />
       <path d="M16.25 16.25L20.5 20.5" />
-    </svg>
-  );
-}
-
-/** Loading Orbital Spinner — Segmented Precision Arc */
-export function SpinnerOrbitIcon({
-  strokeWidth = 2,
-  ...props
-}: NextGenIconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <circle cx="12" cy="12" r="9" strokeOpacity="0.22" />
-      <path d="M12 3A9 9 0 0 1 21 12" />
-      <circle cx="12" cy="3" r="1.2" fill="currentColor" stroke="none" />
     </svg>
   );
 }
