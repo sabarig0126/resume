@@ -18,12 +18,12 @@ export function AchievementsView({
 }: AchievementsViewProps) {
   return (
     <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
-      <div className="shrink-0 border-b border-white/10 pb-5 sm:pb-7">
+      <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
         <div>
-          <p className="font-kalam text-xs text-[#F05BEA] tabular-nums">
+          <p className="font-kalam text-xs text-[#FFE8DD] tabular-nums">
             02 · Achievements &amp; Participation
           </p>
-          <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF4D4D] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
+          <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B3B] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
             Certifications, campus participation, and bootcamp milestones
           </h1>
         </div>
@@ -68,15 +68,15 @@ export function AchievementsView({
                       }
                     }}
                     onClick={() => onSelectItem(item)}
-                    className="touch-press flex w-full flex-col text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C8FF27] md:flex-row md:items-stretch"
+                    className="touch-press flex w-full flex-col text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E0AD9B] md:flex-row md:items-stretch"
                   >
                     {/* Left-side Subject-Matched Visual Panel with Top-Left Index Number */}
-                    <div className="relative flex w-full shrink-0 flex-col overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#071B1B]/95 via-[#051414]/98 to-[#0B2525]/92 md:w-88 lg:w-96 md:border-b-0 md:border-r md:border-[#F05BEA]/20">
+                    <div className="relative flex w-full shrink-0 flex-col overflow-hidden border-b border-white/25 bg-gradient-to-br from-[#777BAF]/72 via-[#555B91]/76 to-[#A78DBB]/68 md:w-88 lg:w-96 md:border-b-0 md:border-r md:border-white/25">
                       <span
                         className={`pointer-events-none absolute left-3.5 top-3.5 z-20 inline-flex items-center rounded-md border px-2 py-0.5 font-kalam text-xs tabular-nums tracking-wider backdrop-blur-md ${
                           isLead
-                            ? 'border-[#C8FF27]/55 bg-[#071B1B]/90 text-[#C8FF27] shadow-[0_0_16px_-4px_rgba(200,255,39,0.5)]'
-                            : 'border-[#F05BEA]/45 bg-[#071B1B]/90 text-[#F05BEA] shadow-[0_0_16px_-4px_rgba(240,91,234,0.45)]'
+                            ? 'border-[#E0AD9B]/75 bg-[#555B91]/85 text-[#FFE8DD] shadow-[0_0_16px_-4px_rgba(224,173,155,0.5)]'
+                            : 'border-[#C68F9E]/65 bg-[#555B91]/85 text-[#FFE8DD] shadow-[0_0_16px_-4px_rgba(198,143,158,0.45)]'
                         }`}
                       >
                         {item.indexNumber}
@@ -88,7 +88,7 @@ export function AchievementsView({
                       >
                         {item.imageUrl ? (
                           item.preserveFullImage ? (
-                            <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#051414]">
+                            <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#555B91]/55">
                               <div className="relative aspect-[16/9] max-h-full w-full max-w-full overflow-hidden">
                                 <ResilientImage
                                   src={item.imageUrl}
@@ -101,10 +101,10 @@ export function AchievementsView({
                                 />
                                 <div
                                   aria-hidden="true"
-                                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#051414]/35 via-transparent to-[#071B1B]/15"
+                                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#555B91]/25 via-transparent to-[#A78DBB]/15"
                                 />
                                 {item.badgeLogoUrl && (
-                                  <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(0,0,0,0.55),0_0_0_2px_rgba(7,27,27,0.4)] sm:h-10 sm:w-10">
+                                  <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(85,91,145,0.45),0_0_0_2px_rgba(255,255,255,0.45)] sm:h-10 sm:w-10">
                                     <picture className="contents">
                                       {toAvifUrl(item.badgeLogoUrl) && (
                                         <source
@@ -131,7 +131,7 @@ export function AchievementsView({
                                 item.imageUrl.includes('/assets/certificates/') ||
                                 item.imageUrl.includes('/assets/organizations/')
                                   ? 'bg-white p-3'
-                                  : 'bg-[#051414]'
+                                  : 'bg-[#555B91]/55'
                               }`}
                             >
                               <ResilientImage
@@ -152,7 +152,7 @@ export function AchievementsView({
                                 !item.imageUrl.includes('/assets/organizations/') && (
                                   <div
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#051414]/45 via-transparent to-[#071B1B]/25"
+                                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#555B91]/35 via-transparent to-[#A78DBB]/15"
                                   />
                                 )}
                             </div>
@@ -170,10 +170,10 @@ export function AchievementsView({
                     {/* Right-side Achievement Details */}
                     <div className="flex flex-1 flex-col justify-between p-5 sm:p-7">
                       <div>
-                        <div className="flex flex-wrap items-center gap-2 font-kalam text-xs text-[#A0B2B2] sm:text-[13px]">
-                          <span className="text-[#FFFFFF]/90">{item.organization}</span>
+                        <div className="flex flex-wrap items-center gap-2 font-kalam text-xs text-[#F2EAF4] sm:text-[13px]">
+                          <span className="text-[#FFFFFF]">{item.organization}</span>
                           <span aria-hidden="true">·</span>
-                          <span className="font-kalam text-[#C8FF27] tabular-nums">
+                          <span className="font-kalam text-[#FFE8DD] tabular-nums">
                             {item.timeframe}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -182,7 +182,7 @@ export function AchievementsView({
 
                         <div className="mt-2.5 flex items-start justify-between gap-3 sm:gap-4">
                           <h2
-                            className={`font-road-rage font-normal tracking-wide text-[#FF4D4D] ${
+                            className={`font-road-rage font-normal tracking-wide text-[#FF3B3B] ${
                               isLead ? 'text-3xl sm:text-[2.15rem]' : 'text-2xl sm:text-[1.85rem]'
                             }`}
                           >
@@ -190,16 +190,16 @@ export function AchievementsView({
                           </h2>
                           <ArrowUpRightIcon
                             aria-hidden="true"
-                            className="mt-1 h-4.5 w-4.5 shrink-0 text-[#A0B2B2] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#C8FF27]"
+                            className="mt-1 h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                           />
                         </div>
 
-                        <p className="mt-3 font-kalam text-sm leading-relaxed text-[#A0B2B2] sm:text-[15.5px]">
+                        <p className="mt-3 font-kalam text-sm leading-relaxed text-[#F2EAF4] sm:text-[15.5px]">
                           {item.summary}
                         </p>
                       </div>
 
-                      <div className="mt-5 border-t border-white/10 pt-3.5 font-kalam text-xs text-[#F05BEA] sm:text-[13px]">
+                      <div className="mt-5 border-t border-white/25 pt-3.5 font-kalam text-xs text-[#FFE8DD] sm:text-[13px]">
                         {item.highlights.join(' · ')}
                       </div>
                     </div>

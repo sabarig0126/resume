@@ -1,5 +1,5 @@
 import { Fragment, memo, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { CheckMarkIcon, CopyDocsIcon } from './NextGenIcons';
 import type { PrismTokenNode } from '../lib/prismSetup';
 import { triggerCrystalBurst } from '../lib/glassEffects';
 import { soundEffects } from '../lib/soundEffects';
@@ -170,7 +170,7 @@ function renderPlainTextWithLinks(text: string, keyPrefix: string): ReactNode[] 
           href={href}
           target={isUrl ? '_blank' : undefined}
           rel={isUrl ? 'noopener noreferrer' : undefined}
-          className="underline decoration-teal-300/70 underline-offset-2 text-teal-200 hover:text-emerald-300 break-all"
+          className="underline decoration-[#E0AD9B]/80 underline-offset-2 text-[#FFE8DD] hover:text-white break-all"
         >
           {token}
         </a>
@@ -228,7 +228,7 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
       nodes.push(
         <code
           key={tokenKey}
-          className="rounded bg-black/40 border border-teal-300/20 px-1.5 py-0.5 font-['ui-monospace',SFMono-Regular,Menlo,Monaco,Consolas,monospace] text-[11.5px] text-emerald-200"
+          className="rounded bg-[#464B7A]/80 border border-white/30 px-1.5 py-0.5 font-['ui-monospace',SFMono-Regular,Menlo,Monaco,Consolas,monospace] text-[11.5px] text-[#FFE8DD]"
         >
           {token.slice(1, -1)}
         </code>
@@ -246,7 +246,7 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
               href={safeUrl}
               target={isExternal ? '_blank' : undefined}
               rel={isExternal ? 'noopener noreferrer' : undefined}
-              className="underline decoration-teal-300/70 underline-offset-2 text-teal-200 hover:text-emerald-300 break-words"
+              className="underline decoration-[#E0AD9B]/80 underline-offset-2 text-[#FFE8DD] hover:text-white break-words"
             >
               {renderInlineMarkdown(label, `${tokenKey}-lbl`)}
             </a>
@@ -284,7 +284,7 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
       (token.startsWith('_') && token.endsWith('_') && token.length > 2)
     ) {
       nodes.push(
-        <em key={tokenKey} className="italic text-teal-100">
+        <em key={tokenKey} className="italic text-[#FFE8DD]">
           {renderInlineMarkdown(token.slice(1, -1), `${tokenKey}-i`)}
         </em>
       );
@@ -316,45 +316,45 @@ const HR_RE = /^(?:-{3,}|\*{3,}|_{3,})$/;
 const FENCE_RE = /^```([a-zA-Z0-9_+-]*)\s*$/;
 
 const TOKEN_COLOR_MAP: Record<string, string> = {
-  comment: 'text-teal-400/65 italic',
-  prolog: 'text-teal-400/65 italic',
-  doctype: 'text-teal-400/65 italic',
-  cdata: 'text-teal-400/65 italic',
-  punctuation: 'text-teal-200/75',
-  keyword: 'text-fuchsia-300 font-medium',
-  atrule: 'text-fuchsia-300 font-medium',
-  important: 'text-fuchsia-300 font-semibold',
-  rule: 'text-fuchsia-300 font-medium',
-  builtin: 'text-cyan-300',
-  'class-name': 'text-cyan-300',
-  'type-definition': 'text-cyan-300',
-  namespace: 'text-cyan-200',
-  function: 'text-sky-300',
-  method: 'text-sky-300',
-  'function-variable': 'text-sky-300',
-  string: 'text-emerald-300',
-  char: 'text-emerald-300',
-  'template-string': 'text-emerald-300',
-  'string-interpolation': 'text-emerald-300',
-  'attr-value': 'text-emerald-300',
-  regex: 'text-emerald-200',
-  number: 'text-amber-300',
-  boolean: 'text-amber-300',
-  constant: 'text-amber-300',
-  symbol: 'text-amber-300',
-  operator: 'text-teal-200',
-  entity: 'text-teal-200',
-  url: 'text-teal-200 underline',
-  property: 'text-lime-200',
-  'attr-name': 'text-lime-200',
-  variable: 'text-lime-200',
-  parameter: 'text-lime-200',
-  interpolation: 'text-amber-200',
-  decorator: 'text-pink-300',
-  annotation: 'text-pink-300',
-  tag: 'text-rose-300',
-  deleted: 'text-rose-400',
-  inserted: 'text-emerald-300',
+  comment: 'text-[#D6C7DF]/75 italic',
+  prolog: 'text-[#D6C7DF]/75 italic',
+  doctype: 'text-[#D6C7DF]/75 italic',
+  cdata: 'text-[#D6C7DF]/75 italic',
+  punctuation: 'text-white/75',
+  keyword: 'text-[#F3C9D4] font-medium',
+  atrule: 'text-[#F3C9D4] font-medium',
+  important: 'text-[#F3C9D4] font-semibold',
+  rule: 'text-[#F3C9D4] font-medium',
+  builtin: 'text-[#FFE8DD]',
+  'class-name': 'text-[#FFE8DD]',
+  'type-definition': 'text-[#FFE8DD]',
+  namespace: 'text-[#F2EAF4]',
+  function: 'text-white font-medium',
+  method: 'text-white font-medium',
+  'function-variable': 'text-white',
+  string: 'text-[#E0AD9B]',
+  char: 'text-[#E0AD9B]',
+  'template-string': 'text-[#E0AD9B]',
+  'string-interpolation': 'text-[#E0AD9B]',
+  'attr-value': 'text-[#E0AD9B]',
+  regex: 'text-[#FFE8DD]',
+  number: 'text-[#FFE8DD]',
+  boolean: 'text-[#FFE8DD]',
+  constant: 'text-[#FFE8DD]',
+  symbol: 'text-[#FFE8DD]',
+  operator: 'text-[#F2EAF4]',
+  entity: 'text-[#F2EAF4]',
+  url: 'text-[#FFE8DD] underline',
+  property: 'text-[#E8DDF2]',
+  'attr-name': 'text-[#E8DDF2]',
+  variable: 'text-[#E8DDF2]',
+  parameter: 'text-[#E8DDF2]',
+  interpolation: 'text-[#FFE8DD]',
+  decorator: 'text-[#C68F9E]',
+  annotation: 'text-[#C68F9E]',
+  tag: 'text-[#E0AD9B]',
+  deleted: 'text-[#C68F9E]',
+  inserted: 'text-[#FFE8DD]',
   bold: 'font-bold text-white',
   italic: 'italic',
 };
@@ -454,9 +454,9 @@ const CodeBlock = memo(function CodeBlock({ code, lang }: { code: string; lang: 
   };
 
   return (
-    <div className="my-1.5 overflow-hidden rounded-lg border border-teal-300/20 bg-[#031212]/95">
-      <div className="flex items-center justify-between gap-2 border-b border-teal-300/15 bg-[#020D0D]/90 px-2.5 py-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-teal-300/80">
+    <div className="my-1.5 overflow-hidden rounded-lg border border-white/30 bg-[#464B7A]/92">
+      <div className="flex items-center justify-between gap-2 border-b border-white/25 bg-[#555B91]/90 px-2.5 py-1">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#FFE8DD]">
           {displayLang}
         </span>
         <button
@@ -464,23 +464,23 @@ const CodeBlock = memo(function CodeBlock({ code, lang }: { code: string; lang: 
           data-sfx="custom"
           onClick={handleCopy}
           aria-label={copied ? 'Copied code' : 'Copy code'}
-          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-teal-200/80 transition-colors hover:bg-white/10 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-400"
+          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#F2EAF4] transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0AD9B]"
         >
           {copied ? (
             <>
-              <Check className="h-3 w-3 text-emerald-400" />
-              <span className="text-emerald-300">Copied</span>
+              <CheckMarkIcon className="h-3.5 w-3.5" />
+              <span className="text-[#FFE8DD]">Copied</span>
             </>
           ) : (
             <>
-              <Copy className="h-3 w-3" />
+              <CopyDocsIcon className="h-3.5 w-3.5" />
               <span>Copy</span>
             </>
           )}
         </button>
       </div>
       <div className="overflow-x-auto p-2.5">
-        <pre className="m-0 font-['ui-monospace',SFMono-Regular,Menlo,Monaco,Consolas,monospace] text-[11.5px] leading-relaxed text-[#E6F4F1] whitespace-pre">
+        <pre className="m-0 font-['ui-monospace',SFMono-Regular,Menlo,Monaco,Consolas,monospace] text-[11.5px] leading-relaxed text-[#FFFFFF] whitespace-pre">
           <code>
             {tokens
               ? tokens.map((tok, idx) => renderPrismTokenNode(tok, `tok-${idx}`))
@@ -511,7 +511,7 @@ function renderBlockquoteLines(quoteLines: string[], keyPrefix: string): ReactNo
   return (
     <blockquote
       key={keyPrefix}
-      className="my-1 rounded-r-lg border-l-2 border-emerald-400/75 bg-[#061D1D]/75 px-3 py-1.5 text-teal-100/95 space-y-1"
+      className="my-1 rounded-r-lg border-l-2 border-[#E0AD9B] bg-[#555B91]/55 px-3 py-1.5 text-[#F2EAF4] space-y-1"
     >
       {renderBlocks(cleaned, `${keyPrefix}-bq`)}
     </blockquote>
@@ -587,15 +587,15 @@ function renderBlocks(lines: string[], keyPrefix: string): ReactNode[] {
       blocks.push(
         <div
           key={`${keyPrefix}-tbl-${blockIdx}`}
-          className="my-1.5 w-full overflow-x-auto rounded-lg border border-teal-300/25 bg-[#041818]/85"
+          className="my-1.5 w-full overflow-x-auto rounded-lg border border-white/30 bg-[#555B91]/65"
         >
           <table className="w-full border-collapse text-[12px]">
             <thead>
-              <tr className="border-b border-teal-300/25 bg-[#0C3333]/85">
+              <tr className="border-b border-white/25 bg-[#777BAF]/75">
                 {Array.from({ length: colCount }, (_, colIdx) => (
                   <th
                     key={`th-${colIdx}`}
-                    className={`px-2.5 py-1.5 font-bold text-emerald-200 align-top ${alignClass(colIdx)}`}
+                    className={`px-2.5 py-1.5 font-bold text-[#FFE8DD] align-top ${alignClass(colIdx)}`}
                   >
                     {renderInlineMarkdown(
                       headers[colIdx] ?? '',
@@ -605,16 +605,16 @@ function renderBlocks(lines: string[], keyPrefix: string): ReactNode[] {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-teal-300/15">
+            <tbody className="divide-y divide-white/20">
               {bodyRows.map((row, rowIdx) => (
                 <tr
                   key={`tr-${rowIdx}`}
-                  className={rowIdx % 2 === 1 ? 'bg-white/[0.02]' : undefined}
+                  className={rowIdx % 2 === 1 ? 'bg-white/[0.06]' : undefined}
                 >
                   {Array.from({ length: colCount }, (_, colIdx) => (
                     <td
                       key={`td-${colIdx}`}
-                      className={`px-2.5 py-1.5 text-[#E8F6F6] align-top ${alignClass(colIdx)}`}
+                      className={`px-2.5 py-1.5 text-[#FFFFFF] align-top ${alignClass(colIdx)}`}
                     >
                       {renderInlineMarkdown(
                         row[colIdx] ?? '',
@@ -639,10 +639,10 @@ function renderBlocks(lines: string[], keyPrefix: string): ReactNode[] {
       const headingText = headingMatch[2];
       const styleClass =
         level <= 2
-          ? 'text-[14px] font-bold text-white border-b border-teal-300/15 pb-0.5'
+          ? 'text-[14px] font-bold text-white border-b border-white/25 pb-0.5'
           : level === 3
-            ? 'text-[13.5px] font-bold text-teal-100'
-            : 'text-[13px] font-semibold text-emerald-200';
+            ? 'text-[13.5px] font-bold text-[#FFE8DD]'
+            : 'text-[13px] font-semibold text-[#F2EAF4]';
       blocks.push(
         <div
           key={`${keyPrefix}-h-${blockIdx}`}
@@ -663,7 +663,7 @@ function renderBlocks(lines: string[], keyPrefix: string): ReactNode[] {
       blocks.push(
         <hr
           key={`${keyPrefix}-hr-${blockIdx}`}
-          className="my-1.5 border-teal-300/20"
+          className="my-1.5 border-white/25"
         />
       );
       i++;
@@ -698,7 +698,7 @@ function renderBlocks(lines: string[], keyPrefix: string): ReactNode[] {
       blocks.push(
         <ul
           key={`${keyPrefix}-ul-${blockIdx}`}
-          className="list-disc space-y-1 pl-4 text-[#E8F6F6]"
+          className="list-disc space-y-1 pl-4 text-[#FFFFFF]"
         >
           {items.map((item, itemIdx) => (
             <li
@@ -739,7 +739,7 @@ function renderBlocks(lines: string[], keyPrefix: string): ReactNode[] {
         <ol
           key={`${keyPrefix}-ol-${blockIdx}`}
           start={startNum !== 1 ? startNum : undefined}
-          className="list-decimal space-y-1 pl-4 text-[#E8F6F6]"
+          className="list-decimal space-y-1 pl-4 text-[#FFFFFF]"
         >
           {items.map((item, itemIdx) => (
             <li key={`oli-${itemIdx}`} className="leading-relaxed">
@@ -798,7 +798,7 @@ export const ChatMarkdown = memo(function ChatMarkdown({ content }: ChatMarkdown
   }, [content]);
 
   return (
-    <div className="space-y-2 break-words text-[13px] text-[#E8F6F6]">
+    <div className="space-y-2 break-words text-[13px] text-[#FFFFFF]">
       {renderedBlocks}
     </div>
   );

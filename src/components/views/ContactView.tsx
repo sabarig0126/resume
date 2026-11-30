@@ -3,12 +3,12 @@ import { motion } from 'motion/react';
 import {
   GitHubOctoIcon,
   LinkedInModernIcon,
-  LocationBeaconIcon,
   MailEnvelopeIcon,
   PhoneSignalIcon,
 } from '../NextGenIcons';
 import { PROFILE } from '../../data/projects';
 import { GlassCard } from '../GlassCard';
+import { Reference3DIcon } from '../Reference3DIcon';
 
 function detectMobileDevice(): boolean {
   if (typeof window === 'undefined') return false;
@@ -42,11 +42,11 @@ export function ContactView() {
 
   return (
     <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
-      <div className="shrink-0 border-b border-white/10 pb-5 sm:pb-7">
-        <p className="font-kalam text-xs text-[#F05BEA] tabular-nums">
+      <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
+        <p className="font-kalam text-xs text-[#FFE8DD] tabular-nums">
           09 · Contact &amp; Networking
         </p>
-        <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-[0.02em] text-[#FF4D4D] sm:text-5xl lg:text-[3.35rem]">
+        <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-[0.02em] text-[#FF3B3B] sm:text-5xl lg:text-[3.35rem]">
           Connect with {PROFILE.name}
         </h1>
       </div>
@@ -62,19 +62,19 @@ export function ContactView() {
           accent="pink"
           className="flex flex-1 flex-col justify-between rounded-2xl p-5 sm:p-8 lg:p-10"
         >
-          <div className="shrink-0 border-b border-white/10 pb-5 sm:pb-7">
-            <h2 className="font-caveat text-3xl font-normal tracking-wide text-[#FFFF00] sm:text-4xl">
+          <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
+            <h2 className="font-caveat text-3xl font-normal tracking-wide text-[#FFE600] sm:text-4xl">
               Direct Channels
             </h2>
-            <p className="mt-2 max-w-2xl font-kalam text-base leading-relaxed text-[#A0B2B2] sm:text-lg">
+            <p className="mt-2 max-w-2xl font-kalam text-base leading-relaxed text-[#F2EAF4] sm:text-lg">
               Direct contact details for academic and technical communication.
             </p>
           </div>
 
           <dl className="mt-6 grid flex-1 grid-cols-1 gap-4 text-sm sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:gap-7">
             <div className="glass-surface glass-interactive flex flex-col justify-between rounded-2xl p-5 sm:p-7 lg:p-8">
-              <dt className="flex items-center gap-2.5 font-kalam text-sm text-[#A0B2B2] sm:text-base">
-                <MailEnvelopeIcon className="h-4.5 w-4.5 text-[#F05BEA] sm:h-5 sm:w-5" />
+              <dt className="flex items-center gap-2.5 font-kalam text-sm text-[#F2EAF4] sm:text-base">
+                <MailEnvelopeIcon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
                 <span>Email</span>
               </dt>
               <dd className="mt-4 sm:mt-6">
@@ -98,7 +98,7 @@ export function ContactView() {
                       e.preventDefault();
                     }
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/12 bg-white/[0.05] px-4 py-2.5 break-all font-kalam text-base font-bold text-[#FFFFFF] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-1px_2px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out hover:scale-[0.97] hover:border-[#C8FF27]/55 hover:bg-white/[0.11] hover:text-[#C8FF27] hover:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),inset_0_0_10px_rgba(200,255,39,0.14),inset_0_1px_0_rgba(255,255,255,0.1)] active:scale-95 active:shadow-[inset_0_3px_8px_rgba(0,0,0,0.92)] motion-reduce:hover:scale-100 motion-reduce:active:scale-100 select-text [-webkit-user-drag:none] [-webkit-touch-callout:default] sm:px-5 sm:text-lg lg:text-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF27]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/40 bg-white/18 px-4 py-2.5 break-all font-kalam text-base font-bold text-[#FFFFFF] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.45),0_8px_20px_-6px_rgba(85,91,145,0.4)] transition-all duration-150 ease-out hover:scale-[0.98] hover:border-[#E0AD9B] hover:bg-[#E0AD9B]/28 hover:text-[#FFE8DD] active:scale-95 motion-reduce:hover:scale-100 motion-reduce:active:scale-100 select-text [-webkit-user-drag:none] [-webkit-touch-callout:default] sm:px-5 sm:text-lg lg:text-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
                 >
                   {PROFILE.email}
                 </a>
@@ -106,8 +106,8 @@ export function ContactView() {
             </div>
 
             <div className="glass-surface glass-interactive flex flex-col justify-between rounded-2xl p-5 sm:p-7 lg:p-8">
-              <dt className="flex items-center gap-2.5 font-kalam text-sm text-[#A0B2B2] sm:text-base">
-                <PhoneSignalIcon className="h-4.5 w-4.5 text-[#C8FF27] sm:h-5 sm:w-5" />
+              <dt className="flex items-center gap-2.5 font-kalam text-sm text-[#F2EAF4] sm:text-base">
+                <PhoneSignalIcon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
                 <span>Mobile</span>
               </dt>
               <dd className="mt-4 sm:mt-6">
@@ -115,7 +115,7 @@ export function ContactView() {
                   href={phoneHref}
                   target={isMobileDevice ? undefined : '_blank'}
                   rel={isMobileDevice ? undefined : 'noopener noreferrer'}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/12 bg-white/[0.05] px-4 py-2.5 font-kalam text-base font-bold text-[#FFFFFF] tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-1px_2px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out hover:scale-[0.97] hover:border-[#C8FF27]/55 hover:bg-white/[0.11] hover:text-[#C8FF27] hover:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),inset_0_0_10px_rgba(200,255,39,0.14),inset_0_1px_0_rgba(255,255,255,0.1)] active:scale-95 active:shadow-[inset_0_3px_8px_rgba(0,0,0,0.92)] motion-reduce:hover:scale-100 motion-reduce:active:scale-100 sm:px-5 sm:text-lg lg:text-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF27]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/40 bg-white/18 px-4 py-2.5 font-kalam text-base font-bold text-[#FFFFFF] tabular-nums shadow-[inset_0_1.5px_0_rgba(255,255,255,0.45),0_8px_20px_-6px_rgba(85,91,145,0.4)] transition-all duration-150 ease-out hover:scale-[0.98] hover:border-[#E0AD9B] hover:bg-[#E0AD9B]/28 hover:text-[#FFE8DD] active:scale-95 motion-reduce:hover:scale-100 motion-reduce:active:scale-100 sm:px-5 sm:text-lg lg:text-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
                 >
                   {PROFILE.mobile}
                 </a>
@@ -123,8 +123,8 @@ export function ContactView() {
             </div>
 
             <div className="glass-surface glass-interactive flex flex-col justify-between rounded-2xl p-5 sm:p-7 lg:p-8">
-              <dt className="flex items-center gap-2.5 font-kalam text-sm text-[#A0B2B2] sm:text-base">
-                <LocationBeaconIcon className="h-4.5 w-4.5 text-[#F05BEA] sm:h-5 sm:w-5" />
+              <dt className="flex items-center gap-2.5 font-kalam text-sm text-[#F2EAF4] sm:text-base">
+                <Reference3DIcon name="map-pin" className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
                 <span>Location</span>
               </dt>
               <dd className="mt-4 sm:mt-6">
@@ -132,7 +132,7 @@ export function ContactView() {
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PROFILE.location)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/12 bg-white/[0.05] px-4 py-2.5 font-kalam text-base font-bold text-[#FFFFFF] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-1px_2px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out hover:scale-[0.97] hover:border-[#C8FF27]/55 hover:bg-white/[0.11] hover:text-[#C8FF27] hover:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),inset_0_0_10px_rgba(200,255,39,0.14),inset_0_1px_0_rgba(255,255,255,0.1)] active:scale-95 active:shadow-[inset_0_3px_8px_rgba(0,0,0,0.92)] motion-reduce:hover:scale-100 motion-reduce:active:scale-100 sm:px-5 sm:text-lg lg:text-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF27]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/40 bg-white/18 px-4 py-2.5 font-kalam text-base font-bold text-[#FFFFFF] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.45),0_8px_20px_-6px_rgba(85,91,145,0.4)] transition-all duration-150 ease-out hover:scale-[0.98] hover:border-[#E0AD9B] hover:bg-[#E0AD9B]/28 hover:text-[#FFE8DD] active:scale-95 motion-reduce:hover:scale-100 motion-reduce:active:scale-100 sm:px-5 sm:text-lg lg:text-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
                 >
                   {PROFILE.location}
                 </a>
@@ -140,8 +140,8 @@ export function ContactView() {
             </div>
 
             <div className="glass-surface glass-interactive flex flex-col justify-between rounded-2xl p-5 sm:p-7 lg:p-8">
-              <dt className="flex items-center gap-2.5 font-kalam text-sm text-[#A0B2B2] sm:text-base">
-                <LinkedInModernIcon className="h-4.5 w-4.5 text-[#C8FF27] sm:h-5 sm:w-5" aria-hidden="true" />
+              <dt className="flex items-center gap-2.5 font-kalam text-sm text-[#F2EAF4] sm:text-base">
+                <LinkedInModernIcon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" aria-hidden="true" />
                 <span>LinkedIn</span>
               </dt>
               <dd className="mt-4 sm:mt-6">
@@ -149,19 +149,19 @@ export function ContactView() {
                   href={PROFILE.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/12 bg-white/[0.05] px-4 py-2.5 font-kalam text-base font-bold text-[#FFFFFF] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-1px_2px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out hover:scale-[0.97] hover:border-[#C8FF27]/55 hover:bg-white/[0.11] hover:text-[#C8FF27] hover:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),inset_0_0_10px_rgba(200,255,39,0.14),inset_0_1px_0_rgba(255,255,255,0.1)] active:scale-95 active:shadow-[inset_0_3px_8px_rgba(0,0,0,0.92)] motion-reduce:hover:scale-100 motion-reduce:active:scale-100 sm:px-5 sm:text-lg lg:text-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF27]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/40 bg-white/18 px-4 py-2.5 font-kalam text-base font-bold text-[#FFFFFF] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.45),0_8px_20px_-6px_rgba(85,91,145,0.4)] transition-all duration-150 ease-out hover:scale-[0.98] hover:border-[#E0AD9B] hover:bg-[#E0AD9B]/28 hover:text-[#FFE8DD] active:scale-95 motion-reduce:hover:scale-100 motion-reduce:active:scale-100 sm:px-5 sm:text-lg lg:text-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
                 >
                   Sabarivasan
                 </a>
               </dd>
             </div>
             <div className="glass-surface glass-interactive flex flex-col justify-between rounded-2xl p-5 sm:p-7 lg:p-8">
-              <dt className="flex items-center gap-2.5 font-kalam text-sm text-[#A0B2B2] sm:text-base">
-                <GitHubOctoIcon className="h-4.5 w-4.5 text-[#F05BEA] sm:h-5 sm:w-5" aria-hidden="true" />
+              <dt className="flex items-center gap-2.5 font-kalam text-sm text-[#F2EAF4] sm:text-base">
+                <GitHubOctoIcon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" aria-hidden="true" />
                 <span>GitHub</span>
               </dt>
               <dd className="mt-4 sm:mt-6">
-                <span className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/12 bg-white/[0.05] px-4 py-2.5 font-kalam text-base font-bold text-[#A0B2B2] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-1px_2px_rgba(0,0,0,0.45)] select-none sm:px-5 sm:text-lg lg:text-xl">
+                <span className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/30 bg-white/12 px-4 py-2.5 font-kalam text-base font-bold text-[#F2EAF4]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] select-none sm:px-5 sm:text-lg lg:text-xl">
                   GitHub (Coming Soon)
                 </span>
               </dd>

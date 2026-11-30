@@ -11,23 +11,23 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  AlertCircle,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Copy,
-  RefreshCw,
-  Send,
-  Square,
-  Trash2,
-  X,
-} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { FAQ_ITEMS, type FaqItem } from '../data/portfolioContext';
 import { triggerCrystalBurst } from '../lib/glassEffects';
 import { soundEffects } from '../lib/soundEffects';
 import { ChatMarkdown } from './ChatMarkdown';
+import {
+  AlertCircleIcon,
+  CheckMarkIcon,
+  ChevronDownIcon,
+  ChevronNextIcon,
+  CloseIcon,
+  CopyDocsIcon,
+  RefreshLoopIcon,
+  SendVectorIcon,
+  StopBlockIcon,
+  TrashBinIcon,
+} from './NextGenIcons';
 import { RobotMascot } from './RobotMascot';
 
 interface ChatMessage {
@@ -124,17 +124,17 @@ const ChatLauncher = memo(function ChatLauncher({
       aria-expanded={isOpen}
       aria-label={isOpen ? "Close Ask Sabari's Assistant" : "Open Ask Sabari's Assistant"}
       title="Ask Sabari's Assistant"
-      className="touch-press fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] rounded-full transition-transform duration-200 hover:scale-[1.02] sm:bottom-6 sm:right-6 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+      className="touch-press fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] rounded-full transition-transform duration-200 hover:scale-[1.02] sm:bottom-6 sm:right-6 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
     >
-      <span className="glass-surface glass-interactive inline-flex max-w-full items-center gap-2.5 rounded-full border border-teal-300/30 bg-[#071E1E]/92 py-1.5 pl-2 pr-4 text-left shadow-[0_14px_34px_-8px_rgba(0,0,0,0.85),0_0_24px_-6px_rgba(56,189,248,0.32)] backdrop-blur-xl hover:border-teal-300/60 sm:gap-3 sm:pr-5">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-400/50 bg-[#030914] shadow-[0_0_14px_-2px_rgba(56,189,248,0.55)] sm:h-11 sm:w-11">
+      <span className="glass-surface glass-interactive inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/45 bg-gradient-to-r from-[#555B91]/78 via-[#777BAF]/72 to-[#A78DBB]/72 py-1.5 pl-2 pr-4 text-left shadow-[0_14px_34px_-8px_rgba(44,48,88,0.52),0_0_24px_-6px_rgba(224,173,155,0.42)] backdrop-blur-xl hover:border-[#E0AD9B]/75 sm:gap-3 sm:pr-5">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/65 bg-[#555B91]/85 shadow-[0_0_14px_-2px_rgba(224,173,155,0.5)] sm:h-11 sm:w-11">
           <RobotMascot className="h-full w-full scale-105" />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[15px] font-bold leading-tight text-[#FFFF00] sm:text-base">
+          <span className="block truncate text-[15px] font-bold leading-tight text-[#FFE8DD] sm:text-base">
             Ask Sabari&apos;s Assistant
           </span>
-          <span className="block truncate text-[11.5px] italic leading-tight text-[#A0B2B2] sm:text-xs">
+          <span className="block truncate text-[11.5px] italic leading-tight text-[#F2EAF4] sm:text-xs">
             FAQ &amp; AI Chat
           </span>
         </span>
@@ -163,7 +163,7 @@ const FaqSection = memo(function FaqSection({
           transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
           className="overflow-hidden"
         >
-          <div className="rounded-xl border border-teal-300/15 bg-[#051B1B]/80 p-2 shadow-inner">
+          <div className="rounded-xl border border-white/25 bg-[#555B91]/45 p-2 shadow-inner">
             <div className="flex flex-col gap-1.5">
               {FAQ_ITEMS.map((faq) => (
                 <button
@@ -172,10 +172,10 @@ const FaqSection = memo(function FaqSection({
                   data-sfx="custom"
                   disabled={isBusy}
                   onClick={(e) => onFaqClick(faq, e.currentTarget)}
-                  className="group flex w-full items-center justify-between gap-2.5 rounded-lg border border-teal-300/18 bg-[#082424]/85 px-3 py-2 text-left text-[12.5px] font-medium text-teal-50/95 transition-all hover:border-emerald-400/50 hover:bg-emerald-500/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="group flex w-full items-center justify-between gap-2.5 rounded-lg border border-white/30 bg-white/15 px-3 py-2 text-left text-[12.5px] font-medium text-white transition-all hover:border-[#E0AD9B] hover:bg-[#E0AD9B]/28 hover:text-white disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
                 >
                   <span className="min-w-0 flex-1 break-words leading-snug">{faq.question}</span>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-teal-300/70 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-emerald-300" />
+                  <ChevronNextIcon className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </button>
               ))}
             </div>
@@ -223,7 +223,7 @@ const ChatMessageBubble = memo(function ChatMessageBubble({
         transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
         className="flex justify-end"
       >
-        <div className="max-w-[86%] overflow-hidden rounded-2xl rounded-tr-sm border border-emerald-400/35 bg-gradient-to-br from-emerald-500/24 via-emerald-500/16 to-teal-500/20 px-3.5 py-2.5 text-[13px] text-white shadow-[0_6px_18px_-8px_rgba(0,0,0,0.5)]">
+        <div className="max-w-[86%] overflow-hidden rounded-2xl rounded-tr-sm border border-white/55 bg-gradient-to-br from-[#E0AD9B]/90 via-[#C68F9E]/84 to-[#A78DBB]/80 px-3.5 py-2.5 text-[13px] font-medium text-[#232648] shadow-[0_6px_18px_-8px_rgba(44,48,88,0.38)]">
           <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed">
             {msg.content}
           </p>
@@ -239,16 +239,16 @@ const ChatMessageBubble = memo(function ChatMessageBubble({
       transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
       className="flex items-start gap-2.5 pr-2"
     >
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-400/45 bg-[#030914] shadow-[0_0_10px_-3px_rgba(56,189,248,0.45)]">
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#555B91]/85 shadow-[0_0_10px_-3px_rgba(224,173,155,0.45)]">
         <RobotMascot className="h-full w-full scale-105" />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="overflow-hidden rounded-2xl rounded-tl-sm border border-teal-300/20 bg-[#082424]/92 px-3.5 py-2.5 text-[#E8F6F6] shadow-[0_8px_22px_-10px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] break-words [overflow-wrap:anywhere]">
+        <div className="overflow-hidden rounded-2xl rounded-tl-sm border border-white/35 bg-[#555B91]/58 px-3.5 py-2.5 text-[#FFFFFF] shadow-[0_8px_22px_-10px_rgba(44,48,88,0.42),inset_0_1px_0_rgba(255,255,255,0.22)] break-words [overflow-wrap:anywhere]">
           <ChatMarkdown content={msg.content} />
           {isTypingThis && (
             <span
               aria-hidden="true"
-              className="mt-1 inline-block h-3.5 w-[2px] animate-pulse rounded-full bg-emerald-400 align-middle"
+              className="mt-1 inline-block h-3.5 w-[2px] animate-pulse rounded-full bg-[#E0AD9B] align-middle"
             />
           )}
         </div>
@@ -261,16 +261,16 @@ const ChatMessageBubble = memo(function ChatMessageBubble({
                 data-sfx="custom"
                 onClick={handleCopy}
                 aria-label={copied ? 'Response copied' : 'Copy response'}
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-teal-200/75 transition-colors hover:bg-white/10 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-400"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[#F2EAF4]/85 transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0AD9B]"
               >
                 {copied ? (
                   <>
-                    <Check className="h-3 w-3 text-emerald-400" />
-                    <span className="text-emerald-300">Copied</span>
+                    <CheckMarkIcon className="h-3.5 w-3.5" />
+                    <span className="text-[#FFE8DD]">Copied</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3 w-3" />
+                    <CopyDocsIcon className="h-3.5 w-3.5" />
                     <span>Copy</span>
                   </>
                 )}
@@ -283,9 +283,9 @@ const ChatMessageBubble = memo(function ChatMessageBubble({
                   disabled={isBusy}
                   onClick={() => onRegenerate(msg.id)}
                   aria-label="Regenerate response"
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-teal-200/75 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-400"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[#F2EAF4]/85 transition-colors hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0AD9B]"
                 >
-                  <RefreshCw className="h-3 w-3" />
+                  <RefreshLoopIcon className="h-3.5 w-3.5" />
                   <span>Regenerate</span>
                 </button>
               )}
@@ -386,7 +386,7 @@ const ChatInputForm = memo(function ChatInputForm({
     <form
       onSubmit={handleFormSubmit}
       noValidate
-      className="flex shrink-0 flex-col border-t border-teal-200/15 bg-[#041515]/95 px-3 py-2.5 sm:px-3.5"
+      className="flex shrink-0 flex-col border-t border-white/25 bg-[#555B91]/72 px-3 py-2.5 sm:px-3.5"
     >
       {/* Offscreen Honeypot for Automated Bot Detection */}
       <input
@@ -401,7 +401,7 @@ const ChatInputForm = memo(function ChatInputForm({
       />
 
       {/* Main Chat Input Row */}
-      <div className="flex items-center gap-2 rounded-2xl border border-teal-300/25 bg-[#082222]/90 py-1.5 pl-3.5 pr-1.5 shadow-inner transition-colors focus-within:border-emerald-400/70 focus-within:ring-2 focus-within:ring-emerald-400/20">
+      <div className="flex items-center gap-2 rounded-2xl border border-white/35 bg-[#555B91]/50 py-1.5 pl-3.5 pr-1.5 shadow-inner transition-colors focus-within:border-[#E0AD9B] focus-within:ring-2 focus-within:ring-[#E0AD9B]/25">
         <textarea
           ref={textareaRef}
           rows={1}
@@ -417,7 +417,7 @@ const ChatInputForm = memo(function ChatInputForm({
           aria-invalid={validationError ? true : undefined}
           aria-describedby={validationError ? 'chat-validation-error' : undefined}
           maxLength={2001}
-          className="no-scrollbar max-h-24 min-h-[36px] w-full min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] leading-[20px] text-white placeholder:text-[#9FC7C7]/85 focus:outline-none sm:text-[13px] sm:leading-[20px]"
+          className="no-scrollbar max-h-24 min-h-[36px] w-full min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] leading-[20px] text-white placeholder:text-[#F2EAF4]/75 focus:outline-none sm:text-[13px] sm:leading-[20px]"
         />
 
         {isBusy ? (
@@ -426,9 +426,9 @@ const ChatInputForm = memo(function ChatInputForm({
             onClick={onStopGenerating}
             aria-label="Stop generating"
             title="Stop generating"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-400/45 bg-rose-500/20 text-rose-200 transition-colors hover:bg-rose-500/35 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/55 bg-[#C68F9E] transition-colors hover:bg-[#C68F9E]/90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
           >
-            <Square className="h-3.5 w-3.5 fill-current" />
+            <StopBlockIcon className="h-4 w-4" />
           </button>
         ) : (
           <button
@@ -437,9 +437,9 @@ const ChatInputForm = memo(function ChatInputForm({
             disabled={!inputValue.trim()}
             aria-label="Send message"
             title="Send message"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-[#031510] shadow-[0_0_14px_-3px_rgba(16,185,129,0.65)] transition-all hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-emerald-800/35 disabled:text-teal-200/45 disabled:shadow-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-[#E0AD9B] to-[#C68F9E] text-[#2B2F57] shadow-[0_0_14px_-3px_rgba(224,173,155,0.65)] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:bg-white/20 disabled:bg-none disabled:text-white/60 disabled:opacity-45 disabled:shadow-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
           >
-            <Send className="h-3.5 w-3.5" />
+            <SendVectorIcon className="h-4.5 w-4.5" />
           </button>
         )}
       </div>
@@ -447,12 +447,12 @@ const ChatInputForm = memo(function ChatInputForm({
         <p
           id="chat-validation-error"
           role="alert"
-          className="mt-1.5 px-1 text-[11.5px] font-medium text-rose-300"
+          className="mt-1.5 px-1 text-[11.5px] font-medium text-[#FFE8DD]"
         >
           {validationError}
         </p>
       ) : (
-        <p className="mt-1 hidden px-1 text-[10.5px] text-[#8FB4B4] sm:block">
+        <p className="mt-1 hidden px-1 text-[10.5px] text-[#F2EAF4]/80 sm:block">
           Enter to send · Shift+Enter for new line
         </p>
       )}
@@ -1149,7 +1149,7 @@ export function PortfolioChatbot() {
 
   return (
     <>
-      {/* Smooth Background Blur & Subtle Dark Glassmorphism Overlay */}
+      {/* Smooth Background Blur & Subtle Liquid Glass Overlay */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -1159,7 +1159,7 @@ export function PortfolioChatbot() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-[35] pointer-events-auto bg-[#031010]/45 backdrop-blur-md"
+            className="fixed inset-0 z-[35] pointer-events-auto bg-[#555B91]/48 backdrop-blur-md"
           />
         )}
       </AnimatePresence>
@@ -1171,7 +1171,7 @@ export function PortfolioChatbot() {
         onToggle={handleOpenToggle}
       />
 
-      {/* Opened Draggable Dark Teal Glassmorphism Chatbox with Smooth Open/Close Motion */}
+      {/* Opened Draggable Liquid Glass Chatbox with Smooth Open/Close Motion */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -1197,23 +1197,23 @@ export function PortfolioChatbot() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 12 }}
               transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-teal-300/25 bg-gradient-to-b from-[#072121]/95 via-[#051919]/95 to-[#041414]/97 text-white shadow-[0_28px_72px_-14px_rgba(0,0,0,0.92),0_0_38px_-12px_rgba(45,212,191,0.32),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-2xl"
+              className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/45 bg-gradient-to-b from-[#777BAF]/82 via-[#555B91]/84 to-[#A78DBB]/80 text-white shadow-[0_28px_72px_-14px_rgba(44,48,88,0.58),0_0_38px_-12px_rgba(224,173,155,0.42),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-2xl"
             >
               {/* Draggable Header */}
               <div
                 onPointerDown={handleHeaderPointerDown}
                 style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
-                className="flex shrink-0 touch-none select-none items-center justify-between gap-2.5 border-b border-teal-200/15 bg-gradient-to-r from-[#0A2D2D]/95 via-[#072121]/95 to-[#0A2929]/95 px-3.5 py-3"
+                className="flex shrink-0 touch-none select-none items-center justify-between gap-2.5 border-b border-white/25 bg-gradient-to-r from-[#555B91]/88 via-[#777BAF]/82 to-[#A78DBB]/82 px-3.5 py-3"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-400/50 bg-[#030914] shadow-[0_0_12px_-2px_rgba(56,189,248,0.45)]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#555B91]/85 shadow-[0_0_12px_-2px_rgba(224,173,155,0.45)]">
                     <RobotMascot className="h-full w-full scale-105" />
                   </div>
                   <div className="min-w-0">
                     <h2 className="truncate font-sans text-sm font-bold leading-tight tracking-normal text-white">
                       Pearl AI 🦪
                     </h2>
-                    <p className="truncate text-[11px] leading-tight text-teal-200/85">
+                    <p className="truncate text-[11px] leading-tight text-[#F2EAF4]">
                       Sabari&apos;s Assistant · Drag header to move
                     </p>
                   </div>
@@ -1226,9 +1226,9 @@ export function PortfolioChatbot() {
                     onClick={handleClearChat}
                     aria-label="Clear chat"
                     title="Clear chat"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-teal-200/80 transition-colors hover:border-teal-300/25 hover:bg-white/10 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15 transition-colors hover:border-[#E0AD9B]/65 hover:bg-white/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <TrashBinIcon className="h-4.5 w-4.5" />
                   </button>
                   <button
                     ref={closeButtonRef}
@@ -1237,16 +1237,16 @@ export function PortfolioChatbot() {
                     onClick={(e) => handleClose(e.currentTarget)}
                     aria-label="Close chat"
                     title="Close chat"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-teal-200/80 transition-colors hover:border-teal-300/25 hover:bg-white/10 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15 transition-colors hover:border-[#E0AD9B]/65 hover:bg-white/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
                   >
-                    <X className="h-4 w-4" />
+                    <CloseIcon className="h-4.5 w-4.5" />
                   </button>
                 </div>
               </div>
 
               {/* Top FAQ Section Bar with Rotating Chevron Toggle */}
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-teal-200/15 bg-[#051B1B]/92 px-3.5 py-2">
-                <p className="text-[11.5px] font-bold tracking-wide text-teal-200/95">
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/25 bg-[#555B91]/72 px-3.5 py-2">
+                <p className="text-[11.5px] font-bold tracking-wide text-[#FFE8DD]">
                   Frequently Asked Questions
                 </p>
                 <button
@@ -1256,9 +1256,9 @@ export function PortfolioChatbot() {
                   aria-expanded={isFaqSectionOpen}
                   aria-label={isFaqSectionOpen ? 'Collapse FAQ section' : 'Expand FAQ section'}
                   title={isFaqSectionOpen ? 'Collapse FAQ section' : 'Expand FAQ section'}
-                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-teal-200/85 transition-colors hover:bg-white/10 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/25 bg-white/15 transition-colors hover:bg-white/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
                 >
-                  <ChevronDown
+                  <ChevronDownIcon
                     className={`h-4 w-4 transition-transform duration-200 ease-out ${
                       isFaqSectionOpen ? 'rotate-180' : 'rotate-0'
                     }`}
@@ -1282,10 +1282,10 @@ export function PortfolioChatbot() {
 
                 {/* Friendly Welcome Message Bubble */}
                 <div className="flex items-start gap-2.5 pr-2">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-400/45 bg-[#030914] shadow-[0_0_10px_-3px_rgba(56,189,248,0.45)]">
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#555B91]/85 shadow-[0_0_10px_-3px_rgba(224,173,155,0.45)]">
                     <RobotMascot className="h-full w-full scale-105" />
                   </div>
-                  <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-teal-300/20 bg-[#082424]/92 px-3.5 py-2.5 text-[#E8F6F6] shadow-[0_8px_22px_-10px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                  <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-white/35 bg-[#555B91]/58 px-3.5 py-2.5 text-[#FFFFFF] shadow-[0_8px_22px_-10px_rgba(44,48,88,0.42),inset_0_1px_0_rgba(255,255,255,0.22)]">
                     <p className="break-words leading-relaxed">{WELCOME_MESSAGE}</p>
                   </div>
                 </div>
@@ -1308,16 +1308,16 @@ export function PortfolioChatbot() {
                     aria-live="polite"
                     className="flex items-start gap-2.5"
                   >
-                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-400/45 bg-[#030914] shadow-[0_0_10px_-3px_rgba(56,189,248,0.45)]">
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#555B91]/85 shadow-[0_0_10px_-3px_rgba(224,173,155,0.45)]">
                       <RobotMascot className="h-full w-full scale-105" />
                     </div>
-                    <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tl-sm border border-teal-300/20 bg-[#082424]/92 px-3.5 py-2.5 text-teal-100 shadow-sm">
+                    <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tl-sm border border-white/35 bg-[#555B91]/58 px-3.5 py-2.5 text-white shadow-sm">
                       <span className="flex items-center gap-1" aria-hidden="true">
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-400 [animation-delay:-0.26s]" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-300 [animation-delay:-0.13s]" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-sky-300" />
+                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#E0AD9B] [animation-delay:-0.26s]" />
+                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#C68F9E] [animation-delay:-0.13s]" />
+                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white" />
                       </span>
-                      <span className="text-xs font-medium text-teal-200/95">
+                      <span className="text-xs font-medium text-[#FFE8DD]">
                         Thinking...
                       </span>
                     </div>
@@ -1328,10 +1328,10 @@ export function PortfolioChatbot() {
                 {errorInfo && !isBusy && (
                   <div
                     role="alert"
-                    className="rounded-xl border border-rose-400/35 bg-rose-950/55 px-3.5 py-2.5 text-xs text-rose-100 shadow-sm"
+                    className="rounded-xl border border-[#E0AD9B]/60 bg-[#555B91]/75 px-3.5 py-2.5 text-xs text-[#FFE8DD] shadow-sm"
                   >
                     <div className="flex items-start gap-2">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
+                      <AlertCircleIcon className="mt-0.5 h-4.5 w-4.5 shrink-0" />
                       <p className="min-w-0 flex-1 leading-relaxed">{errorInfo.message}</p>
                     </div>
                     <div className="mt-2.5 flex items-center gap-2 pl-6">
@@ -1339,9 +1339,9 @@ export function PortfolioChatbot() {
                         type="button"
                         data-sfx="custom"
                         onClick={handleRetry}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-1 text-[11.5px] font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/35 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/55 bg-gradient-to-r from-[#E0AD9B] to-[#C68F9E] px-2.5 py-1 text-[11.5px] font-semibold text-[#2B2F57] transition-all hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
                       >
-                        <RefreshCw className="h-3 w-3" />
+                        <RefreshLoopIcon className="h-3.5 w-3.5" />
                         <span>Retry</span>
                       </button>
                       <button
@@ -1351,7 +1351,7 @@ export function PortfolioChatbot() {
                           soundEffects.playModalClose();
                           setErrorInfo(null);
                         }}
-                        className="inline-flex items-center rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11.5px] font-medium text-rose-100/85 transition-colors hover:bg-white/10 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                        className="inline-flex items-center rounded-lg border border-white/30 bg-white/15 px-2.5 py-1 text-[11.5px] font-medium text-white transition-colors hover:bg-white/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
                       >
                         Dismiss
                       </button>

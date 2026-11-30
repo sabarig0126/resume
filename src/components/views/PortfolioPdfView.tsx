@@ -526,7 +526,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
     <section className="tv-stage-section mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between overflow-x-clip px-3 py-3 font-kalam sm:px-6 md:px-10 md:py-4">
       {/* Compact Outer Utility Bar (Preserves Portfolio PDF Links) */}
       <div className="tv-utility-bar mb-2.5 flex shrink-0 flex-wrap items-center justify-between gap-2 sm:mb-3 sm:gap-3">
-        <p className="font-kalam text-xs text-[#F05BEA] tabular-nums">
+        <p className="font-kalam text-xs text-[#FFE8DD] tabular-nums">
           08 · Portfolio Presentation
         </p>
 
@@ -535,15 +535,15 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
             href={PORTFOLIO_PDF_PATH}
             target="_blank"
             rel="noopener noreferrer"
-            className="touch-press inline-flex min-h-[38px] sm:min-h-[36px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 font-kalam text-xs font-semibold text-[#FFFFFF] transition-colors duration-200 hover:border-[#F05BEA]/65 hover:bg-[#F05BEA]/15 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF27]"
+            className="touch-press inline-flex min-h-[38px] sm:min-h-[36px] items-center gap-1.5 rounded-lg border border-white/45 bg-white/18 px-3 py-1.5 font-kalam text-xs font-semibold text-[#FFFFFF] transition-colors duration-200 hover:border-[#E0AD9B] hover:bg-[#E0AD9B]/25 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
           >
-            <ExternalPortalIcon className="h-3.5 w-3.5 text-[#F05BEA]" />
+            <ExternalPortalIcon className="h-4 w-4" />
             <span>View Portfolio</span>
           </a>
         </div>
       </div>
 
-      {/* Physical 55-Inch OLED Smart TV Display Stage (+ Compact SL TV Remote Beside the Right Side on Desktop/Laptop) */}
+      {/* Physical 55-Inch Liquid Glass Smart TV Display Stage (+ Compact SL TV Remote Beside the Right Side on Desktop/Laptop) */}
       <div
         className={`relative mx-auto my-auto flex w-full flex-col items-center ${
           isDesktop
@@ -560,7 +560,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
           {/* Ambient Wall Backlight Glow Behind TV */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 -top-4 bottom-12 -z-10 rounded-[48px] bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.14)_0%,rgba(240,91,234,0.07)_44%,transparent_72%)] blur-2xl sm:-inset-x-6"
+            className="pointer-events-none absolute inset-x-0 -top-4 bottom-12 -z-10 rounded-[48px] bg-[radial-gradient(ellipse_at_center,rgba(224,173,155,0.28)_0%,rgba(198,143,158,0.18)_44%,transparent_72%)] blur-2xl sm:-inset-x-6"
           />
 
           {/* TV Row + Flanking Prev/Next Controls */}
@@ -571,17 +571,17 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
               type="button"
               onClick={goPrevSlide}
               aria-label="Previous slide"
-              className="touch-press inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#071B1B]/90 text-[#A0B2B2] shadow-lg transition-colors duration-200 hover:border-[#C8FF27]/70 hover:text-[#C8FF27] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF27]"
+              className="touch-press inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/18 shadow-lg backdrop-blur-md transition-colors duration-200 hover:border-[#E0AD9B] hover:bg-[#E0AD9B]/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
             >
-              <ChevronPrevIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+              <ChevronPrevIcon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
             </button>
           )}
 
-          {/* Realistic OLED Television Chassis + Slim Black Bezels + Stand */}
+          {/* Realistic Liquid Glass Television Chassis + Slim Indigo Bezels + Stand */}
           <div className="tv-stage-chassis flex flex-col items-center">
-            {/* Outer Precision Metallic Rim & Slim Black Bezel */}
-            <div className="tv-chassis-metal relative w-full overflow-hidden rounded-[10px] bg-gradient-to-b from-[#343a3e] via-[#121618] to-[#050607] p-[2px] shadow-[0_32px_70px_-16px_rgba(0,0,0,0.96),0_0_0_1px_rgba(255,255,255,0.06)]">
-              <div className="tv-chassis-metal relative z-10 overflow-hidden rounded-[8px] bg-[#040607] p-[5px] sm:p-[8px] md:p-[9px]">
+            {/* Outer Precision Metallic Rim & Slim Indigo Bezel */}
+            <div className="tv-chassis-metal relative w-full overflow-hidden rounded-[14px] bg-gradient-to-b from-[#777BAF] via-[#555B91] to-[#464B7A] p-[2px] shadow-[0_32px_70px_-16px_rgba(44,48,88,0.58),0_0_0_1px_rgba(255,255,255,0.35)]">
+              <div className="tv-chassis-metal relative z-10 overflow-hidden rounded-[12px] bg-[#4A5082] p-[5px] sm:p-[8px] md:p-[9px]">
                 {/* OLED Display Panel — Strict 16:9 Inner Stage Scaled via object-fit:contain Math */}
                 <div
                   ref={screenRef}
@@ -591,16 +591,16 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                   onTouchStart={handleTouchStart}
                   onTouchEnd={handleTouchEnd}
                   onTouchCancel={handleTouchCancel}
-                  className="tv-screen-canvas relative z-10 flex touch-pan-y select-none flex-col rounded-[3px] bg-gradient-to-br from-[#082020] via-[#071B1B] to-[#041212] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
+                  className="tv-screen-canvas relative z-10 flex touch-pan-y select-none flex-col rounded-[6px] bg-gradient-to-br from-[#777BAF] via-[#555B91] to-[#6B6E9E] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.28)]"
                 >
-                  {/* Realistic Anti-Reflective OLED Screen Glass Sheen */}
+                  {/* Realistic Anti-Reflective Screen Glass Sheen */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-20 bg-[linear-gradient(122deg,rgba(255,255,255,0.045)_0%,rgba(255,255,255,0.015)_26%,transparent_50%)]"
+                    className="pointer-events-none absolute inset-0 z-20 bg-[linear-gradient(122deg,rgba(255,255,255,0.16)_0%,rgba(255,255,255,0.04)_26%,transparent_50%)]"
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
                   />
 
                   {/* Fixed TV Channel Watermark Overlay (Upper-Right Inside TV Screen) */}
@@ -643,13 +643,13 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                 </div>
 
                 {/* Slim Bottom Bezel Chin + Hardware Power LED + Sharp Metallic SL TV Logo & Standby LED */}
-                <div className="tv-chassis-metal relative z-10 flex h-[16px] items-center justify-center overflow-hidden bg-gradient-to-b from-[#0b0e10] to-[#050607] sm:h-[19px] md:h-[22px]">
+                <div className="tv-chassis-metal relative z-10 flex h-[16px] items-center justify-center overflow-hidden bg-gradient-to-b from-[#555B91] to-[#464B7A] sm:h-[19px] md:h-[22px]">
                   <span
                     aria-hidden="true"
                     className={`relative z-10 h-1.5 w-1.5 rounded-full transition-colors duration-300 ${
                       isAutoPlayActive
-                        ? 'bg-[#C8FF27]/85 shadow-[0_0_8px_rgba(200,255,39,0.8)]'
-                        : 'bg-[#C8FF27]/40 shadow-[0_0_5px_rgba(200,255,39,0.4)]'
+                        ? 'bg-[#E0AD9B] shadow-[0_0_8px_rgba(224,173,155,0.9)]'
+                        : 'bg-[#E0AD9B]/45 shadow-[0_0_5px_rgba(224,173,155,0.45)]'
                     }`}
                   />
                   <div className="pointer-events-none absolute right-2 z-10 flex items-center gap-1.5 sm:right-3 sm:gap-2">
@@ -666,7 +666,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                     <span
                       aria-hidden="true"
                       title="Standby"
-                      className="tv-standby-led h-1 w-1 rounded-full bg-red-400/90 shadow-[0_0_8px_rgba(248,113,113,0.9)] sm:h-1.5 sm:w-1.5"
+                      className="tv-standby-led h-1 w-1 rounded-full bg-[#C68F9E] shadow-[0_0_8px_rgba(224,173,155,0.9)] sm:h-1.5 sm:w-1.5"
                     />
                   </div>
                 </div>
@@ -680,12 +680,12 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
             >
               <div className="tv-stand-breathe flex w-full flex-col items-center">
                 {/* Neck */}
-                <div className="tv-stand-neck h-4 w-16 border-x border-white/[0.08] bg-gradient-to-r from-[#101416] via-[#2b3135] to-[#101416] shadow-[inset_0_4px_10px_rgba(0,0,0,0.8)] sm:h-6 sm:w-24 md:h-7 md:w-28" />
+                <div className="tv-stand-neck h-4 w-16 border-x border-white/25 bg-gradient-to-r from-[#555B91] via-[#777BAF] to-[#555B91] shadow-[inset_0_4px_10px_rgba(44,48,88,0.45)] sm:h-6 sm:w-24 md:h-7 md:w-28" />
                 {/* Flat Sculpted Pedestal Base */}
-                <div className="tv-stand-base relative z-10 h-2 w-[44%] min-w-[140px] max-w-[360px] rounded-t-[5px] rounded-b-[2px] border-t border-white/25 bg-gradient-to-b from-[#343b3f] via-[#171b1d] to-[#090b0c] shadow-[0_14px_24px_-4px_rgba(0,0,0,0.95)] sm:h-2.5 sm:min-w-[180px] md:h-3" />
+                <div className="tv-stand-base relative z-10 h-2 w-[44%] min-w-[140px] max-w-[360px] rounded-t-[5px] rounded-b-[2px] border-t border-white/45 bg-gradient-to-b from-[#A78DBB] via-[#777BAF] to-[#555B91] shadow-[0_14px_24px_-4px_rgba(44,48,88,0.55)] sm:h-2.5 sm:min-w-[180px] md:h-3" />
               </div>
               {/* Realistic Tabletop Contact Shadow */}
-              <div className="tv-stand-shadow tv-stand-shadow-breathe -mt-1 h-2.5 w-[64%] max-w-[520px] rounded-full bg-black/80 blur-md sm:h-3.5" />
+              <div className="tv-stand-shadow tv-stand-shadow-breathe -mt-1 h-2.5 w-[64%] max-w-[520px] rounded-full bg-[#555B91]/55 blur-md sm:h-3.5" />
             </div>
           </div>
 
@@ -695,16 +695,16 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
               type="button"
               onClick={goNextSlide}
               aria-label="Next slide"
-              className="touch-press inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#071B1B]/90 text-[#A0B2B2] shadow-lg transition-colors duration-200 hover:border-[#C8FF27]/70 hover:text-[#C8FF27] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF27]"
+              className="touch-press inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/18 shadow-lg backdrop-blur-md transition-colors duration-200 hover:border-[#E0AD9B] hover:bg-[#E0AD9B]/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
             >
-              <ChevronNextIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+              <ChevronNextIcon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
             </button>
           )}
           </div>
 
           {/* Tablet (Portrait & Landscape): Existing Keyboard/Swipe Hint, No Remote */}
           {isTablet && (
-            <p className="mt-2.5 text-center font-kalam text-xs text-[#A0B2B2]">
+            <p className="mt-2.5 text-center font-kalam text-xs text-[#F2EAF4]">
               {isPortrait
                 ? 'Swipe or Tap Arrows to Navigate'
                 : 'Tap Arrows or Swipe to Navigate'}
@@ -713,7 +713,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
 
           {/* Desktop / Laptop: Subtle Hint Centered Below TV Stand */}
           {isDesktop && (
-            <p className="mt-1.5 text-center font-kalam text-xs text-[#A0B2B2]">
+            <p className="mt-1.5 text-center font-kalam text-xs text-[#F2EAF4]">
               Left / Right Arrow: Navigate · Keys 0–9: Jump to Slide
             </p>
           )}
@@ -740,9 +740,9 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                     aria-live="polite"
                     className={`block text-[20px] leading-none font-light tracking-[-0.02em] tabular-nums ${
                       remoteError
-                        ? 'text-[13px] font-medium text-[#F05BEA]'
+                        ? 'text-[13px] font-medium text-[#F3C9D4]'
                         : digitBuffer
-                          ? 'text-[#C8FF27]'
+                          ? 'text-[#FFE8DD]'
                           : 'text-[#FFFFFF]'
                     }`}
                   >
@@ -751,7 +751,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                         ? `CH ${digitBuffer}_`
                         : `CH ${currentSlideHuman}`)}
                   </output>
-                  <span className="mt-0.5 block text-[9px] font-normal tracking-wide text-[#c5c9d1] tabular-nums">
+                  <span className="mt-0.5 block text-[9px] font-normal tracking-wide text-[#F2EAF4] tabular-nums">
                     {remoteError
                       ? 'Valid range 01–13'
                       : digitBuffer
@@ -775,7 +775,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                         ? 'Pause automatic slideshow playback'
                         : 'Resume automatic slideshow playback'
                     }
-                    className="mt-1 inline-flex h-[16px] items-center justify-center rounded-full border border-white/10 bg-[#25272b] px-2.5 text-[8px] font-medium tracking-[0.06em] text-[#e5e7eb] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-150 hover:scale-[0.97] hover:border-white/25 hover:text-white active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C8FF27]"
+                    className="mt-1 inline-flex h-[16px] items-center justify-center rounded-full border border-white/35 bg-[#777BAF]/75 px-2.5 text-[8px] font-medium tracking-[0.06em] text-white uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-150 hover:scale-[0.97] hover:border-[#E0AD9B] hover:text-white active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0AD9B]"
                   >
                     {isDesktopAutoPlay ? 'AUTO PLAY' : 'PAUSED'}
                   </button>
@@ -788,10 +788,10 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
               </div>
             </div>
 
-            {/* Crisp Physical Seam Between Black Glass and Brushed Anodized Metal */}
+            {/* Crisp Physical Seam Between Glass Display and Liquid Glass Metal */}
             <div aria-hidden="true" className="tv-remote-seam w-full" />
 
-            {/* Lower Brushed Dark Gunmetal Hardware Plate with Required Tactile Controls */}
+            {/* Lower Liquid Glass Metal Plate with Required Tactile Controls */}
             <div className="tv-remote-metal rounded-b-[14px] px-3 pt-2.5 pb-2.5">
               <div className="relative z-10 flex flex-col">
                 {/* 0–9 Numeric Keypad + CLEAR + ENTER */}
@@ -806,7 +806,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                         )
                       }
                       aria-label={`Slide digit ${digit}`}
-                      className="tv-remote-key inline-flex h-[24px] items-center justify-center rounded-[4px] text-[11.5px] font-medium text-[#e5e7eb] tabular-nums cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C8FF27]"
+                      className="tv-remote-key inline-flex h-[24px] items-center justify-center rounded-[4px] text-[11.5px] font-medium text-white tabular-nums cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0AD9B]"
                     >
                       {digit}
                     </button>
@@ -818,7 +818,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                       handleRemoteButtonClick(e, clearRemoteState)
                     }
                     aria-label="Clear entered slide number"
-                    className="tv-remote-key inline-flex h-[24px] items-center justify-center rounded-[4px] text-[8px] font-semibold tracking-wider text-[#F05BEA] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F05BEA]"
+                    className="tv-remote-key inline-flex h-[24px] items-center justify-center rounded-[4px] text-[8px] font-semibold tracking-wider text-[#F3C9D4] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C68F9E]"
                   >
                     CLEAR
                   </button>
@@ -829,7 +829,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                       handleRemoteButtonClick(e, () => handleDigitInput('0'))
                     }
                     aria-label="Slide digit 0"
-                    className="tv-remote-key inline-flex h-[24px] items-center justify-center rounded-[4px] text-[11.5px] font-medium text-[#e5e7eb] tabular-nums cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C8FF27]"
+                    className="tv-remote-key inline-flex h-[24px] items-center justify-center rounded-[4px] text-[11.5px] font-medium text-white tabular-nums cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0AD9B]"
                   >
                     0
                   </button>
@@ -840,14 +840,14 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                       handleRemoteButtonClick(e, handleEnterRemote)
                     }
                     aria-label="Enter to confirm slide selection"
-                    className="tv-remote-key inline-flex h-[24px] items-center justify-center rounded-[4px] text-[8px] font-semibold tracking-wider text-[#C8FF27] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C8FF27]"
+                    className="tv-remote-key inline-flex h-[24px] items-center justify-center rounded-[4px] text-[8px] font-semibold tracking-wider text-[#FFE8DD] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0AD9B]"
                   >
                     ENTER
                   </button>
                 </div>
 
                 {/* Playback & Slide Navigation Buttons */}
-                <div className="mt-2 grid grid-cols-2 gap-[5px] border-t border-black/45 pt-2">
+                <div className="mt-2 grid grid-cols-2 gap-[5px] border-t border-white/25 pt-2">
                   <button
                     type="button"
                     onClick={(e) =>
@@ -855,10 +855,10 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                     }
                     aria-pressed={isDesktopAutoPlay}
                     aria-label="Play automatic slideshow"
-                    className={`tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C8FF27] ${
+                    className={`tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0AD9B] ${
                       isDesktopAutoPlay
-                        ? 'border-[#C8FF27]/50 text-[#C8FF27]'
-                        : 'text-[#d1d5db]'
+                        ? 'border-[#E0AD9B]/75 text-[#FFE8DD]'
+                        : 'text-white/90'
                     }`}
                   >
                     <RemotePlaySolidIcon className="h-2.5 w-2.5" />
@@ -872,10 +872,10 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                     }
                     aria-pressed={!isDesktopAutoPlay}
                     aria-label="Pause automatic slideshow"
-                    className={`tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F05BEA] ${
+                    className={`tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C68F9E] ${
                       !isDesktopAutoPlay
-                        ? 'border-[#F05BEA]/50 text-[#F05BEA]'
-                        : 'text-[#d1d5db]'
+                        ? 'border-[#C68F9E]/75 text-[#F3C9D4]'
+                        : 'text-white/90'
                     }`}
                   >
                     <RemotePauseSolidIcon className="h-2.5 w-2.5" />
@@ -886,7 +886,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                     type="button"
                     onClick={(e) => handleRemoteButtonClick(e, goPrevSlide)}
                     aria-label="Previous slide"
-                    className="tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider text-[#e5e7eb] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C8FF27]"
+                    className="tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0AD9B]"
                   >
                     <RemotePrevIcon className="h-2.5 w-2.5" />
                     <span>PREV</span>
@@ -896,7 +896,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                     type="button"
                     onClick={(e) => handleRemoteButtonClick(e, goNextSlide)}
                     aria-label="Next slide"
-                    className="tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider text-[#e5e7eb] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C8FF27]"
+                    className="tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0AD9B]"
                   >
                     <span>NEXT</span>
                     <RemoteNextIcon className="h-2.5 w-2.5" />
@@ -913,8 +913,8 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
 
 function SlideHeading({ children }: { children: string }) {
   return (
-    <header className="shrink-0 border-b border-white/15 pb-3 pr-14">
-      <h1 className="font-kalam text-[2.25rem] leading-tight font-bold tracking-wide text-[#FFFF00]">
+    <header className="shrink-0 border-b border-white/25 pb-3 pr-14">
+      <h1 className="font-kalam text-[2.25rem] leading-tight font-bold tracking-wide text-[#FFFFFF]">
         {children}
       </h1>
     </header>
@@ -926,20 +926,20 @@ function renderSlideContent(index: number) {
     case 0:
       return (
         <div className="flex h-full flex-col justify-center px-2">
-          <p className="pr-14 font-kalam text-[1.05rem] font-bold tracking-[0.16em] text-[#C8FF27] uppercase">
+          <p className="pr-14 font-kalam text-[1.05rem] font-bold tracking-[0.16em] text-[#FFE8DD] uppercase">
             Department of Artificial Intelligence &amp; Data Science
           </p>
-          <h1 className="mt-3 font-kalam text-[4.35rem] leading-[1.05] font-bold tracking-wide text-[#FFFF00]">
+          <h1 className="mt-3 font-kalam text-[4.35rem] leading-[1.05] font-bold tracking-wide text-[#FFFFFF]">
             Resume
           </h1>
-          <div className="my-6 h-px w-full bg-white/15" />
+          <div className="my-6 h-px w-full bg-white/25" />
           <p className="font-kalam text-[2.25rem] leading-tight font-bold text-[#FFFFFF]">
             {PROFILE.name}
           </p>
-          <p className="mt-2 font-kalam text-[1.35rem] text-[#A0B2B2]">
+          <p className="mt-2 font-kalam text-[1.35rem] text-[#F2EAF4]">
             {PROFILE.college}
           </p>
-          <p className="mt-5 font-kalam text-[1.05rem] font-bold tracking-wide text-[#C8FF27]">
+          <p className="mt-5 font-kalam text-[1.05rem] font-bold tracking-wide text-[#FFE8DD]">
             {PROFILE.yearLabel} · Academic Year {PROFILE.academicYear}
           </p>
         </div>
@@ -954,32 +954,32 @@ function renderSlideContent(index: number) {
               <p>
                 I am Sabarivasan G, a second-year B.Tech student in Artificial Intelligence and Data Science at Sri Ramakrishna Institute of Technology.
               </p>
-              <p className="text-[#A0B2B2]">
+              <p className="text-[#F2EAF4]">
                 I am passionate about programming, data and innovation. I keep building my skills through certified courses, hands-on practice and new technologies.
               </p>
             </div>
 
-            <div className="col-span-5 flex h-full flex-col justify-center border-l border-white/15 pl-8">
-              <h2 className="font-kalam text-[1.15rem] font-bold tracking-[0.12em] text-[#C8FF27] uppercase">
+            <div className="col-span-5 flex h-full flex-col justify-center border-l border-white/25 pl-8">
+              <h2 className="font-kalam text-[1.15rem] font-bold tracking-[0.12em] text-[#FFE8DD] uppercase">
                 Personal Details
               </h2>
               <dl className="mt-4 space-y-4 font-kalam text-[1.08rem]">
                 <div>
-                  <dt className="text-sm text-[#A0B2B2]">Name</dt>
+                  <dt className="text-sm text-[#F2EAF4]">Name</dt>
                   <dd className="font-bold text-[#FFFFFF]">{PROFILE.name}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-[#A0B2B2]">Department</dt>
+                  <dt className="text-sm text-[#F2EAF4]">Department</dt>
                   <dd className="font-bold text-[#FFFFFF]">
                     Artificial Intelligence &amp; Data Science
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-[#A0B2B2]">Year</dt>
-                  <dd className="font-bold text-[#C8FF27]">{PROFILE.yearLabel}</dd>
+                  <dt className="text-sm text-[#F2EAF4]">Year</dt>
+                  <dd className="font-bold text-[#FFE8DD]">{PROFILE.yearLabel}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-[#A0B2B2]">College</dt>
+                  <dt className="text-sm text-[#F2EAF4]">College</dt>
                   <dd className="font-bold text-[#FFFFFF]">{PROFILE.college}</dd>
                 </div>
               </dl>
@@ -996,8 +996,8 @@ function renderSlideContent(index: number) {
             <p className="text-[1.85rem] leading-[1.52] text-[#FFFFFF]">
               To build a successful career in technology by applying my knowledge of programming, data analysis and mathematics to Artificial Intelligence and Data Science.
             </p>
-            <div className="h-px w-full bg-white/15" />
-            <p className="text-[1.35rem] leading-[1.6] text-[#A0B2B2]">
+            <div className="h-px w-full bg-white/25" />
+            <p className="text-[1.35rem] leading-[1.6] text-[#F2EAF4]">
               I aim to grow into a skilled professional through continuous learning, dedication and hands-on practice.
             </p>
           </div>
@@ -1010,60 +1010,60 @@ function renderSlideContent(index: number) {
           <SlideHeading>Educational Qualification</SlideHeading>
           <div className="mt-6 grid flex-1 grid-cols-2 items-stretch gap-8 py-2">
             <div className="flex flex-col justify-between">
-              <h2 className="font-kalam text-[1.45rem] font-bold text-[#C8FF27]">
+              <h2 className="font-kalam text-[1.45rem] font-bold text-[#FFE8DD]">
                 Undergraduate Education
               </h2>
               <dl className="mt-4 flex flex-1 flex-col justify-evenly font-kalam text-[1.15rem]">
                 <div>
-                  <dt className="text-[0.95rem] text-[#A0B2B2]">Degree</dt>
+                  <dt className="text-[0.95rem] text-[#F2EAF4]">Degree</dt>
                   <dd className="font-bold text-[#FFFFFF]">B.Tech</dd>
                 </div>
                 <div>
-                  <dt className="text-[0.95rem] text-[#A0B2B2]">Department</dt>
+                  <dt className="text-[0.95rem] text-[#F2EAF4]">Department</dt>
                   <dd className="font-bold text-[#FFFFFF]">
                     Artificial Intelligence &amp; Data Science
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[0.95rem] text-[#A0B2B2]">Institution</dt>
+                  <dt className="text-[0.95rem] text-[#F2EAF4]">Institution</dt>
                   <dd className="font-bold text-[#FFFFFF]">{PROFILE.college}</dd>
                 </div>
                 <div>
-                  <dt className="text-[0.95rem] text-[#A0B2B2]">Current Year</dt>
-                  <dd className="font-bold text-[#C8FF27]">{PROFILE.yearLabel}</dd>
+                  <dt className="text-[0.95rem] text-[#F2EAF4]">Current Year</dt>
+                  <dd className="font-bold text-[#FFE8DD]">{PROFILE.yearLabel}</dd>
                 </div>
               </dl>
             </div>
 
-            <div className="flex flex-col justify-between border-l border-white/15 pl-8">
-              <h2 className="font-kalam text-[1.45rem] font-bold text-[#C8FF27]">
+            <div className="flex flex-col justify-between border-l border-white/25 pl-8">
+              <h2 className="font-kalam text-[1.45rem] font-bold text-[#FFE8DD]">
                 School Education
               </h2>
               <ul className="mt-4 flex flex-1 flex-col justify-evenly font-kalam text-[1.15rem]">
                 <li className="flex items-start gap-2.5">
-                  <span aria-hidden="true" className="text-[#FFFF00]">
+                  <span aria-hidden="true" className="text-[#FFFFFF]">
                     •
                   </span>
                   <div>
                     <p className="font-bold text-[#FFFFFF]">
                       Higher Secondary -{' '}
-                      <span className="text-[#C8FF27] tabular-nums">85.5%</span>
+                      <span className="text-[#FFE8DD] tabular-nums">85.5%</span>
                     </p>
-                    <p className="mt-1.5 text-[1.02rem] leading-relaxed text-[#A0B2B2]">
+                    <p className="mt-1.5 text-[1.02rem] leading-relaxed text-[#F2EAF4]">
                       Thanappa Gounder Matric Higher Secondary School, Dharmapuri
                     </p>
                   </div>
                 </li>
-                <li className="flex items-start gap-2.5 border-t border-white/10 pt-6">
-                  <span aria-hidden="true" className="text-[#FFFF00]">
+                <li className="flex items-start gap-2.5 border-t border-white/20 pt-6">
+                  <span aria-hidden="true" className="text-[#FFFFFF]">
                     •
                   </span>
                   <div>
                     <p className="font-bold text-[#FFFFFF]">
                       SSLC –{' '}
-                      <span className="text-[#C8FF27] tabular-nums">81%</span>
+                      <span className="text-[#FFE8DD] tabular-nums">81%</span>
                     </p>
-                    <p className="mt-1.5 text-[1.02rem] leading-relaxed text-[#A0B2B2]">
+                    <p className="mt-1.5 text-[1.02rem] leading-relaxed text-[#F2EAF4]">
                       Thanappa Gounder Matric Higher Secondary School, Dharmapuri
                     </p>
                   </div>
@@ -1079,8 +1079,8 @@ function renderSlideContent(index: number) {
         <div className="flex h-full flex-col">
           <SlideHeading>Technical Skills</SlideHeading>
           <div className="mt-6 grid flex-1 grid-cols-2 grid-rows-2 items-stretch gap-x-10 gap-y-6 py-2">
-            <div className="flex flex-col justify-center border-b border-white/10 pb-4">
-              <h2 className="font-kalam text-[1.4rem] font-bold text-[#C8FF27]">
+            <div className="flex flex-col justify-center border-b border-white/20 pb-4">
+              <h2 className="font-kalam text-[1.4rem] font-bold text-[#FFE8DD]">
                 Programming Languages
               </h2>
               <ul className="mt-2.5 space-y-2 font-kalam text-[1.18rem] text-[#FFFFFF]">
@@ -1089,8 +1089,8 @@ function renderSlideContent(index: number) {
               </ul>
             </div>
 
-            <div className="flex flex-col justify-center border-b border-white/10 pb-4">
-              <h2 className="font-kalam text-[1.4rem] font-bold text-[#C8FF27]">
+            <div className="flex flex-col justify-center border-b border-white/20 pb-4">
+              <h2 className="font-kalam text-[1.4rem] font-bold text-[#FFE8DD]">
                 Database Technologies
               </h2>
               <ul className="mt-2.5 space-y-1.5 font-kalam text-[1.18rem] text-[#FFFFFF]">
@@ -1101,7 +1101,7 @@ function renderSlideContent(index: number) {
             </div>
 
             <div className="flex flex-col justify-center">
-              <h2 className="font-kalam text-[1.4rem] font-bold text-[#C8FF27]">
+              <h2 className="font-kalam text-[1.4rem] font-bold text-[#FFE8DD]">
                 Technical Tools
               </h2>
               <ul className="mt-2.5 space-y-2 font-kalam text-[1.18rem] text-[#FFFFFF]">
@@ -1111,7 +1111,7 @@ function renderSlideContent(index: number) {
             </div>
 
             <div className="flex flex-col justify-center">
-              <h2 className="font-kalam text-[1.4rem] font-bold text-[#C8FF27]">
+              <h2 className="font-kalam text-[1.4rem] font-bold text-[#FFE8DD]">
                 Technical Knowledge
               </h2>
               <ul className="mt-2.5 space-y-2 font-kalam text-[1.15rem] leading-snug text-[#FFFFFF]">
@@ -1140,9 +1140,9 @@ function renderSlideContent(index: number) {
             ].map((skill) => (
               <div
                 key={skill}
-                className="flex items-center gap-3 border-b border-white/10 py-2 font-kalam text-[1.32rem] text-[#FFFFFF]"
+                className="flex items-center gap-3 border-b border-white/20 py-2 font-kalam text-[1.32rem] text-[#FFFFFF]"
               >
-                <span aria-hidden="true" className="text-[#C8FF27]">
+                <span aria-hidden="true" className="text-[#FFE8DD]">
                   •
                 </span>
                 <span>{skill}</span>
@@ -1169,9 +1169,9 @@ function renderSlideContent(index: number) {
             ].map(([num, label]) => (
               <div
                 key={num}
-                className="flex items-center gap-3.5 border-b border-white/10 py-2 font-kalam text-[1.32rem]"
+                className="flex items-center gap-3.5 border-b border-white/20 py-2 font-kalam text-[1.32rem]"
               >
-                <span className="font-bold text-[#C8FF27] tabular-nums">{num}</span>
+                <span className="font-bold text-[#FFE8DD] tabular-nums">{num}</span>
                 <span className="text-[#FFFFFF]">{label}</span>
               </div>
             ))}
@@ -1197,9 +1197,9 @@ function renderSlideContent(index: number) {
             ].map((subject) => (
               <li
                 key={subject}
-                className="flex items-start gap-2.5 border-b border-white/10 pb-4"
+                className="flex items-start gap-2.5 border-b border-white/20 pb-4"
               >
-                <span aria-hidden="true" className="text-[#C8FF27]">
+                <span aria-hidden="true" className="text-[#FFE8DD]">
                   •
                 </span>
                 <span>{subject}</span>
@@ -1207,11 +1207,11 @@ function renderSlideContent(index: number) {
             ))}
           </ul>
 
-          <div className="border-t border-white/15 pt-4">
-            <h2 className="font-kalam text-[1rem] font-bold tracking-[0.12em] text-[#C8FF27] uppercase">
+          <div className="border-t border-white/25 pt-4">
+            <h2 className="font-kalam text-[1rem] font-bold tracking-[0.12em] text-[#FFE8DD] uppercase">
               Learning Goal
             </h2>
-            <p className="mt-1.5 font-kalam text-[1.22rem] leading-relaxed text-[#A0B2B2]">
+            <p className="mt-1.5 font-kalam text-[1.22rem] leading-relaxed text-[#F2EAF4]">
               To strengthen my theoretical foundation and turn it into practical technical skills through continuous, hands-on learning.
             </p>
           </div>
@@ -1225,7 +1225,7 @@ function renderSlideContent(index: number) {
           <div className="mt-6 grid flex-1 grid-cols-12 items-stretch gap-8 py-2">
             <div className="col-span-5 flex flex-col justify-evenly">
               <div>
-                <h2 className="font-kalam text-[1.3rem] font-bold text-[#C8FF27]">
+                <h2 className="font-kalam text-[1.3rem] font-bold text-[#FFE8DD]">
                   1. NPTEL – IIT Madras
                 </h2>
                 <ul className="mt-2.5 font-kalam text-[1.1rem] text-[#FFFFFF]">
@@ -1233,8 +1233,8 @@ function renderSlideContent(index: number) {
                 </ul>
               </div>
 
-              <div className="border-t border-white/10 pt-5">
-                <h2 className="font-kalam text-[1.3rem] font-bold text-[#C8FF27]">
+              <div className="border-t border-white/20 pt-5">
+                <h2 className="font-kalam text-[1.3rem] font-bold text-[#FFE8DD]">
                   2. IBM Career Education Program
                 </h2>
                 <ul className="mt-2.5 space-y-2 font-kalam text-[1.1rem] text-[#FFFFFF]">
@@ -1244,8 +1244,8 @@ function renderSlideContent(index: number) {
               </div>
             </div>
 
-            <div className="col-span-7 flex flex-col justify-center border-l border-white/15 pl-8">
-              <h2 className="font-kalam text-[1.3rem] font-bold text-[#C8FF27]">
+            <div className="col-span-7 flex flex-col justify-center border-l border-white/25 pl-8">
+              <h2 className="font-kalam text-[1.3rem] font-bold text-[#FFE8DD]">
                 3. MATLAB – MathWorks
               </h2>
               <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 font-kalam text-[1.06rem] leading-snug text-[#FFFFFF]">
@@ -1267,9 +1267,9 @@ function renderSlideContent(index: number) {
       return (
         <div className="flex h-full flex-col">
           <SlideHeading>Technical Courses &amp; Data Specializations</SlideHeading>
-          <div className="mt-5 grid flex-1 grid-cols-3 items-stretch gap-6 divide-x divide-white/15 py-1">
+          <div className="mt-5 grid flex-1 grid-cols-3 items-stretch gap-6 divide-x divide-white/25 py-1">
             <div className="flex flex-col justify-between pr-4">
-              <h2 className="font-kalam text-[1.15rem] font-bold text-[#C8FF27]">
+              <h2 className="font-kalam text-[1.15rem] font-bold text-[#FFE8DD]">
                 4. Python &amp; Data Science (Infosys)
               </h2>
               <ul className="mt-3 flex flex-1 flex-col justify-evenly font-kalam text-[0.98rem] leading-snug text-[#FFFFFF]">
@@ -1285,7 +1285,7 @@ function renderSlideContent(index: number) {
 
             <div className="flex flex-col justify-between px-4">
               <div className="flex flex-1 flex-col">
-                <h2 className="font-kalam text-[1.15rem] font-bold text-[#C8FF27]">
+                <h2 className="font-kalam text-[1.15rem] font-bold text-[#FFE8DD]">
                   5. Databases &amp; Systems
                 </h2>
                 <ul className="mt-3 flex flex-1 flex-col justify-evenly font-kalam text-[0.96rem] leading-snug text-[#FFFFFF]">
@@ -1299,18 +1299,18 @@ function renderSlideContent(index: number) {
                 </ul>
               </div>
 
-              <div className="mt-3 border-t border-white/10 pt-3">
-                <h2 className="font-kalam text-[1.15rem] font-bold text-[#C8FF27]">
+              <div className="mt-3 border-t border-white/20 pt-3">
+                <h2 className="font-kalam text-[1.15rem] font-bold text-[#FFE8DD]">
                   7. Cybersecurity
                 </h2>
-                <p className="mt-1.5 font-kalam text-[0.96rem] leading-snug text-[#A0B2B2]">
+                <p className="mt-1.5 font-kalam text-[0.96rem] leading-snug text-[#F2EAF4]">
                   • Tech Mahindra Foundation (Skill India Digital Hub, 10 Hours)
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col justify-between pl-4">
-              <h2 className="font-kalam text-[1.15rem] font-bold text-[#C8FF27]">
+              <h2 className="font-kalam text-[1.15rem] font-bold text-[#FFE8DD]">
                 6. Data Analysis (MathWorks)
               </h2>
               <ul className="mt-3 flex flex-1 flex-col justify-evenly font-kalam text-[0.98rem] leading-snug text-[#FFFFFF]">
@@ -1330,47 +1330,47 @@ function renderSlideContent(index: number) {
         <div className="flex h-full flex-col">
           <SlideHeading>Achievements &amp; Participation</SlideHeading>
           <ul className="mt-5 grid flex-1 grid-cols-2 content-evenly gap-x-10 gap-y-5 font-kalam text-[1.08rem] leading-snug">
-            <li className="border-b border-white/10 pb-3.5">
-              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF27]">
+            <li className="border-b border-white/20 pb-3.5">
+              <h2 className="font-kalam text-[1.18rem] font-bold text-[#FFE8DD]">
                 • NPTEL Elite Certification
               </h2>
-              <p className="mt-1 text-[#A0B2B2]">
+              <p className="mt-1 text-[#F2EAF4]">
                 Earned the Elite certificate for Design Thinking – A Primer, scoring 63%.
               </p>
             </li>
 
-            <li className="border-b border-white/10 pb-3.5">
-              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF27]">
+            <li className="border-b border-white/20 pb-3.5">
+              <h2 className="font-kalam text-[1.18rem] font-bold text-[#FFE8DD]">
                 • TEDxSRIT Participation
               </h2>
-              <p className="mt-1 text-[#A0B2B2]">
+              <p className="mt-1 text-[#F2EAF4]">
                 Participated in TEDxSRIT on the theme “Human in the Loop”.
               </p>
             </li>
 
-            <li className="border-b border-white/10 pb-3.5">
-              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF27]">
+            <li className="border-b border-white/20 pb-3.5">
+              <h2 className="font-kalam text-[1.18rem] font-bold text-[#FFE8DD]">
                 • Technical Learning
               </h2>
-              <p className="mt-1 text-[#A0B2B2]">
+              <p className="mt-1 text-[#F2EAF4]">
                 Completed 32 technical courses across MathWorks, Infosys Springboard, MongoDB, IBM, Simplilearn &amp; Tech Mahindra Foundation.
               </p>
             </li>
 
-            <li className="border-b border-white/10 pb-3.5">
-              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF27]">
+            <li className="border-b border-white/20 pb-3.5">
+              <h2 className="font-kalam text-[1.18rem] font-bold text-[#FFE8DD]">
                 • Entrepreneurship Participation
               </h2>
-              <p className="mt-1 text-[#A0B2B2]">
+              <p className="mt-1 text-[#F2EAF4]">
                 Completed the Illuminate Entrepreneurship Bootcamp at SRIT in association with E-Cell, IIT Bombay.
               </p>
             </li>
 
             <li className="col-span-2 pt-1">
-              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF27]">
+              <h2 className="font-kalam text-[1.18rem] font-bold text-[#FFE8DD]">
                 • Smart India Hackathon (SIH)
               </h2>
-              <p className="mt-1 text-[#A0B2B2]">
+              <p className="mt-1 text-[#F2EAF4]">
                 Participated in the internal round of the Smart India Hackathon at college.
               </p>
             </li>
@@ -1384,7 +1384,7 @@ function renderSlideContent(index: number) {
           <SlideHeading>Strengths &amp; Hobbies</SlideHeading>
           <div className="mt-6 grid flex-1 grid-cols-2 items-stretch gap-8 py-2">
             <div className="flex flex-col justify-between">
-              <h2 className="font-kalam text-[1.45rem] font-bold text-[#C8FF27]">
+              <h2 className="font-kalam text-[1.45rem] font-bold text-[#FFE8DD]">
                 My Strengths
               </h2>
               <ul className="mt-4 flex flex-1 flex-col justify-evenly font-kalam text-[1.24rem] text-[#FFFFFF]">
@@ -1397,8 +1397,8 @@ function renderSlideContent(index: number) {
               </ul>
             </div>
 
-            <div className="flex flex-col justify-between border-l border-white/15 pl-8">
-              <h2 className="font-kalam text-[1.45rem] font-bold text-[#C8FF27]">
+            <div className="flex flex-col justify-between border-l border-white/25 pl-8">
+              <h2 className="font-kalam text-[1.45rem] font-bold text-[#FFE8DD]">
                 My Hobbies
               </h2>
               <ul className="mt-4 flex flex-1 flex-col justify-evenly font-kalam text-[1.24rem] text-[#FFFFFF]">
@@ -1419,25 +1419,25 @@ function renderSlideContent(index: number) {
         <div className="flex h-full flex-col justify-center px-2">
           <div className="grid grid-cols-12 items-center gap-8">
             <div className="col-span-7">
-              <h1 className="font-kalam text-[4.35rem] leading-[1.05] font-bold tracking-wide text-[#FFFF00]">
+              <h1 className="font-kalam text-[4.35rem] leading-[1.05] font-bold tracking-wide text-[#FFFFFF]">
                 Thank You!
               </h1>
-              <div className="my-5 h-px w-full bg-white/15" />
+              <div className="my-5 h-px w-full bg-white/25" />
               <p className="font-kalam text-[2rem] font-bold text-[#FFFFFF]">
                 {PROFILE.name}
               </p>
-              <p className="mt-2 font-kalam text-[1.12rem] text-[#A0B2B2]">
+              <p className="mt-2 font-kalam text-[1.12rem] text-[#F2EAF4]">
                 {PROFILE.degree} · {PROFILE.college}
               </p>
             </div>
 
-            <div className="col-span-5 border-l border-white/15 pl-8">
-              <h2 className="font-kalam text-[1.18rem] font-bold tracking-[0.14em] text-[#C8FF27] uppercase">
+            <div className="col-span-5 border-l border-white/25 pl-8">
+              <h2 className="font-kalam text-[1.18rem] font-bold tracking-[0.14em] text-[#FFE8DD] uppercase">
                 Contact Details
               </h2>
               <dl className="mt-4 space-y-4 font-kalam text-[1.08rem]">
                 <div>
-                  <dt className="text-sm text-[#A0B2B2]">Email</dt>
+                  <dt className="text-sm text-[#F2EAF4]">Email</dt>
                   <dd className="mt-0.5">
                     <span className="break-all font-bold text-[#FFFFFF]">
                       {PROFILE.email}
@@ -1445,7 +1445,7 @@ function renderSlideContent(index: number) {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-[#A0B2B2]">Mobile</dt>
+                  <dt className="text-sm text-[#F2EAF4]">Mobile</dt>
                   <dd className="mt-0.5 tabular-nums">
                     <span className="font-bold text-[#FFFFFF]">
                       {PROFILE.mobile}
@@ -1453,7 +1453,7 @@ function renderSlideContent(index: number) {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-[#A0B2B2]">Location</dt>
+                  <dt className="text-sm text-[#F2EAF4]">Location</dt>
                   <dd className="mt-0.5 font-bold text-[#FFFFFF]">
                     {PROFILE.location}
                   </dd>
@@ -1480,11 +1480,11 @@ function RemoteBatteryIcon({ className }: { className?: string }) {
         width="17"
         height="9"
         rx="1.6"
-        stroke="#4ade80"
+        stroke="#FFE8DD"
         strokeWidth="1.2"
       />
-      <rect x="2.8" y="2.8" width="11.5" height="5.4" rx="0.6" fill="#22c55e" />
-      <rect x="19" y="3.5" width="2" height="4" rx="0.7" fill="#4ade80" />
+      <rect x="2.8" y="2.8" width="11.5" height="5.4" rx="0.6" fill="#E0AD9B" />
+      <rect x="19" y="3.5" width="2" height="4" rx="0.7" fill="#FFE8DD" />
     </svg>
   );
 }
@@ -1584,7 +1584,7 @@ function SlTvEmblemLogo({ className }: { className?: string }) {
         width="76"
         height="43"
         rx="5"
-        fill="#05080A"
+        fill="#555B91"
         fillOpacity="0.88"
         stroke={`url(#${chromeGradId})`}
         strokeWidth="3.6"

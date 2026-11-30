@@ -354,11 +354,11 @@ export function IntroLoader({
       aria-live="polite"
       className="font-kalam pointer-events-auto fixed inset-0 z-50 flex h-dvh w-full touch-none flex-col items-center justify-center overflow-hidden pt-[max(1.5rem,env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] select-none"
     >
-      {/* Initial 0.2s completely empty black screen */}
+      {/* Initial 0.2s calm medium-tone backdrop */}
       {isInitialBlackout && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-40 bg-[#000000]"
+          className="pointer-events-none fixed inset-0 z-40 bg-gradient-to-br from-[#A78DBB] via-[#777BAF] to-[#555B91]"
         />
       )}
 
@@ -459,11 +459,11 @@ export function IntroLoader({
                     x2="100%"
                     y2="100%"
                   >
-                    <stop offset="0%" stopColor="#A0B2B2" />
-                    <stop offset="28%" stopColor="#0D2B2B" />
-                    <stop offset="52%" stopColor="#E2EEEE" />
-                    <stop offset="76%" stopColor="#143D3D" />
-                    <stop offset="100%" stopColor="#071B1B" />
+                    <stop offset="0%" stopColor="#FFFFFF" />
+                    <stop offset="28%" stopColor="#777BAF" />
+                    <stop offset="52%" stopColor="#E0AD9B" />
+                    <stop offset="76%" stopColor="#A78DBB" />
+                    <stop offset="100%" stopColor="#555B91" />
                   </linearGradient>
 
                   <linearGradient
@@ -473,9 +473,9 @@ export function IntroLoader({
                     x2="0%"
                     y2="100%"
                   >
-                    <stop offset="0%" stopColor="#5D7878" />
-                    <stop offset="50%" stopColor="#071B1B" />
-                    <stop offset="100%" stopColor="#A0B2B2" />
+                    <stop offset="0%" stopColor="#A78DBB" />
+                    <stop offset="50%" stopColor="#555B91" />
+                    <stop offset="100%" stopColor="#E0AD9B" />
                   </linearGradient>
 
                   <linearGradient
@@ -485,9 +485,9 @@ export function IntroLoader({
                     x2="100%"
                     y2="100%"
                   >
-                    <stop offset="0%" stopColor="#C8FF27" />
-                    <stop offset="50%" stopColor="#22D3EE" />
-                    <stop offset="100%" stopColor="#F05BEA" />
+                    <stop offset="0%" stopColor="#E0AD9B" />
+                    <stop offset="50%" stopColor="#FFFFFF" />
+                    <stop offset="100%" stopColor="#C68F9E" />
                   </linearGradient>
 
                   <linearGradient
@@ -497,9 +497,9 @@ export function IntroLoader({
                     x2="100%"
                     y2="0%"
                   >
-                    <stop offset="0%" stopColor="#F05BEA" />
-                    <stop offset="55%" stopColor="#A855F7" />
-                    <stop offset="100%" stopColor="#22D3EE" />
+                    <stop offset="0%" stopColor="#C68F9E" />
+                    <stop offset="55%" stopColor="#A78DBB" />
+                    <stop offset="100%" stopColor="#E0AD9B" />
                   </linearGradient>
 
                   <linearGradient
@@ -510,8 +510,8 @@ export function IntroLoader({
                     x2="185.5"
                     y2="181.7"
                   >
-                    <stop offset="0%" stopColor="#C8FF27" stopOpacity="0" />
-                    <stop offset="60%" stopColor="#22D3EE" stopOpacity="0.88" />
+                    <stop offset="0%" stopColor="#E0AD9B" stopOpacity="0" />
+                    <stop offset="60%" stopColor="#E0AD9B" stopOpacity="0.88" />
                     <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
                   </linearGradient>
 
@@ -523,8 +523,8 @@ export function IntroLoader({
                     x2="231"
                     y2="120"
                   >
-                    <stop offset="0%" stopColor="#F05BEA" stopOpacity="0" />
-                    <stop offset="60%" stopColor="#F05BEA" stopOpacity="0.88" />
+                    <stop offset="0%" stopColor="#C68F9E" stopOpacity="0" />
+                    <stop offset="60%" stopColor="#C68F9E" stopOpacity="0.9" />
                     <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
                   </linearGradient>
                 </defs>
@@ -539,20 +539,20 @@ export function IntroLoader({
                     strokeWidth="1.6"
                     strokeDasharray="42 12 16 12"
                     strokeLinecap="round"
-                    opacity="0.9"
+                    opacity="0.92"
                   />
                   <circle
                     cx="120"
                     cy="120"
                     r="107"
-                    stroke="#F05BEA"
+                    stroke="#C68F9E"
                     strokeWidth="1.2"
                     strokeDasharray="1.5 11.06"
-                    opacity="0.62"
+                    opacity="0.72"
                   />
                 </g>
 
-                {/* Segmented Metallic Mechanical Frame */}
+                {/* Segmented Liquid Glass Mechanical Frame */}
                 <g className="portal-ring-ccw">
                   <circle
                     cx="120"
@@ -565,7 +565,7 @@ export function IntroLoader({
                     cx="120"
                     cy="120"
                     r="97"
-                    stroke="#051313"
+                    stroke="#555B91"
                     strokeWidth="12"
                     strokeDasharray="4 72.18"
                   />
@@ -584,17 +584,17 @@ export function IntroLoader({
                     stroke="#FFFFFF"
                     strokeWidth="0.9"
                     strokeDasharray="40 120.22"
-                    opacity="0.48"
+                    opacity="0.62"
                   />
                   <circle
                     cx="120"
                     cy="120"
                     r="97"
-                    stroke="#F05BEA"
+                    stroke="#E0AD9B"
                     strokeWidth="2.4"
                     strokeDasharray="3 149.38"
                     strokeLinecap="round"
-                    opacity="0.92"
+                    opacity="0.95"
                   />
                 </g>
 
@@ -622,18 +622,18 @@ export function IntroLoader({
                     strokeDasharray="58 639.4"
                     strokeLinecap="round"
                   />
-                  <circle cx="231" cy="120" r="2.1" fill="#F05BEA" />
+                  <circle cx="231" cy="120" r="2.1" fill="#E0AD9B" />
                 </g>
 
-                {/* Pulsing Electric Pink, Cyan & Neon Lime Inner Ring */}
+                {/* Pulsing 5-Color Liquid Glass Inner Ring */}
                 <g className="portal-inner-pulse">
                   <circle
                     cx="120"
                     cy="120"
                     r="76"
-                    stroke="#F05BEA"
+                    stroke="#C68F9E"
                     strokeWidth="5.5"
-                    opacity="0.32"
+                    opacity="0.4"
                   />
                   <circle
                     cx="120"
@@ -647,22 +647,22 @@ export function IntroLoader({
                     cy="120"
                     r="76"
                     stroke="#FFFFFF"
-                    strokeWidth="0.8"
-                    opacity="0.6"
+                    strokeWidth="0.9"
+                    opacity="0.72"
                   />
                 </g>
 
-                {/* Inner Neon Telemetry Arcs */}
+                {/* Inner Glass Telemetry Arcs */}
                 <g className="portal-inner-spin">
                   <circle
                     cx="120"
                     cy="120"
                     r="70"
-                    stroke="#C8FF27"
-                    strokeWidth="1.1"
+                    stroke="#E0AD9B"
+                    strokeWidth="1.2"
                     strokeDasharray="14 7 3 7"
                     strokeLinecap="round"
-                    opacity="0.58"
+                    opacity="0.72"
                   />
                 </g>
               </svg>
@@ -675,21 +675,21 @@ export function IntroLoader({
           ref={brandingRef}
           className="portal-branding-wrap mt-7 flex w-full flex-col items-center text-center sm:mt-9"
         >
-          <p className="font-road-rage text-[clamp(1.55rem,min(6.4vw,4.2dvh),2.75rem)] font-normal tracking-[0.1em] text-[#FF4D4D] uppercase drop-shadow-[0_0_20px_rgba(240,91,234,0.34)] sm:tracking-[0.16em]">
+          <p className="font-road-rage text-[clamp(1.55rem,min(6.4vw,4.2dvh),2.75rem)] font-normal tracking-[0.1em] text-[#FF3B3B] uppercase drop-shadow-[0_4px_20px_rgba(85,91,145,0.55)] sm:tracking-[0.16em]">
             SABARIVASAN G
           </p>
 
-          <p className="font-caveat mt-1 text-sm font-normal tracking-[0.18em] text-[#FFFF00] sm:text-base sm:tracking-[0.26em]">
+          <p className="font-caveat mt-1 text-sm font-normal tracking-[0.18em] text-[#FFE600] sm:text-base sm:tracking-[0.26em]">
             portfolio website
           </p>
 
           {/* 25-Segment Synchronized Progress Bar (1% -> 10% -> 50% -> 60% -> 99%) */}
           <div className="mt-6 w-full max-w-[320px] sm:mt-7 sm:max-w-[380px]">
             <div className="mb-2.5 flex items-center justify-between font-kalam text-[11px] font-bold tracking-[0.2em] sm:text-xs">
-              <span className="text-[#A0B2B2] uppercase">
+              <span className="text-[#F2EAF4] uppercase">
                 INITIALIZING...
               </span>
-              <span className="font-bold text-[#C8FF27] tabular-nums">
+              <span className="font-bold text-[#FFE8DD] tabular-nums">
                 {progress}%
               </span>
             </div>
