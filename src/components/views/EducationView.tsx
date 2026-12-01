@@ -14,7 +14,7 @@ export function EducationView() {
   return (
     <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
       <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
-        <p className="font-kalam text-xs text-[#FEF309] tabular-nums">
+        <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
           05 · Academic Background &amp; Core Coursework
         </p>
         <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
@@ -50,17 +50,17 @@ export function EducationView() {
               <h2 className="mt-2.5 font-road-rage text-[2rem] font-normal leading-tight tracking-wide text-[#FF3B30] sm:text-4xl">
                 {PROFILE.degree}
               </h2>
-              <p className="mt-2.5 font-kalam text-base text-[#FCEBF3]">{PROFILE.college}</p>
+              <p className="mt-2.5 font-kalam text-base text-[#FFFFFF]/88">{PROFILE.college}</p>
             </div>
             <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-white/25 pt-6 text-sm sm:text-[15px]">
               <div>
-                <dt className="text-xs text-[#FCEBF3]/85 sm:text-[13px]">Current Year</dt>
-                <dd className="mt-1 font-bold text-[#FEF309]">
+                <dt className="text-xs text-[#FFFFFF]/78 sm:text-[13px]">Current Year</dt>
+                <dd className="mt-1 font-bold text-[#C8FF00]">
                   {PROFILE.yearLabel}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#FCEBF3]/85 sm:text-[13px]">Academic Year</dt>
+                <dt className="text-xs text-[#FFFFFF]/78 sm:text-[13px]">Academic Year</dt>
                 <dd className="mt-1 font-kalam font-bold text-[#FFFFFF] tabular-nums">
                   {PROFILE.academicYear}
                 </dd>
@@ -89,11 +89,11 @@ export function EducationView() {
                   <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-[1.7rem]">
                     Higher Secondary (HSC)
                   </h2>
-                  <span className="font-kalam text-xl font-bold text-[#FEF309] tabular-nums">
+                  <span className="font-kalam text-xl font-bold text-[#C8FF00] tabular-nums">
                     <AnimatedCounter value={85.5} decimals={1} suffix="%" />
                   </span>
                 </div>
-                <p className="mt-1.5 font-kalam text-[15px] text-[#FCEBF3]">
+                <p className="mt-1.5 font-kalam text-[15px] text-[#FFFFFF]/88">
                   Thanappa Gounder Matric Higher Secondary School, Dharmapuri
                 </p>
               </div>
@@ -103,11 +103,11 @@ export function EducationView() {
                   <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-[1.7rem]">
                     SSLC
                   </h2>
-                  <span className="font-kalam text-xl font-bold text-[#FEF309] tabular-nums">
+                  <span className="font-kalam text-xl font-bold text-[#C8FF00] tabular-nums">
                     <AnimatedCounter value={81} suffix="%" />
                   </span>
                 </div>
-                <p className="mt-1.5 font-kalam text-[15px] text-[#FCEBF3]">
+                <p className="mt-1.5 font-kalam text-[15px] text-[#FFFFFF]/88">
                   Thanappa Gounder Matric Higher Secondary School, Dharmapuri
                 </p>
               </div>
@@ -136,7 +136,7 @@ export function EducationView() {
                   key={area.number}
                   className="flex flex-1 items-center gap-3 py-3.5 font-kalam text-sm sm:py-4 sm:text-[15px]"
                 >
-                  <span className="font-kalam text-xs font-bold text-[#FF9900] tabular-nums sm:text-sm">
+                  <span className="font-kalam text-xs font-bold text-[#EC4186] tabular-nums sm:text-sm">
                     {area.number}
                   </span>
                   <span className="font-normal text-[#FFFFFF]">
@@ -151,7 +151,7 @@ export function EducationView() {
                   key={area.number}
                   className="flex flex-1 items-center gap-3 py-3.5 font-kalam text-sm sm:py-4 sm:text-[15px]"
                 >
-                  <span className="font-kalam text-xs font-bold text-[#FF9900] tabular-nums sm:text-sm">
+                  <span className="font-kalam text-xs font-bold text-[#EC4186] tabular-nums sm:text-sm">
                     {area.number}
                   </span>
                   <span className="font-normal text-[#FFFFFF]">
@@ -178,9 +178,9 @@ export function EducationView() {
               {ACADEMIC_SUBJECTS.map((subject) => (
                 <div
                   key={subject}
-                  className="flex items-start gap-2.5 text-sm font-medium text-[#FCEBF3] sm:text-[15px]"
+                  className="flex items-start gap-2.5 text-sm font-medium text-[#FFFFFF]/88 sm:text-[15px]"
                 >
-                  <span aria-hidden="true" className="text-[#FF9900]">
+                  <span aria-hidden="true" className="text-[#EC4186]">
                     ·
                   </span>
                   <span className="text-[#FFFFFF]">{subject}</span>
@@ -193,7 +193,7 @@ export function EducationView() {
             <p className="font-caveat text-lg font-normal tracking-wide text-[#FEF309]">
               Learning Goal
             </p>
-            <p className="mt-1.5 font-kalam text-[15px] leading-relaxed text-[#FCEBF3] sm:text-base">
+            <p className="mt-1.5 font-kalam text-[15px] leading-relaxed text-[#FFFFFF]/88 sm:text-base">
               {PROFILE.learningGoal}
             </p>
           </GlassCard>

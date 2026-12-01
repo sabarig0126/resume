@@ -67,22 +67,22 @@ export function ProjectImageReveal({
         {children}
       </div>
 
-      {/* Subtle Amber-Magenta hover & tap glow sheen */}
+      {/* Subtle Lime-Magenta hover & tap glow sheen */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#EC4186]/0 via-[#FEF309]/10 to-[#FF9900]/18 opacity-0 transition-opacity duration-300 group-hover/reveal:opacity-100 group-active/reveal:opacity-100"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#EC4186]/0 via-[#C8FF00]/10 to-[#EC4186]/18 opacity-0 transition-opacity duration-300 group-hover/reveal:opacity-100 group-active/reveal:opacity-100"
       />
 
       {/* Optional clean contrast scrim overlay */}
       {(overlayTitle || overlaySubtitle) && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#38124A]/95 via-[#38124A]/72 to-transparent px-4 py-3">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#081C1D]/95 via-[#081C1D]/72 to-transparent px-4 py-3">
           {overlayTitle && (
             <p className="font-caveat text-sm font-normal tracking-wide text-[#FEF309] truncate">
               {overlayTitle}
             </p>
           )}
           {overlaySubtitle && (
-            <p className="font-kalam text-[11px] text-[#FCEBF3] truncate">
+            <p className="font-kalam text-[11px] text-[#FFFFFF]/88 truncate">
               {overlaySubtitle}
             </p>
           )}

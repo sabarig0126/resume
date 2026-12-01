@@ -14,7 +14,7 @@ export function SkillsView() {
     <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
       <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
         <div>
-          <p className="font-kalam text-xs text-[#FEF309] tabular-nums">
+          <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
             03 · Skills, Strengths &amp; Hobbies
           </p>
           <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
@@ -28,7 +28,7 @@ export function SkillsView() {
           <h2 className="font-road-rage text-2xl font-normal tracking-wide text-[#FF3B30] sm:text-3xl">
             Technical Skills
           </h2>
-          <span className="font-kalam text-xs text-[#FCEBF3] tabular-nums sm:text-sm">
+          <span className="font-kalam text-xs text-[#FFFFFF]/85 tabular-nums sm:text-sm">
             <AnimatedCounter value={TECHNICAL_SKILLS.length} /> Categories
           </span>
         </div>
@@ -54,14 +54,14 @@ export function SkillsView() {
                   <h3 className="font-caveat text-xl font-normal tracking-wide text-[#FEF309] sm:text-2xl">
                     {group.category}
                   </h3>
-                  <span className="font-kalam text-xs text-[#FF9900] tabular-nums sm:text-sm">
+                  <span className="font-kalam text-xs text-[#EC4186] tabular-nums sm:text-sm">
                     <AnimatedCounter value={group.items.length} padZero={2} />
                   </span>
                 </div>
                 <ul className="mt-5 flex-1 space-y-3 font-kalam text-[15px] font-normal text-[#FFFFFF] sm:text-base">
                   {group.items.map((skill) => (
                     <li key={skill} className="flex items-start gap-2.5">
-                      <span aria-hidden="true" className="text-[#FF9900]">
+                      <span aria-hidden="true" className="text-[#EC4186]">
                         —
                       </span>
                       <span>{skill}</span>
@@ -79,7 +79,7 @@ export function SkillsView() {
           <h2 className="font-road-rage text-2xl font-normal tracking-wide text-[#FF3B30] sm:text-3xl">
             Professional &amp; Soft Skills
           </h2>
-          <span className="font-kalam text-xs text-[#FCEBF3] tabular-nums sm:text-sm">
+          <span className="font-kalam text-xs text-[#FFFFFF]/85 tabular-nums sm:text-sm">
             <AnimatedCounter value={SOFT_SKILLS.length} /> Core Competencies
           </span>
         </div>
@@ -104,7 +104,7 @@ export function SkillsView() {
                   key={skill}
                   className="flex items-center gap-3 font-kalam text-[15px] font-normal text-[#FFFFFF] sm:text-base"
                 >
-                  <span className="font-kalam text-xs font-bold text-[#FEF309] tabular-nums sm:text-sm">
+                  <span className="font-kalam text-xs font-bold text-[#C8FF00] tabular-nums sm:text-sm">
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                   <span>{skill}</span>
@@ -131,10 +131,10 @@ export function SkillsView() {
             <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
               My Strengths
             </h2>
-            <ul className="mt-5 grid grid-cols-1 gap-3.5 font-kalam text-[15px] text-[#FCEBF3] sm:grid-cols-2 sm:text-base">
+            <ul className="mt-5 grid grid-cols-1 gap-3.5 font-kalam text-[15px] text-[#FFFFFF]/88 sm:grid-cols-2 sm:text-base">
               {STRENGTHS.map((item) => (
                 <li key={item} className="flex items-center gap-2.5">
-                  <span aria-hidden="true" className="text-[#FF9900]">
+                  <span aria-hidden="true" className="text-[#EC4186]">
                     —
                   </span>
                   <span className="text-[#FFFFFF]">{item}</span>
@@ -159,10 +159,10 @@ export function SkillsView() {
             <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
               My Hobbies
             </h2>
-            <ul className="mt-5 grid grid-cols-1 gap-3.5 font-kalam text-[15px] text-[#FCEBF3] sm:grid-cols-2 sm:text-base">
+            <ul className="mt-5 grid grid-cols-1 gap-3.5 font-kalam text-[15px] text-[#FFFFFF]/88 sm:grid-cols-2 sm:text-base">
               {HOBBIES.map((item) => (
                 <li key={item} className="flex items-center gap-2.5">
-                  <span aria-hidden="true" className="text-[#FF9900]">
+                  <span aria-hidden="true" className="text-[#EC4186]">
                     —
                   </span>
                   <span className="text-[#FFFFFF]">{item}</span>

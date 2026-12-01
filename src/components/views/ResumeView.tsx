@@ -243,7 +243,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
     >
       {/* Top Section Header & Official Resume PDF Action */}
       <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/25 pb-2.5 sm:mb-4 sm:pb-3">
-        <p className="font-kalam text-xs text-[#FEF309] tabular-nums">
+        <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
           07 · Official Resume
         </p>
 
@@ -252,7 +252,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
             href={RESUME_PDF_PATH}
             target="_blank"
             rel="noopener noreferrer"
-            className="touch-press inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-white/45 bg-white/18 px-3 py-1 font-kalam text-xs font-semibold text-[#FFFFFF] transition-colors duration-200 hover:border-[#FEF309] hover:bg-[#FEF309]/20 hover:text-[#FEF309] whitespace-nowrap shrink-0"
+            className="touch-press inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-white/45 bg-white/18 px-3 py-1 font-kalam text-xs font-semibold text-[#FFFFFF] transition-colors duration-200 hover:border-[#C8FF00] hover:bg-[#C8FF00]/20 hover:text-[#C8FF00] whitespace-nowrap shrink-0"
           >
             <Reference3DIcon name="file-text" surface="dark" tone="silver" className="h-4.5 w-4.5 shrink-0" />
             <span>View Resume</span>
@@ -332,7 +332,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                         rel="noopener noreferrer"
                         aria-label="Open Official Resume PDF"
                         title="Open Official Resume PDF"
-                        className="inline-flex items-center gap-1.5 px-0.5 text-[#1A1A1A] transition-colors hover:text-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38124A]"
+                        className="inline-flex items-center gap-1.5 px-0.5 text-[#1A1A1A] transition-colors hover:text-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081C1D]"
                       >
                         <span className="font-news-body hidden text-[10px] font-bold tracking-wider uppercase sm:inline lg:text-[11px]">
                           PDF
@@ -668,7 +668,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           href={RESUME_PDF_PATH}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#38124A] hover:decoration-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#38124A]"
+                          className="underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#081C1D] hover:decoration-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
                         >
                           Resume PDF
                         </a>
@@ -677,21 +677,21 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                             <button
                               type="button"
                               onClick={() => onNavigateFeature('achievements')}
-                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#38124A] hover:decoration-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#38124A]"
+                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#081C1D] hover:decoration-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
                             >
                               Achievements
                             </button>
                             <button
                               type="button"
                               onClick={() => onNavigateFeature('certifications')}
-                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#38124A] hover:decoration-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#38124A]"
+                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#081C1D] hover:decoration-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
                             >
                               Certificates
                             </button>
                             <button
                               type="button"
                               onClick={() => onNavigateFeature('skills')}
-                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#38124A] hover:decoration-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#38124A]"
+                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#081C1D] hover:decoration-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
                             >
                               Skills
                             </button>
@@ -701,7 +701,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           href={PROFILE.linkedinUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#38124A] hover:decoration-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#38124A]"
+                          className="underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#081C1D] hover:decoration-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
                         >
                           LinkedIn
                         </a>
@@ -715,7 +715,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           <dd className="min-w-0 break-all">
                             <a
                               href={`mailto:${PROFILE.email}`}
-                              className="hover:text-[#38124A] hover:underline"
+                              className="hover:text-[#081C1D] hover:underline"
                             >
                               {PROFILE.email}
                             </a>
@@ -729,7 +729,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                             <dd className="tabular-nums">
                               <a
                                 href={`tel:${PROFILE.mobile}`}
-                                className="hover:text-[#38124A] hover:underline"
+                                className="hover:text-[#081C1D] hover:underline"
                               >
                                 {PROFILE.mobile}
                               </a>

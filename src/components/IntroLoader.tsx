@@ -358,7 +358,7 @@ export function IntroLoader({
       {isInitialBlackout && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-40 bg-gradient-to-br from-[#38124A] via-[#38124A] to-[#EC4186]/55"
+          className="pointer-events-none fixed inset-0 z-40 bg-gradient-to-br from-[#081C1D] via-[#081C1D] to-[#EC4186]/30"
         />
       )}
 
@@ -460,11 +460,10 @@ export function IntroLoader({
                     y2="100%"
                   >
                     <stop offset="0%" stopColor="#FFFFFF" />
-                    <stop offset="16%" stopColor="#FEF309" />
-                    <stop offset="32%" stopColor="#EC4186" />
-                    <stop offset="50%" stopColor="#FF9900" />
-                    <stop offset="68%" stopColor="#38124A" />
-                    <stop offset="100%" stopColor="#38124A" />
+                    <stop offset="22%" stopColor="#C8FF00" />
+                    <stop offset="44%" stopColor="#EC4186" />
+                    <stop offset="68%" stopColor="#081C1D" />
+                    <stop offset="100%" stopColor="#081C1D" />
                   </linearGradient>
 
                   <linearGradient
@@ -475,9 +474,9 @@ export function IntroLoader({
                     y2="100%"
                   >
                     <stop offset="0%" stopColor="#EC4186" />
-                    <stop offset="28%" stopColor="#38124A" />
-                    <stop offset="82%" stopColor="#38124A" />
-                    <stop offset="100%" stopColor="#FEF309" />
+                    <stop offset="28%" stopColor="#081C1D" />
+                    <stop offset="82%" stopColor="#081C1D" />
+                    <stop offset="100%" stopColor="#C8FF00" />
                   </linearGradient>
 
                   <linearGradient
@@ -487,8 +486,8 @@ export function IntroLoader({
                     x2="100%"
                     y2="100%"
                   >
-                    <stop offset="0%" stopColor="#FEF309" />
-                    <stop offset="35%" stopColor="#38124A" />
+                    <stop offset="0%" stopColor="#C8FF00" />
+                    <stop offset="35%" stopColor="#081C1D" />
                     <stop offset="65%" stopColor="#FFFFFF" />
                     <stop offset="100%" stopColor="#EC4186" />
                   </linearGradient>
@@ -501,9 +500,9 @@ export function IntroLoader({
                     y2="0%"
                   >
                     <stop offset="0%" stopColor="#EC4186" />
-                    <stop offset="35%" stopColor="#38124A" />
-                    <stop offset="72%" stopColor="#FEF309" />
-                    <stop offset="100%" stopColor="#FF9900" />
+                    <stop offset="35%" stopColor="#081C1D" />
+                    <stop offset="72%" stopColor="#C8FF00" />
+                    <stop offset="100%" stopColor="#C8FF00" />
                   </linearGradient>
 
                   <linearGradient
@@ -514,8 +513,8 @@ export function IntroLoader({
                     x2="185.5"
                     y2="181.7"
                   >
-                    <stop offset="0%" stopColor="#FEF309" stopOpacity="0" />
-                    <stop offset="60%" stopColor="#FEF309" stopOpacity="0.92" />
+                    <stop offset="0%" stopColor="#C8FF00" stopOpacity="0" />
+                    <stop offset="60%" stopColor="#C8FF00" stopOpacity="0.92" />
                     <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
                   </linearGradient>
 
@@ -569,7 +568,7 @@ export function IntroLoader({
                     cx="120"
                     cy="120"
                     r="97"
-                    stroke="#38124A"
+                    stroke="#081C1D"
                     strokeWidth="12"
                     strokeDasharray="4 72.18"
                   />
@@ -594,7 +593,7 @@ export function IntroLoader({
                     cx="120"
                     cy="120"
                     r="97"
-                    stroke="#FF9900"
+                    stroke="#C8FF00"
                     strokeWidth="2.4"
                     strokeDasharray="3 149.38"
                     strokeLinecap="round"
@@ -626,10 +625,10 @@ export function IntroLoader({
                     strokeDasharray="58 639.4"
                     strokeLinecap="round"
                   />
-                  <circle cx="231" cy="120" r="2.1" fill="#FEF309" />
+                  <circle cx="231" cy="120" r="2.1" fill="#C8FF00" />
                 </g>
 
-                {/* Pulsing 4-Color Liquid Glass Inner Ring */}
+                {/* Pulsing 3-Color Liquid Glass Inner Ring */}
                 <g className="portal-inner-pulse">
                   <circle
                     cx="120"
@@ -662,7 +661,7 @@ export function IntroLoader({
                     cx="120"
                     cy="120"
                     r="70"
-                    stroke="#FF9900"
+                    stroke="#C8FF00"
                     strokeWidth="1.2"
                     strokeDasharray="14 7 3 7"
                     strokeLinecap="round"
@@ -679,7 +678,7 @@ export function IntroLoader({
           ref={brandingRef}
           className="portal-branding-wrap mt-7 flex w-full flex-col items-center text-center sm:mt-9"
         >
-          <p className="font-road-rage text-[clamp(1.55rem,min(6.4vw,4.2dvh),2.75rem)] font-normal tracking-[0.08em] text-[#FF3B30] uppercase drop-shadow-[0_4px_20px_rgba(56,18,74,0.72)] sm:tracking-[0.14em]">
+          <p className="font-road-rage text-[clamp(1.55rem,min(6.4vw,4.2dvh),2.75rem)] font-normal tracking-[0.08em] text-[#FF3B30] uppercase drop-shadow-[0_4px_20px_rgba(8,28,29,0.82)] sm:tracking-[0.14em]">
             SABARIVASAN G
           </p>
 
@@ -690,10 +689,10 @@ export function IntroLoader({
           {/* 25-Segment Synchronized Progress Bar (1% -> 10% -> 50% -> 60% -> 99%) */}
           <div className="mt-6 w-full max-w-[320px] sm:mt-7 sm:max-w-[380px]">
             <div className="mb-2.5 flex items-center justify-between font-kalam text-[11px] font-bold tracking-[0.2em] sm:text-xs">
-              <span className="text-[#FCEBF3] uppercase">
+              <span className="text-[#FFFFFF]/90 uppercase">
                 INITIALIZING...
               </span>
-              <span className="font-bold text-[#FEF309] tabular-nums">
+              <span className="font-bold text-[#C8FF00] tabular-nums">
                 {progress}%
               </span>
             </div>

@@ -20,7 +20,7 @@ export function AchievementsView({
     <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
       <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
         <div>
-          <p className="font-kalam text-xs text-[#FEF309] tabular-nums">
+          <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
             02 · Achievements &amp; Participation
           </p>
           <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
@@ -68,15 +68,15 @@ export function AchievementsView({
                       }
                     }}
                     onClick={() => onSelectItem(item)}
-                    className="touch-press flex w-full flex-col text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF9900] md:flex-row md:items-stretch"
+                    className="touch-press flex w-full flex-col text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#EC4186] md:flex-row md:items-stretch"
                   >
                     {/* Left-side Subject-Matched Visual Panel with Top-Left Index Number */}
-                    <div className="relative flex w-full shrink-0 flex-col overflow-hidden border-b border-white/25 bg-gradient-to-br from-[#38124A]/95 via-[#38124A]/92 to-[#EC4186]/14 md:w-88 lg:w-96 md:border-b-0 md:border-r md:border-white/25">
+                    <div className="relative flex w-full shrink-0 flex-col overflow-hidden border-b border-white/25 bg-gradient-to-br from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/14 md:w-88 lg:w-96 md:border-b-0 md:border-r md:border-white/25">
                       <span
                         className={`pointer-events-none absolute left-3.5 top-3.5 z-20 inline-flex items-center rounded-md border px-2 py-0.5 font-kalam text-xs tabular-nums tracking-wider backdrop-blur-md ${
                           isLead
-                            ? 'border-[#FEF309]/75 bg-[#38124A]/90 text-[#FEF309] shadow-[0_0_16px_-4px_rgba(254,243,9,0.45)]'
-                            : 'border-[#EC4186]/75 bg-[#38124A]/90 text-[#FFFFFF] shadow-[0_0_16px_-4px_rgba(236,65,134,0.45)]'
+                            ? 'border-[#C8FF00]/75 bg-[#081C1D]/90 text-[#C8FF00] shadow-[0_0_16px_-4px_rgba(200,255,0,0.45)]'
+                            : 'border-[#EC4186]/75 bg-[#081C1D]/90 text-[#FFFFFF] shadow-[0_0_16px_-4px_rgba(236,65,134,0.45)]'
                         }`}
                       >
                         {item.indexNumber}
@@ -88,7 +88,7 @@ export function AchievementsView({
                       >
                         {item.imageUrl ? (
                           item.preserveFullImage ? (
-                            <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#38124A]/60">
+                            <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#081C1D]/60">
                               <div className="relative aspect-[16/9] max-h-full w-full max-w-full overflow-hidden">
                                 <ResilientImage
                                   src={item.imageUrl}
@@ -101,10 +101,10 @@ export function AchievementsView({
                                 />
                                 <div
                                   aria-hidden="true"
-                                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#38124A]/36 via-transparent to-[#EC4186]/8"
+                                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081C1D]/36 via-transparent to-[#EC4186]/8"
                                 />
                                 {item.badgeLogoUrl && (
-                                  <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(56,18,74,0.48),0_0_0_2px_rgba(255,255,255,0.45)] sm:h-10 sm:w-10">
+                                  <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(8,28,29,0.48),0_0_0_2px_rgba(255,255,255,0.45)] sm:h-10 sm:w-10">
                                     <picture className="contents">
                                       {toAvifUrl(item.badgeLogoUrl) && (
                                         <source
@@ -127,11 +127,11 @@ export function AchievementsView({
                             </div>
                           ) : (
                             <div
-                              className={`relative h-full w-full overflow-hidden ${
+                                className={`relative h-full w-full overflow-hidden ${
                                 item.imageUrl.includes('/assets/certificates/') ||
                                 item.imageUrl.includes('/assets/organizations/')
                                   ? 'bg-white p-3'
-                                  : 'bg-[#38124A]/60'
+                                  : 'bg-[#081C1D]/60'
                               }`}
                             >
                               <ResilientImage
@@ -152,7 +152,7 @@ export function AchievementsView({
                                 !item.imageUrl.includes('/assets/organizations/') && (
                                   <div
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#38124A]/46 via-transparent to-[#EC4186]/8"
+                                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081C1D]/46 via-transparent to-[#EC4186]/8"
                                   />
                                 )}
                             </div>
@@ -170,10 +170,10 @@ export function AchievementsView({
                     {/* Right-side Achievement Details */}
                     <div className="flex flex-1 flex-col justify-between p-5 sm:p-7">
                       <div>
-                        <div className="flex flex-wrap items-center gap-2 font-kalam text-xs text-[#FCEBF3] sm:text-[13px]">
+                        <div className="flex flex-wrap items-center gap-2 font-kalam text-xs text-[#FFFFFF]/85 sm:text-[13px]">
                           <span className="text-[#FFFFFF]">{item.organization}</span>
                           <span aria-hidden="true">·</span>
-                          <span className="font-kalam text-[#FEF309] tabular-nums">
+                          <span className="font-kalam text-[#C8FF00] tabular-nums">
                             {item.timeframe}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -190,18 +190,18 @@ export function AchievementsView({
                           </h2>
                           <ArrowUpRightIcon
                             surface="dark"
-                            tone="yellow"
+                            tone="lime"
                             aria-hidden="true"
                             className="mt-1 h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                           />
                         </div>
 
-                        <p className="mt-3 font-kalam text-sm leading-relaxed text-[#FCEBF3] sm:text-[15.5px]">
+                        <p className="mt-3 font-kalam text-sm leading-relaxed text-[#FFFFFF]/88 sm:text-[15.5px]">
                           {item.summary}
                         </p>
                       </div>
 
-                      <div className="mt-5 border-t border-white/25 pt-3.5 font-kalam text-xs text-[#FEF309] sm:text-[13px]">
+                      <div className="mt-5 border-t border-white/25 pt-3.5 font-kalam text-xs text-[#C8FF00] sm:text-[13px]">
                         {item.highlights.join(' · ')}
                       </div>
                     </div>

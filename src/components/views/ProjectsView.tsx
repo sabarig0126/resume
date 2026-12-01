@@ -15,7 +15,7 @@ export function ProjectsView({
   return (
     <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col overflow-x-clip px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
       <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
-        <p className="font-kalam text-xs text-[#FEF309] tabular-nums">
+        <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
           06 · Projects
         </p>
         <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
@@ -42,7 +42,7 @@ export function ProjectsView({
             <h2 className="mt-6 font-road-rage text-4xl font-normal tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.25rem]">
               Projects Coming Soon
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#FCEBF3] sm:text-lg">
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#FFFFFF]/88 sm:text-lg">
               No completed projects have been published yet. As I continue my 2nd-year B.Tech studies in Artificial Intelligence and Data Science, upcoming academic and hands-on projects will be shared here once completed.
             </p>
           </div>
@@ -54,10 +54,10 @@ export function ProjectsView({
               onPointerEnter={() => prefetchViewChunk('certifications')}
               onFocus={() => prefetchViewChunk('certifications')}
               onClick={() => onNavigateFeature('certifications')}
-              className="touch-press inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/65 bg-gradient-to-r from-[#FF9900] via-[#FF9900] to-[#FEF309] px-6 py-3 text-sm font-bold text-[#38124A] shadow-[0_10px_24px_-6px_rgba(56,18,74,0.58),inset_0_1.5px_0_rgba(255,255,255,0.7)] hover:brightness-105 whitespace-nowrap sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
+              className="touch-press inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/65 bg-[#C8FF00] px-6 py-3 text-sm font-bold text-[#081C1D] shadow-[0_10px_24px_-6px_rgba(8,28,29,0.58),inset_0_1.5px_0_rgba(255,255,255,0.65)] hover:brightness-105 whitespace-nowrap sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
             >
               <span>View Certifications</span>
-              <ArrowRightIcon surface="light" className="h-4 w-4 text-[#38124A]" />
+              <ArrowRightIcon surface="light" className="h-4 w-4 text-[#081C1D]" />
             </button>
             <button
               type="button"
@@ -65,7 +65,7 @@ export function ProjectsView({
               onPointerEnter={() => prefetchViewChunk('achievements')}
               onFocus={() => prefetchViewChunk('achievements')}
               onClick={() => onNavigateFeature('achievements')}
-              className="touch-press inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/45 bg-white/18 px-6 py-3 text-sm font-semibold text-[#FFFFFF] backdrop-blur-md hover:border-[#FF9900] hover:bg-[#FF9900]/25 whitespace-nowrap sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
+              className="touch-press inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/45 bg-white/18 px-6 py-3 text-sm font-semibold text-[#FFFFFF] backdrop-blur-md hover:border-[#EC4186] hover:bg-[#EC4186]/25 whitespace-nowrap sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
             >
               <span>View Achievements</span>
             </button>

@@ -46,16 +46,16 @@ interface TunnelRing {
 }
 
 const PORTAL_COLORS = [
-  '#38124A', // Deep Purple (70%)
-  '#38124A',
-  '#38124A',
-  '#EC4186', // Pink (10%)
-  '#38124A',
-  '#FF9900', // Orange (10%)
-  '#38124A',
-  '#38124A',
-  '#FEF309', // Yellow (10%)
-  '#38124A',
+  '#081C1D', // Deep Teal (70%)
+  '#081C1D',
+  '#081C1D',
+  '#C8FF00', // Neon Lime (20%)
+  '#081C1D',
+  '#EC4186', // Vibrant Magenta (10%)
+  '#081C1D',
+  '#081C1D',
+  '#C8FF00',
+  '#081C1D',
   '#FFFFFF', // Specular White
 ];
 
@@ -144,9 +144,9 @@ export const PortalHyperspaceCanvas = forwardRef<PortalCanvasHandle>(
             color: PORTAL_COLORS[i % PORTAL_COLORS.length],
           })),
           rings: [
-            { z: 0.28, speed: 2.1, rotation: 0.2, rotSpeed: 1.6, color: '#FF9900', dashed: false },
+            { z: 0.28, speed: 2.1, rotation: 0.2, rotSpeed: 1.6, color: '#C8FF00', dashed: false },
             { z: 0.48, speed: 2.2, rotation: 1.1, rotSpeed: -2.0, color: '#EC4186', dashed: true },
-            { z: 0.7, speed: 2.3, rotation: 2.3, rotSpeed: 2.2, color: '#FEF309', dashed: false },
+            { z: 0.7, speed: 2.3, rotation: 2.3, rotSpeed: 2.2, color: '#C8FF00', dashed: false },
             { z: 0.92, speed: 2.4, rotation: 0.6, rotSpeed: -1.8, color: '#FFFFFF', dashed: true },
             { z: 1.14, speed: 2.5, rotation: 3.1, rotSpeed: 1.7, color: '#EC4186', dashed: true },
           ],
@@ -220,9 +220,9 @@ export const PortalHyperspaceCanvas = forwardRef<PortalCanvasHandle>(
             ctx.globalCompositeOperation = 'source-over';
             ctx.globalAlpha = veilAlpha;
             const veilGrad = ctx.createLinearGradient(0, 0, width, height);
-            veilGrad.addColorStop(0, '#38124A');
-            veilGrad.addColorStop(0.78, '#38124A');
-            veilGrad.addColorStop(1, '#6E1E5E');
+            veilGrad.addColorStop(0, '#081C1D');
+            veilGrad.addColorStop(0.78, '#081C1D');
+            veilGrad.addColorStop(1, '#081C1D');
             ctx.fillStyle = veilGrad;
             ctx.fillRect(0, 0, width, height);
 
@@ -289,13 +289,13 @@ export const PortalHyperspaceCanvas = forwardRef<PortalCanvasHandle>(
               );
               rimGrad.addColorStop(
                 0.5,
-                `rgba(254, 243, 9, ${(0.72 * rimAlpha).toFixed(3)})`
+                `rgba(200, 255, 0, ${(0.72 * rimAlpha).toFixed(3)})`
               );
               rimGrad.addColorStop(
                 0.68,
-                `rgba(255, 153, 0, ${(0.38 * rimAlpha).toFixed(3)})`
+                `rgba(200, 255, 0, ${(0.36 * rimAlpha).toFixed(3)})`
               );
-              rimGrad.addColorStop(1, 'rgba(56, 18, 74, 0)');
+              rimGrad.addColorStop(1, 'rgba(8, 28, 29, 0)');
 
               ctx.fillStyle = rimGrad;
               ctx.beginPath();
@@ -343,7 +343,7 @@ export const PortalHyperspaceCanvas = forwardRef<PortalCanvasHandle>(
                 0.28,
                 `${ray.color}${rayAlphaByte.toString(16).padStart(2, '0')}`
               );
-              grad.addColorStop(1, 'rgba(56, 18, 74, 0)');
+              grad.addColorStop(1, 'rgba(8, 28, 29, 0)');
 
               ctx.beginPath();
               ctx.moveTo(cx, cy);
@@ -367,22 +367,22 @@ export const PortalHyperspaceCanvas = forwardRef<PortalCanvasHandle>(
               `rgba(255, 255, 255, ${(0.92 * flashStrength).toFixed(3)})`
             );
             coreGrad.addColorStop(
-              0.2,
-              `rgba(254, 243, 9, ${(0.84 * flashStrength).toFixed(3)})`
+              0.24,
+              `rgba(200, 255, 0, ${(0.84 * flashStrength).toFixed(3)})`
             );
             coreGrad.addColorStop(
-              0.44,
-              `rgba(255, 153, 0, ${(0.7 * flashStrength).toFixed(3)})`
+              0.52,
+              `rgba(200, 255, 0, ${(0.56 * flashStrength).toFixed(3)})`
             );
             coreGrad.addColorStop(
-              0.68,
-              `rgba(236, 65, 134, ${(0.5 * flashStrength).toFixed(3)})`
+              0.7,
+              `rgba(236, 65, 134, ${(0.48 * flashStrength).toFixed(3)})`
             );
             coreGrad.addColorStop(
               0.86,
-              `rgba(56, 18, 74, ${(0.32 * flashStrength).toFixed(3)})`
+              `rgba(8, 28, 29, ${(0.34 * flashStrength).toFixed(3)})`
             );
-            coreGrad.addColorStop(1, 'rgba(56, 18, 74, 0)');
+            coreGrad.addColorStop(1, 'rgba(8, 28, 29, 0)');
 
             ctx.fillStyle = coreGrad;
             ctx.beginPath();

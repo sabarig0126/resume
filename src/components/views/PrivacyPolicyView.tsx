@@ -12,13 +12,13 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
   return (
     <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
       <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
-        <p className="font-kalam text-xs text-[#FEF309] tabular-nums">
+        <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
           Legal · Privacy Policy
         </p>
         <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem]">
           Privacy Policy
         </h1>
-        <p className="mt-2 font-kalam text-sm text-[#FCEBF3] sm:text-base">
+        <p className="mt-2 font-kalam text-sm text-[#FFFFFF]/85 sm:text-base">
           Effective Date: November 26, 2026 · Owner: {PROFILE.name} ({PROFILE.location})
         </p>
       </div>
@@ -35,7 +35,7 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                 1. Overview &amp; Scope
               </h2>
-              <p className="mt-2 text-[#FCEBF3]">
+              <p className="mt-2 text-[#FFFFFF]/85">
                 This Privacy Policy explains how personal and technical data is handled when you browse the portfolio website of {PROFILE.name}, view resume or portfolio documents, use direct contact links, or interact with PEARL AI.
               </p>
             </section>
@@ -44,13 +44,13 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                 2. Direct Contact Usage
               </h2>
-              <p className="mt-2 text-[#FCEBF3]">
+              <p className="mt-2 text-[#FFFFFF]/85">
                 This website does not collect, submit, or store messages through a server-side contact database. The{' '}
                 <button
                   type="button"
                   data-sfx="custom"
                   onClick={() => onNavigateFeature('contact')}
-                  className="underline decoration-[#FF9900]/80 underline-offset-4 text-[#FEF309] hover:text-white cursor-pointer"
+                  className="underline decoration-[#EC4186]/80 underline-offset-4 text-[#C8FF00] hover:text-white cursor-pointer"
                 >
                   Contact page
                 </button>{' '}
@@ -63,12 +63,12 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                 3. PEARL AI &amp; Groq Data Processing
               </h2>
-              <ul className="mt-2 space-y-2.5 text-[#FCEBF3]">
+              <ul className="mt-2 space-y-2.5 text-[#FFFFFF]/85">
                 <li>
                   <strong className="text-white">Built-in FAQ Responses:</strong> Clicking any of the five built-in FAQ questions is answered locally inside your browser with zero external API transmission.
                 </li>
                 <li>
-                  <strong className="text-white">Custom Chat Prompts:</strong> When you send a custom message in PEARL AI, your active conversation messages are transmitted securely over HTTPS to our backend endpoint (<code className="text-[#FEF309]">/api/chat</code>), which forwards the prompt to the Groq API using server-side credentials.
+                  <strong className="text-white">Custom Chat Prompts:</strong> When you send a custom message in PEARL AI, your active conversation messages are transmitted securely over HTTPS to our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>), which forwards the prompt to the Groq API using server-side credentials.
                 </li>
                 <li>
                   <strong className="text-white">No Persistent Chat Database:</strong> Conversation history stays only in your browser&apos;s temporary memory for the active session and is erased when you click Clear Chat or reload the page. Temporary server IP rate-limit counters are held briefly in memory solely for automated spam and abuse protection.
@@ -83,13 +83,13 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                 4. Cookies, Consent &amp; Analytics
               </h2>
-              <p className="mt-2 text-[#FCEBF3]">
-                We store your essential cookie consent choice locally in browser storage (<code className="text-[#FEF309]">localStorage</code>) so your Accept/Reject/Preferences selection is respected across visits. Non-essential analytics scripts remain completely disabled unless you explicitly opt in via the cookie banner or{' '}
+              <p className="mt-2 text-[#FFFFFF]/85">
+                We store your essential cookie consent choice locally in browser storage (<code className="text-[#C8FF00]">localStorage</code>) so your Accept/Reject/Preferences selection is respected across visits. Non-essential analytics scripts remain completely disabled unless you explicitly opt in via the cookie banner or{' '}
                 <button
                   type="button"
                   data-sfx="custom"
                   onClick={requestOpenCookiePreferences}
-                  className="underline decoration-[#FF9900]/80 underline-offset-4 text-[#FEF309] hover:text-white cursor-pointer"
+                  className="underline decoration-[#EC4186]/80 underline-offset-4 text-[#C8FF00] hover:text-white cursor-pointer"
                 >
                   Cookie Preferences
                 </button>
@@ -101,7 +101,7 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                 5. External Services &amp; Typography
               </h2>
-              <p className="mt-2 text-[#FCEBF3]">
+              <p className="mt-2 text-[#FFFFFF]/85">
                 Fonts are loaded via Google Fonts, and outbound links may lead to third-party sites such as LinkedIn, WhatsApp Web, or Google Maps. We have no control over third-party privacy practices once you leave this domain.
               </p>
             </section>
@@ -110,11 +110,11 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                 6. Questions or Removal Requests
               </h2>
-              <p className="mt-2 text-[#FCEBF3]">
+              <p className="mt-2 text-[#FFFFFF]/85">
                 For any privacy inquiry, contact {PROFILE.name} directly at{' '}
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="underline decoration-[#FF9900]/80 underline-offset-4 text-[#FEF309] hover:text-white"
+                  className="underline decoration-[#EC4186]/80 underline-offset-4 text-[#C8FF00] hover:text-white"
                 >
                   {PROFILE.email}
                 </a>

@@ -17,7 +17,7 @@ export function OverviewView({ onNavigateFeature }: OverviewViewProps) {
     <section className="relative flex w-full flex-1 flex-col overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#EC4186]/4 to-[#38124A]/82"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#EC4186]/4 to-[#081C1D]/82"
       />
 
       <div className="relative mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
@@ -30,7 +30,7 @@ export function OverviewView({ onNavigateFeature }: OverviewViewProps) {
             className="flex flex-col justify-center lg:col-span-7"
           >
             <div>
-              <h1 className="font-road-rage text-[2.85rem] font-normal leading-[1.04] tracking-[0.02em] text-[#FF3B30] drop-shadow-[0_6px_22px_rgba(56,18,74,0.55)] sm:text-6xl lg:text-[4.6rem] [text-wrap:balance]">
+              <h1 className="font-road-rage text-[2.85rem] font-normal leading-[1.04] tracking-[0.02em] text-[#FF3B30] drop-shadow-[0_6px_22px_rgba(8,28,29,0.55)] sm:text-6xl lg:text-[4.6rem] [text-wrap:balance]">
                 Sabarivasan&apos;s Profile
               </h1>
 
@@ -39,7 +39,7 @@ export function OverviewView({ onNavigateFeature }: OverviewViewProps) {
                   <h2 className="font-caveat text-xl font-normal tracking-wide text-[#FEF309] sm:text-2xl">
                     About Me
                   </h2>
-                  <p className="mt-2 max-w-[64ch] text-base leading-relaxed text-[#FCEBF3] sm:text-[1.1rem]">
+                  <p className="mt-2 max-w-[64ch] text-base leading-relaxed text-[#FFFFFF]/88 sm:text-[1.1rem]">
                     {PROFILE.aboutLead}
                   </p>
                 </div>
@@ -48,7 +48,7 @@ export function OverviewView({ onNavigateFeature }: OverviewViewProps) {
                   <h2 className="font-caveat text-xl font-normal tracking-wide text-[#FEF309] sm:text-2xl">
                     Career Objective
                   </h2>
-                  <p className="mt-2 max-w-[64ch] text-[15px] leading-relaxed text-[#FCEBF3] sm:text-[1.05rem]">
+                  <p className="mt-2 max-w-[64ch] text-[15px] leading-relaxed text-[#FFFFFF]/88 sm:text-[1.05rem]">
                     {PROFILE.careerObjective}
                   </p>
                 </div>
@@ -84,14 +84,14 @@ export function OverviewView({ onNavigateFeature }: OverviewViewProps) {
 
                 <dl className="mt-6 space-y-4.5 border-t border-white/25 pt-6 text-sm sm:text-[15px]">
                   <div>
-                    <dt className="text-xs text-[#FCEBF3]/85 sm:text-[13px]">Department</dt>
+                    <dt className="text-xs text-[#FFFFFF]/78 sm:text-[13px]">Department</dt>
                     <dd className="mt-0.5 font-medium text-[#FFFFFF]">
                       Artificial Intelligence &amp; Data Science
                     </dd>
                   </div>
 
                   <div>
-                    <dt className="text-xs text-[#FCEBF3]/85 sm:text-[13px]">College</dt>
+                    <dt className="text-xs text-[#FFFFFF]/78 sm:text-[13px]">College</dt>
                     <dd className="mt-0.5 font-medium text-[#FFFFFF]">
                       {PROFILE.college}
                     </dd>
@@ -99,13 +99,13 @@ export function OverviewView({ onNavigateFeature }: OverviewViewProps) {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <dt className="text-xs text-[#FCEBF3]/85 sm:text-[13px]">Year</dt>
-                      <dd className="mt-0.5 font-semibold text-[#FEF309]">
+                      <dt className="text-xs text-[#FFFFFF]/78 sm:text-[13px]">Year</dt>
+                      <dd className="mt-0.5 font-semibold text-[#C8FF00]">
                         {PROFILE.yearLabel}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#FCEBF3]/85 sm:text-[13px]">Location</dt>
+                      <dt className="text-xs text-[#FFFFFF]/78 sm:text-[13px]">Location</dt>
                       <dd className="mt-0.5 flex items-center gap-2 font-medium text-[#FFFFFF]">
                         <Reference3DIcon name="map-pin" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
                         <span>{PROFILE.location}</span>
@@ -123,7 +123,7 @@ export function OverviewView({ onNavigateFeature }: OverviewViewProps) {
                     onPointerEnter={() => prefetchViewChunk('resume')}
                     onFocus={() => prefetchViewChunk('resume')}
                     onClick={() => onNavigateFeature('resume')}
-                    className="touch-press inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/65 bg-gradient-to-r from-[#FF9900] via-[#FF9900] to-[#FEF309] px-4 py-2.5 text-sm font-bold text-[#38124A] shadow-[0_10px_24px_-6px_rgba(56,18,74,0.58),inset_0_1.5px_0_rgba(255,255,255,0.7)] hover:brightness-105 whitespace-nowrap sm:w-auto sm:flex-1 cursor-pointer"
+                    className="touch-press inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/65 bg-[#C8FF00] px-4 py-2.5 text-sm font-bold text-[#081C1D] shadow-[0_10px_24px_-6px_rgba(8,28,29,0.58),inset_0_1.5px_0_rgba(255,255,255,0.65)] hover:brightness-105 whitespace-nowrap sm:w-auto sm:flex-1 cursor-pointer"
                   >
                     <Reference3DIcon name="file-text" surface="light" className="h-5 w-5 shrink-0" />
                     <span>Open Resume</span>
@@ -134,7 +134,7 @@ export function OverviewView({ onNavigateFeature }: OverviewViewProps) {
                     onPointerEnter={() => prefetchViewChunk('portfolioPdf')}
                     onFocus={() => prefetchViewChunk('portfolioPdf')}
                     onClick={() => onNavigateFeature('portfolioPdf')}
-                    className="touch-press inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/45 bg-white/18 px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] backdrop-blur-md hover:border-[#FF9900] hover:bg-[#FF9900]/25 whitespace-nowrap sm:w-auto sm:flex-1 cursor-pointer"
+                    className="touch-press inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/45 bg-white/18 px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] backdrop-blur-md hover:border-[#EC4186] hover:bg-[#EC4186]/25 whitespace-nowrap sm:w-auto sm:flex-1 cursor-pointer"
                   >
                     <Reference3DIcon name="folder" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
                     <span>Open Portfolio</span>
@@ -172,7 +172,7 @@ export function OverviewView({ onNavigateFeature }: OverviewViewProps) {
                 <div className="font-kalam text-base font-bold text-[#FFFFFF]">
                   {metric.label}
                 </div>
-                <p className="font-kalam text-[13.5px] leading-relaxed text-[#FCEBF3]/88">
+                <p className="font-kalam text-[13.5px] leading-relaxed text-[#FFFFFF]/85">
                   {metric.context}
                 </p>
               </TiltCard>

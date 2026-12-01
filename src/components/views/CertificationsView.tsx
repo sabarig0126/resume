@@ -205,13 +205,13 @@ const OrganizationCard = memo(function OrganizationCard({
         onFocus={handleWarmOrgCertificates}
         onClick={() => onSelect(group.name)}
         aria-label={`View ${totalCount} ${totalCount === 1 ? 'certificate' : 'certificates'} from ${group.name}`}
-        className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
+        className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
       >
         <div
           className={`relative flex aspect-[14/10] w-full items-center justify-center overflow-hidden rounded-xl border border-white/35 p-4 shadow-inner sm:p-5 ${
             logoAsset
               ? logoAsset.bgClassName ?? 'bg-white'
-              : 'bg-gradient-to-br from-[#38124A] to-[#EC4186]/24'
+              : 'bg-gradient-to-br from-[#081C1D] to-[#EC4186]/24'
           }`}
         >
           {logoAsset ? (
@@ -232,15 +232,15 @@ const OrganizationCard = memo(function OrganizationCard({
             </picture>
           ) : (
             <div className="flex flex-col items-center justify-center gap-2 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/45 bg-[#FF3B30]/18 font-road-rage text-2xl font-normal tracking-wider text-[#FF3B30]">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#EC4186]/55 bg-[#FF3B30]/16 font-road-rage text-2xl font-normal tracking-wider text-[#FF3B30]">
                 {getOrganizationInitials(group.name)}
               </div>
-              <span className="font-kalam text-xs text-[#FCEBF3]">{group.name}</span>
+              <span className="font-kalam text-xs text-[#FFFFFF]/88">{group.name}</span>
             </div>
           )}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center rounded-md border border-white/45 bg-[#38124A]/92 px-2.5 py-1 font-kalam text-[11px] font-bold text-[#FEF309] tabular-nums backdrop-blur-md shadow-[0_4px_14px_rgba(56,18,74,0.5)]"
+            className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center rounded-md border border-white/45 bg-[#081C1D]/92 px-2.5 py-1 font-kalam text-[11px] font-bold text-[#C8FF00] tabular-nums backdrop-blur-md shadow-[0_4px_14px_rgba(8,28,29,0.5)]"
           >
             {countLabel}
           </span>
@@ -249,10 +249,10 @@ const OrganizationCard = memo(function OrganizationCard({
         <div className="mt-3.5 flex flex-1 flex-col justify-between gap-2.5 px-1 pb-0.5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-kalam text-xs font-bold text-[#FF9900] tabular-nums">
+              <span className="font-kalam text-xs font-bold text-[#EC4186] tabular-nums">
                 Organization {orderNumber}
               </span>
-              <span className="font-kalam text-[11px] text-[#FCEBF3]/85 tabular-nums">
+              <span className="font-kalam text-[11px] text-[#FFFFFF]/82 tabular-nums">
                 {totalCount} {totalCount === 1 ? 'Credential' : 'Credentials'}
               </span>
             </div>
@@ -262,13 +262,13 @@ const OrganizationCard = memo(function OrganizationCard({
           </div>
 
           <div className="flex items-center justify-between gap-2 border-t border-white/25 pt-2.5">
-            <span className="flex items-center gap-2 font-kalam text-xs text-[#FCEBF3] sm:text-[13px]">
+            <span className="flex items-center gap-2 font-kalam text-xs text-[#FFFFFF]/88 sm:text-[13px]">
               <Reference3DIcon name="shield" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
               <span>View Certificates</span>
             </span>
             <ArrowRightIcon
               surface="dark"
-              tone="yellow"
+              tone="lime"
               aria-hidden="true"
               className="h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
             />
@@ -316,7 +316,7 @@ const CertificateCard = memo(function CertificateCard({
         onFocus={handleWarmCertificate}
         onClick={() => onSelect(cert)}
         aria-label={`Inspect ${cert.title} certificate issued by ${cert.issuer}`}
-        className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
+        className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
       >
         <div className="relative aspect-[14/10] w-full overflow-hidden rounded-xl border border-white/35 bg-white p-1.5 shadow-inner">
           <ResilientImage
@@ -333,7 +333,7 @@ const CertificateCard = memo(function CertificateCard({
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/45 bg-[#38124A]/72 opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100"
+            className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/45 bg-[#081C1D]/72 opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100"
           >
             <ZoomInLensIcon surface="dark" tone="silver" className="h-4.5 w-4.5" />
           </span>
@@ -342,11 +342,11 @@ const CertificateCard = memo(function CertificateCard({
         <div className="mt-3.5 flex flex-1 flex-col justify-between gap-2.5 px-1 pb-0.5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-kalam text-xs font-bold text-[#FF9900] tabular-nums">
+              <span className="font-kalam text-xs font-bold text-[#EC4186] tabular-nums">
                 {cert.number}
               </span>
               {cert.issuedDate && (
-                <span className="font-kalam text-[11px] text-[#FCEBF3]/85 tabular-nums">
+                <span className="font-kalam text-[11px] text-[#FFFFFF]/82 tabular-nums">
                   {cert.issuedDate}
                 </span>
               )}
@@ -359,11 +359,11 @@ const CertificateCard = memo(function CertificateCard({
           <div className="flex items-center gap-2 border-t border-white/25 pt-2.5">
             <CheckVerifiedIcon
               surface="dark"
-              tone="yellow"
+              tone="lime"
               aria-hidden="true"
               className="h-4.5 w-4.5 shrink-0"
             />
-            <span className="font-kalam text-xs text-[#FCEBF3] sm:text-[13px]">
+            <span className="font-kalam text-xs text-[#FFFFFF]/88 sm:text-[13px]">
               {cert.issuer}
             </span>
           </div>
@@ -525,14 +525,14 @@ export function CertificationsView() {
     <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
       <div className="flex shrink-0 flex-col gap-5 border-b border-white/25 pb-5 sm:gap-6 sm:pb-7 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="font-kalam text-xs text-[#FEF309] tabular-nums">
+          <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
             04 · Certifications &amp; Technical Courses
           </p>
           <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
             <AnimatedCounter value={CERTIFICATES.length} /> verified certificates across{' '}
             <AnimatedCounter value={organizationGroups.length} /> issuing organizations
           </h1>
-          <p className="mt-2 font-kalam text-xs text-[#FCEBF3] sm:text-sm">
+          <p className="mt-2 font-kalam text-xs text-[#FFFFFF]/88 sm:text-sm">
             {selectedOrgGroup
               ? `Viewing ${selectedOrgGroup.name} · Select any certificate card to inspect full details`
               : `${PROFILE.learningGoal} · Select an issuing organization to view its certificates`}
@@ -560,7 +560,7 @@ export function CertificationsView() {
               aria-label="Search certificates by title or organization"
               aria-invalid={filterError ? true : undefined}
               aria-describedby={filterError ? 'cert-filter-error' : undefined}
-              className="min-h-[44px] w-full rounded-xl border border-white/40 bg-[#38124A]/75 pl-9 pr-9 text-base text-[#FFFFFF] placeholder:text-xs placeholder:text-[#FCEBF3]/75 backdrop-blur-md focus:border-[#FF9900] focus:outline-none focus:ring-2 focus:ring-[#FF9900]/35 sm:h-10 sm:min-h-0 sm:pr-8 sm:text-xs [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+              className="min-h-[44px] w-full rounded-xl border border-white/40 bg-[#081C1D]/75 pl-9 pr-9 text-base text-[#FFFFFF] placeholder:text-xs placeholder:text-[#FFFFFF]/65 backdrop-blur-md focus:border-[#C8FF00] focus:outline-none focus:ring-2 focus:ring-[#C8FF00]/35 sm:h-10 sm:min-h-0 sm:pr-8 sm:text-xs [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
             />
             {courseQuery && (
               <button
@@ -580,7 +580,7 @@ export function CertificationsView() {
             <p
               id="cert-filter-error"
               role="alert"
-              className="font-kalam text-xs text-[#FEF309]"
+              className="font-kalam text-xs text-[#C8FF00]"
             >
               {filterError}
             </p>
@@ -601,7 +601,7 @@ export function CertificationsView() {
               <button
                 type="button"
                 onClick={handleBackToOrganizations}
-                className="touch-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/40 bg-white/18 px-3.5 py-2 font-kalam text-xs font-bold text-[#FFFFFF] transition-colors hover:border-[#FEF309] hover:bg-[#FEF309]/20 hover:text-[#FEF309] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
+                className="touch-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/40 bg-white/18 px-3.5 py-2 font-kalam text-xs font-bold text-[#FFFFFF] transition-colors hover:border-[#C8FF00] hover:bg-[#C8FF00]/20 hover:text-[#C8FF00] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
               >
                 <ChevronPrevIcon surface="dark" tone="silver" className="h-4.5 w-4.5" aria-hidden="true" />
                 <span>All Organizations</span>
@@ -614,7 +614,7 @@ export function CertificationsView() {
               </div>
             </div>
 
-            <span className="font-kalam text-xs font-bold text-[#FEF309] tabular-nums">
+            <span className="font-kalam text-xs font-bold text-[#C8FF00] tabular-nums">
               {activeCertificates.length}{' '}
               {activeCertificates.length === 1 ? 'Certificate' : 'Certificates'}
               {normalizedQuery ? ' matching filter' : ''}
@@ -636,14 +636,14 @@ export function CertificationsView() {
                     setCourseQuery('');
                     setFilterError(null);
                   }}
-                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-gradient-to-r from-[#FF9900] via-[#FF9900] to-[#FEF309] px-5 py-2.5 text-xs font-bold text-[#38124A] shadow-[0_8px_20px_-6px_rgba(56,18,74,0.55)] hover:brightness-105 cursor-pointer"
+                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-[#C8FF00] px-5 py-2.5 text-xs font-bold text-[#081C1D] shadow-[0_8px_20px_-6px_rgba(8,28,29,0.55)] hover:brightness-105 cursor-pointer"
                 >
                   Clear Filter
                 </button>
                 <button
                   type="button"
                   onClick={handleBackToOrganizations}
-                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/40 bg-white/18 px-5 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:border-[#FF9900] hover:bg-[#FF9900]/25 cursor-pointer"
+                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/40 bg-white/18 px-5 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:border-[#EC4186] hover:bg-[#EC4186]/25 cursor-pointer"
                 >
                   Back to All Organizations
                 </button>
@@ -677,7 +677,7 @@ export function CertificationsView() {
               setCourseQuery('');
               setFilterError(null);
             }}
-            className="touch-press mt-5 inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-gradient-to-r from-[#FF9900] via-[#FF9900] to-[#FEF309] px-5 py-2.5 text-xs font-bold text-[#38124A] shadow-[0_8px_20px_-6px_rgba(56,18,74,0.55)] hover:brightness-105 cursor-pointer"
+            className="touch-press mt-5 inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-[#C8FF00] px-5 py-2.5 text-xs font-bold text-[#081C1D] shadow-[0_8px_20px_-6px_rgba(8,28,29,0.55)] hover:brightness-105 cursor-pointer"
           >
             Reset Filter — Show All {organizationGroups.length} Organizations
           </button>
@@ -714,7 +714,7 @@ export function CertificationsView() {
                 <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                   Matching Certificates
                 </h2>
-                <span className="font-kalam text-xs font-bold text-[#FF9900] tabular-nums">
+                <span className="font-kalam text-xs font-bold text-[#EC4186] tabular-nums">
                   {activeCertificates.length}{' '}
                   {activeCertificates.length === 1 ? 'Certificate' : 'Certificates'}
                 </span>
@@ -746,7 +746,7 @@ export function CertificationsView() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.09 }}
             onClick={() => handleCloseCert(closeCertButtonRef.current)}
-            className="fixed inset-0 z-[120] flex items-center justify-center bg-[#38124A]/72 p-3 backdrop-blur-xl sm:p-6"
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-[#081C1D]/72 p-3 backdrop-blur-xl sm:p-6"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.97, y: 6 }}
@@ -759,11 +759,11 @@ export function CertificationsView() {
               <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/25 pb-3 sm:gap-4 sm:pb-3.5">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-kalam text-xs font-bold text-[#FF9900] tabular-nums">
+                    <span className="font-kalam text-xs font-bold text-[#EC4186] tabular-nums">
                       Certificate {selectedCert.number}
                     </span>
                     {selectedCert.issuedDate && (
-                      <span className="font-kalam text-xs text-[#FCEBF3] tabular-nums">
+                      <span className="font-kalam text-xs text-[#FFFFFF]/85 tabular-nums">
                         · {selectedCert.issuedDate}
                       </span>
                     )}
@@ -771,7 +771,7 @@ export function CertificationsView() {
                   <h2 className="mt-1 font-caveat text-xl leading-tight font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                     {selectedCert.title}
                   </h2>
-                  <p className="mt-0.5 flex items-center gap-2 font-kalam text-xs text-[#FCEBF3] sm:text-sm">
+                  <p className="mt-0.5 flex items-center gap-2 font-kalam text-xs text-[#FFFFFF]/88 sm:text-sm">
                     <Reference3DIcon name="shield" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
                     <span>{selectedCert.issuer}</span>
                   </p>
@@ -783,7 +783,7 @@ export function CertificationsView() {
                   data-sfx="custom"
                   onClick={(e) => handleCloseCert(e.currentTarget)}
                   aria-label="Close certificate preview"
-                  className="icon-btn-dark-to-light touch-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/45 bg-white/18 text-white transition-colors hover:border-[#FF9900] hover:bg-[#FF9900] hover:text-[#38124A] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
+                  className="icon-btn-dark-to-light touch-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/45 bg-white/18 text-white transition-colors hover:border-[#C8FF00] hover:bg-[#C8FF00] hover:text-[#081C1D] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
                   <CloseIcon surface="dark" className="h-5 w-5" />
                 </button>

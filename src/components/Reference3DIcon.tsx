@@ -38,7 +38,7 @@ export type Reference3DIconName =
   | 'trash';
 
 export type IconSurface = 'dark' | 'light' | 'pink' | 'auto';
-export type IconTone = 'silver' | 'yellow' | 'orange' | 'pink' | 'charcoal';
+export type IconTone = 'silver' | 'lime' | 'pink' | 'charcoal';
 
 export interface Reference3DIconProps
   extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'children'> {
@@ -101,17 +101,14 @@ function resolveSurfaceAndTone(
   }
   if (surface === 'auto') {
     if (
-      className.includes('text-[#38124A]') ||
+      className.includes('text-[#081C1D]') ||
       className.includes('text-charcoal') ||
       className.includes('text-slate-900')
     ) {
       return { resolvedSurface: 'light', resolvedTone: tone ?? 'charcoal' };
     }
-    if (className.includes('text-[#FEF309]')) {
-      return { resolvedSurface: 'dark', resolvedTone: tone ?? 'yellow' };
-    }
-    if (className.includes('text-[#FF9900]')) {
-      return { resolvedSurface: 'dark', resolvedTone: tone ?? 'orange' };
+    if (className.includes('text-[#C8FF00]')) {
+      return { resolvedSurface: 'dark', resolvedTone: tone ?? 'lime' };
     }
     if (className.includes('text-[#EC4186]')) {
       return { resolvedSurface: 'dark', resolvedTone: tone ?? 'pink' };

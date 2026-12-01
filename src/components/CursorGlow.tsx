@@ -165,15 +165,15 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
         }
 
         if (isHoveringInteractive) {
-          ringVisualEl.style.borderColor = 'rgba(254, 243, 9, 0.56)';
-          ringVisualEl.style.backgroundColor = 'rgba(254, 243, 9, 0.04)';
+          ringVisualEl.style.borderColor = 'rgba(200, 255, 0, 0.58)';
+          ringVisualEl.style.backgroundColor = 'rgba(200, 255, 0, 0.04)';
           ringVisualEl.style.boxShadow =
-            '0 0 8px rgba(254, 243, 9, 0.16), inset 0 0 4px rgba(255, 255, 255, 0.16)';
+            '0 0 8px rgba(200, 255, 0, 0.16), inset 0 0 4px rgba(255, 255, 255, 0.16)';
         } else {
           ringVisualEl.style.borderColor = 'rgba(255, 255, 255, 0.44)';
-          ringVisualEl.style.backgroundColor = 'rgba(56, 18, 74, 0.14)';
+          ringVisualEl.style.backgroundColor = 'rgba(8, 28, 29, 0.14)';
           ringVisualEl.style.boxShadow =
-            '0 0 6px rgba(236, 65, 134, 0.09), inset 0 0 4px rgba(254, 243, 9, 0.06)';
+            '0 0 6px rgba(236, 65, 134, 0.1), inset 0 0 4px rgba(200, 255, 0, 0.06)';
         }
       }
     };
@@ -523,7 +523,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
           willChange: 'transform, opacity',
           backfaceVisibility: 'hidden',
           background:
-            'radial-gradient(circle, rgba(254, 243, 9, 0.045) 0%, rgba(236, 65, 134, 0.035) 36%, rgba(56, 18, 74, 0.12) 56%, transparent 70%)',
+            'radial-gradient(circle, rgba(200, 255, 0, 0.045) 0%, rgba(236, 65, 134, 0.035) 36%, rgba(8, 28, 29, 0.12) 56%, transparent 70%)',
         }}
       />
 
@@ -542,7 +542,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       >
         <span
           ref={ringVisualRef}
-          className="block h-full w-full rounded-full border border-white/45 bg-[#38124A]/15"
+          className="block h-full w-full rounded-full border border-white/45 bg-[#081C1D]/15"
         />
       </div>
 
@@ -561,7 +561,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       >
         <span
           ref={dotVisualRef}
-          className="block h-full w-full rounded-full bg-gradient-to-br from-[#FFFFFF] via-[#FF9900] to-[#FEF309] shadow-[0_0_5px_rgba(255,153,0,0.42)]"
+          className="block h-full w-full rounded-full bg-gradient-to-br from-[#FFFFFF] via-[#C8FF00] to-[#C8FF00] shadow-[0_0_5px_rgba(200,255,0,0.42)]"
         />
       </div>
     </>

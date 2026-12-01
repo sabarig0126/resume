@@ -37,13 +37,13 @@ export interface MenuFeatureItem {
 }
 
 const PINK_BADGE =
-  'border-[#EC4186]/32 bg-gradient-to-br from-white/18 via-[#EC4186]/14 to-[#38124A]/82';
+  'border-[#EC4186]/40 bg-gradient-to-br from-white/15 via-[#EC4186]/14 to-[#081C1D]/85';
 const PINK_HOVER =
   'group-hover:border-[#EC4186] group-hover:shadow-[0_0_16px_-2px_rgba(236,65,134,0.44)]';
 const LIME_BADGE =
-  'border-[#FEF309]/34 bg-gradient-to-br from-white/18 via-[#FEF309]/12 to-[#38124A]/82';
+  'border-[#C8FF00]/36 bg-gradient-to-br from-white/15 via-[#C8FF00]/12 to-[#081C1D]/85';
 const LIME_HOVER =
-  'group-hover:border-[#FEF309] group-hover:shadow-[0_0_16px_-2px_rgba(254,243,9,0.42)]';
+  'group-hover:border-[#C8FF00] group-hover:shadow-[0_0_16px_-2px_rgba(200,255,0,0.42)]';
 
 export const MENU_FEATURES: MenuFeatureItem[] = [
   {
@@ -53,9 +53,9 @@ export const MENU_FEATURES: MenuFeatureItem[] = [
     icon: OverviewIcon,
     badgeStyle: PINK_BADGE,
     hoverStyle: PINK_HOVER,
-    iconColor: 'text-[#FEF309]',
+    iconColor: 'text-[#C8FF00]',
     iconHoverMotion: 'group-hover:rotate-12 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(254,243,9,0.85)]',
+    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'achievements',
@@ -66,7 +66,7 @@ export const MENU_FEATURES: MenuFeatureItem[] = [
     hoverStyle: LIME_HOVER,
     iconColor: 'text-[#FFFFFF]',
     iconHoverMotion: 'group-hover:-translate-y-0.5 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(254,243,9,0.85)]',
+    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'skills',
@@ -75,9 +75,9 @@ export const MENU_FEATURES: MenuFeatureItem[] = [
     icon: CpuIcon,
     badgeStyle: PINK_BADGE,
     hoverStyle: PINK_HOVER,
-    iconColor: 'text-[#FEF309]',
+    iconColor: 'text-[#C8FF00]',
     iconHoverMotion: 'group-hover:-rotate-6 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(254,243,9,0.85)]',
+    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'certifications',
@@ -88,7 +88,7 @@ export const MENU_FEATURES: MenuFeatureItem[] = [
     hoverStyle: LIME_HOVER,
     iconColor: 'text-[#FFFFFF]',
     iconHoverMotion: 'group-hover:rotate-6 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(254,243,9,0.85)]',
+    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'education',
@@ -97,9 +97,9 @@ export const MENU_FEATURES: MenuFeatureItem[] = [
     icon: EducationIcon,
     badgeStyle: PINK_BADGE,
     hoverStyle: PINK_HOVER,
-    iconColor: 'text-[#FEF309]',
+    iconColor: 'text-[#C8FF00]',
     iconHoverMotion: 'group-hover:-translate-y-0.5 group-hover:-rotate-6 group-hover:scale-105',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(254,243,9,0.85)]',
+    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'projects',
@@ -110,7 +110,7 @@ export const MENU_FEATURES: MenuFeatureItem[] = [
     hoverStyle: LIME_HOVER,
     iconColor: 'text-[#FFFFFF]',
     iconHoverMotion: 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(254,243,9,0.85)]',
+    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'resume',
@@ -119,9 +119,9 @@ export const MENU_FEATURES: MenuFeatureItem[] = [
     icon: FileDossierIcon,
     badgeStyle: PINK_BADGE,
     hoverStyle: PINK_HOVER,
-    iconColor: 'text-[#FEF309]',
+    iconColor: 'text-[#C8FF00]',
     iconHoverMotion: 'group-hover:-rotate-6 group-hover:scale-105',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(254,243,9,0.85)]',
+    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'portfolioPdf',
@@ -132,7 +132,7 @@ export const MENU_FEATURES: MenuFeatureItem[] = [
     hoverStyle: LIME_HOVER,
     iconColor: 'text-[#FFFFFF]',
     iconHoverMotion: 'group-hover:rotate-3 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(254,243,9,0.85)]',
+    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'contact',
@@ -141,9 +141,9 @@ export const MENU_FEATURES: MenuFeatureItem[] = [
     icon: SendVectorIcon,
     badgeStyle: PINK_BADGE,
     hoverStyle: PINK_HOVER,
-    iconColor: 'text-[#FEF309]',
+    iconColor: 'text-[#C8FF00]',
     iconHoverMotion: 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-105',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(254,243,9,0.85)]',
+    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
 ];
 
@@ -272,7 +272,7 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-white/30 bg-gradient-to-r from-[#38124A]/95 via-[#38124A]/90 to-[#EC4186]/16 shadow-[0_8px_28px_-10px_rgba(56,18,74,0.75),inset_0_-1px_0_rgba(255,255,255,0.24)] backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-[#EC4186]/30 bg-gradient-to-r from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/12 shadow-[0_8px_28px_-10px_rgba(8,28,29,0.82),inset_0_-1px_0_rgba(255,255,255,0.2)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4 md:px-10">
           {/* Left: App Logo & Active Feature Context */}
           <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
@@ -286,7 +286,7 @@ export function Header({
               aria-expanded={isAboutOpen}
               aria-label="Open Sabarivasan G About Me Highlight Card"
               title="About Me"
-              className="touch-press group relative inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-gradient-to-br from-white/18 via-[#EC4186]/14 to-[#38124A]/90 shadow-[0_6px_18px_-4px_rgba(56,18,74,0.72),inset_0_1px_0_rgba(255,255,255,0.58)] transition-all duration-200 hover:border-[#FEF309] hover:shadow-[0_0_20px_-2px_rgba(254,243,9,0.48)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
+              className="touch-press group relative inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#EC4186]/55 bg-gradient-to-br from-white/15 via-[#EC4186]/14 to-[#081C1D]/90 shadow-[0_6px_18px_-4px_rgba(8,28,29,0.78),inset_0_1px_0_rgba(255,255,255,0.52)] transition-all duration-200 hover:border-[#C8FF00] hover:shadow-[0_0_20px_-2px_rgba(200,255,0,0.48)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
             >
               <picture className="contents">
                 <source srcSet="/assets/portal-logo.webp" type="image/webp" />
@@ -297,7 +297,7 @@ export function Header({
                   height={28}
                   decoding="async"
                   draggable={false}
-                  className="header-logo-pulse h-7 w-7 object-contain drop-shadow-[0_0_8px_rgba(254,243,9,0.52)] transition-transform duration-200 group-hover:scale-105"
+                  className="header-logo-pulse h-7 w-7 object-contain drop-shadow-[0_0_8px_rgba(200,255,0,0.52)] transition-transform duration-200 group-hover:scale-105"
                 />
               </picture>
             </motion.button>
@@ -308,13 +308,13 @@ export function Header({
             />
 
             <div className="flex items-center gap-2 min-w-0">
-              <span className="truncate font-kalam text-sm font-semibold tracking-wide text-[#FFFFFF] drop-shadow-[0_1px_4px_rgba(56,18,74,0.65)]">
+              <span className="truncate font-kalam text-sm font-semibold tracking-wide text-[#FFFFFF] drop-shadow-[0_1px_4px_rgba(8,28,29,0.75)]">
                 {currentLabel}
               </span>
             </div>
           </div>
 
-          {/* Right: Primary Navigation CTA (Yellow-Amber Liquid Glass Pill) */}
+          {/* Right: Primary Navigation CTA (Neon Lime Liquid Glass Pill) */}
           <div className="flex shrink-0 items-center">
             <motion.button
               ref={menuButtonRef}
@@ -326,7 +326,7 @@ export function Header({
               onClick={handleOpenMenu}
               aria-expanded={menuOpen}
               aria-controls="top-right-feature-menu"
-              className="touch-press inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-xl border border-white/65 bg-gradient-to-r from-[#FF9900] via-[#FF9900] to-[#FEF309] px-4 py-2 text-xs font-bold text-[#38124A] shadow-[0_10px_24px_-6px_rgba(56,18,74,0.68),0_4px_16px_-4px_rgba(255,153,0,0.44),inset_0_1.5px_0_rgba(255,255,255,0.72)] transition-all duration-200 hover:brightness-105 hover:shadow-[0_12px_28px_-6px_rgba(56,18,74,0.74),0_6px_22px_-4px_rgba(255,153,0,0.6)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="touch-press inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-xl border border-white/65 bg-[#C8FF00] px-4 py-2 text-xs font-bold text-[#081C1D] shadow-[0_10px_24px_-6px_rgba(8,28,29,0.72),0_4px_16px_-4px_rgba(200,255,0,0.4),inset_0_1.5px_0_rgba(255,255,255,0.7)] transition-all duration-200 hover:brightness-105 hover:shadow-[0_12px_28px_-6px_rgba(8,28,29,0.78),0_6px_22px_-4px_rgba(200,255,0,0.55)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <MenuGridIcon surface="light" className="h-4.5 w-4.5" />
               <span>Menu</span>
@@ -353,7 +353,7 @@ export function Header({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed inset-0 bg-[#38124A]/62 backdrop-blur-xl cursor-pointer"
+              className="fixed inset-0 bg-[#081C1D]/68 backdrop-blur-xl cursor-pointer"
             />
 
             {/* Aligned Overlay Layer */}
@@ -371,7 +371,7 @@ export function Header({
                   exit={{ opacity: 0, scale: 0.96 }}
                   whileTap={{ scale: 0.96 }}
                   transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
-                  className="icon-btn-dark-to-light touch-press pointer-events-auto inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-xl border border-white/65 bg-gradient-to-r from-[#38124A] via-[#38124A] to-[#EC4186]/38 px-4 py-2 text-xs font-bold text-[#FFFFFF] shadow-[0_10px_24px_-6px_rgba(56,18,74,0.78),inset_0_1.5px_0_rgba(255,255,255,0.58)] transition-all duration-200 hover:from-[#FF9900] hover:to-[#FEF309] hover:text-[#38124A] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
+                  className="icon-btn-dark-to-light touch-press pointer-events-auto inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-xl border border-[#EC4186]/55 bg-gradient-to-r from-[#081C1D] via-[#081C1D] to-[#EC4186]/32 px-4 py-2 text-xs font-bold text-[#FFFFFF] shadow-[0_10px_24px_-6px_rgba(8,28,29,0.82),inset_0_1.5px_0_rgba(255,255,255,0.52)] transition-all duration-200 hover:from-[#C8FF00] hover:to-[#C8FF00] hover:border-white/75 hover:text-[#081C1D] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
                 >
                   <CloseIcon surface="dark" className="h-4.5 w-4.5" />
                   <span>Close</span>
@@ -418,18 +418,18 @@ export function Header({
                               onFocus={() => prefetchViewChunk(item.id)}
                               onClick={() => handleChooseFeature(item.id)}
                               aria-current={isActive ? 'page' : undefined}
-                              className={`touch-press group relative flex min-h-[48px] sm:min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900] ${
+                              className={`touch-press group relative flex min-h-[48px] sm:min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00] ${
                                 isActive
-                                  ? 'border-[#FEF309]/65 bg-gradient-to-r from-[#38124A]/94 via-[#EC4186]/18 to-[#38124A]/88 text-[#FFFFFF] shadow-[0_10px_26px_-10px_rgba(56,18,74,0.78),inset_0_1px_0_rgba(254,243,9,0.4)]'
-                                  : 'border-transparent text-[#FCEBF3] hover:border-white/30 hover:bg-white/12 hover:text-[#FFFFFF]'
+                                  ? 'border-[#C8FF00]/65 bg-gradient-to-r from-[#081C1D]/94 via-[#EC4186]/16 to-[#081C1D]/88 text-[#FFFFFF] shadow-[0_10px_26px_-10px_rgba(8,28,29,0.84),inset_0_1px_0_rgba(200,255,0,0.42)]'
+                                  : 'border-transparent text-[#FFFFFF]/88 hover:border-[#EC4186]/40 hover:bg-white/10 hover:text-[#FFFFFF]'
                               }`}
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 <span
                                   className={`w-5 shrink-0 font-kalam text-xs tabular-nums transition-colors duration-200 ${
                                     isActive
-                                      ? 'text-[#FEF309] font-bold'
-                                      : 'text-[#FCEBF3]/85 group-hover:text-[#FEF309]'
+                                      ? 'text-[#C8FF00] font-bold'
+                                      : 'text-[#FFFFFF]/75 group-hover:text-[#C8FF00]'
                                   }`}
                                 >
                                   {item.number}
@@ -439,15 +439,15 @@ export function Header({
                                   aria-hidden="true"
                                   className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border backdrop-blur-md transition-all duration-200 ${
                                     isActive
-                                      ? 'scale-105 border-[#FEF309]/65 bg-gradient-to-br from-white/24 via-[#FEF309]/20 to-[#EC4186]/18 shadow-[0_0_16px_-1px_rgba(254,243,9,0.45),inset_0_1px_0_rgba(255,255,255,0.65)]'
+                                      ? 'scale-105 border-[#C8FF00]/65 bg-gradient-to-br from-white/22 via-[#C8FF00]/18 to-[#EC4186]/16 shadow-[0_0_16px_-1px_rgba(200,255,0,0.45),inset_0_1px_0_rgba(255,255,255,0.6)]'
                                       : `${item.badgeStyle} ${item.hoverStyle} group-hover:scale-105`
                                   }`}
                                 >
                                   <IconComponent
                                     surface="dark"
                                     tone={
-                                      isActive || item.iconColor.includes('#FEF309')
-                                        ? 'yellow'
+                                      isActive || item.iconColor.includes('#C8FF00')
+                                        ? 'lime'
                                         : 'silver'
                                     }
                                     className={`h-5 w-5 transition-transform duration-200 ${
@@ -465,7 +465,7 @@ export function Header({
 
                               <ArrowRightIcon
                                 surface="dark"
-                                tone={isActive ? 'yellow' : 'silver'}
+                                tone={isActive ? 'lime' : 'silver'}
                                 className={`h-4 w-4 shrink-0 transition-all duration-200 ${
                                   isActive
                                     ? 'translate-x-0.5'
