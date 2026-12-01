@@ -170,7 +170,7 @@ function renderPlainTextWithLinks(text: string, keyPrefix: string): ReactNode[] 
           href={href}
           target={isUrl ? '_blank' : undefined}
           rel={isUrl ? 'noopener noreferrer' : undefined}
-          className="underline decoration-[#E0AD9B]/80 underline-offset-2 text-[#FFE8DD] hover:text-white break-all"
+          className="underline decoration-[#FF9900]/80 underline-offset-2 text-[#FEF309] hover:text-white break-all"
         >
           {token}
         </a>
@@ -228,7 +228,7 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
       nodes.push(
         <code
           key={tokenKey}
-          className="rounded bg-[#464B7A]/80 border border-white/30 px-1.5 py-0.5 font-['ui-monospace',SFMono-Regular,Menlo,Monaco,Consolas,monospace] text-[11.5px] text-[#FFE8DD]"
+          className="rounded bg-[#38124A]/85 border border-white/30 px-1.5 py-0.5 font-['ui-monospace',SFMono-Regular,Menlo,Monaco,Consolas,monospace] text-[11.5px] text-[#FEF309]"
         >
           {token.slice(1, -1)}
         </code>
@@ -246,7 +246,7 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
               href={safeUrl}
               target={isExternal ? '_blank' : undefined}
               rel={isExternal ? 'noopener noreferrer' : undefined}
-              className="underline decoration-[#E0AD9B]/80 underline-offset-2 text-[#FFE8DD] hover:text-white break-words"
+              className="underline decoration-[#FF9900]/80 underline-offset-2 text-[#FEF309] hover:text-white break-words"
             >
               {renderInlineMarkdown(label, `${tokenKey}-lbl`)}
             </a>
@@ -284,7 +284,7 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
       (token.startsWith('_') && token.endsWith('_') && token.length > 2)
     ) {
       nodes.push(
-        <em key={tokenKey} className="italic text-[#FFE8DD]">
+        <em key={tokenKey} className="italic text-[#FCEBF3]">
           {renderInlineMarkdown(token.slice(1, -1), `${tokenKey}-i`)}
         </em>
       );
@@ -316,45 +316,45 @@ const HR_RE = /^(?:-{3,}|\*{3,}|_{3,})$/;
 const FENCE_RE = /^```([a-zA-Z0-9_+-]*)\s*$/;
 
 const TOKEN_COLOR_MAP: Record<string, string> = {
-  comment: 'text-[#D6C7DF]/75 italic',
-  prolog: 'text-[#D6C7DF]/75 italic',
-  doctype: 'text-[#D6C7DF]/75 italic',
-  cdata: 'text-[#D6C7DF]/75 italic',
+  comment: 'text-[#FCEBF3]/75 italic',
+  prolog: 'text-[#FCEBF3]/75 italic',
+  doctype: 'text-[#FCEBF3]/75 italic',
+  cdata: 'text-[#FCEBF3]/75 italic',
   punctuation: 'text-white/75',
-  keyword: 'text-[#F3C9D4] font-medium',
-  atrule: 'text-[#F3C9D4] font-medium',
-  important: 'text-[#F3C9D4] font-semibold',
-  rule: 'text-[#F3C9D4] font-medium',
-  builtin: 'text-[#FFE8DD]',
-  'class-name': 'text-[#FFE8DD]',
-  'type-definition': 'text-[#FFE8DD]',
-  namespace: 'text-[#F2EAF4]',
+  keyword: 'text-[#EC4186] font-medium',
+  atrule: 'text-[#EC4186] font-medium',
+  important: 'text-[#FEF309] font-semibold',
+  rule: 'text-[#EC4186] font-medium',
+  builtin: 'text-[#FEF309]',
+  'class-name': 'text-[#FEF309]',
+  'type-definition': 'text-[#FEF309]',
+  namespace: 'text-[#FCEBF3]',
   function: 'text-white font-medium',
   method: 'text-white font-medium',
   'function-variable': 'text-white',
-  string: 'text-[#E0AD9B]',
-  char: 'text-[#E0AD9B]',
-  'template-string': 'text-[#E0AD9B]',
-  'string-interpolation': 'text-[#E0AD9B]',
-  'attr-value': 'text-[#E0AD9B]',
-  regex: 'text-[#FFE8DD]',
-  number: 'text-[#FFE8DD]',
-  boolean: 'text-[#FFE8DD]',
-  constant: 'text-[#FFE8DD]',
-  symbol: 'text-[#FFE8DD]',
-  operator: 'text-[#F2EAF4]',
-  entity: 'text-[#F2EAF4]',
-  url: 'text-[#FFE8DD] underline',
-  property: 'text-[#E8DDF2]',
-  'attr-name': 'text-[#E8DDF2]',
-  variable: 'text-[#E8DDF2]',
-  parameter: 'text-[#E8DDF2]',
-  interpolation: 'text-[#FFE8DD]',
-  decorator: 'text-[#C68F9E]',
-  annotation: 'text-[#C68F9E]',
-  tag: 'text-[#E0AD9B]',
-  deleted: 'text-[#C68F9E]',
-  inserted: 'text-[#FFE8DD]',
+  string: 'text-[#FF9900]',
+  char: 'text-[#FF9900]',
+  'template-string': 'text-[#FF9900]',
+  'string-interpolation': 'text-[#FF9900]',
+  'attr-value': 'text-[#FF9900]',
+  regex: 'text-[#FEF309]',
+  number: 'text-[#FEF309]',
+  boolean: 'text-[#FEF309]',
+  constant: 'text-[#FEF309]',
+  symbol: 'text-[#FEF309]',
+  operator: 'text-[#FCEBF3]',
+  entity: 'text-[#FCEBF3]',
+  url: 'text-[#FEF309] underline',
+  property: 'text-[#FCEBF3]',
+  'attr-name': 'text-[#FCEBF3]',
+  variable: 'text-[#FCEBF3]',
+  parameter: 'text-[#FCEBF3]',
+  interpolation: 'text-[#FEF309]',
+  decorator: 'text-[#EC4186]',
+  annotation: 'text-[#EC4186]',
+  tag: 'text-[#FF9900]',
+  deleted: 'text-[#EC4186]',
+  inserted: 'text-[#FEF309]',
   bold: 'font-bold text-white',
   italic: 'italic',
 };
@@ -454,9 +454,9 @@ const CodeBlock = memo(function CodeBlock({ code, lang }: { code: string; lang: 
   };
 
   return (
-    <div className="my-1.5 overflow-hidden rounded-lg border border-white/30 bg-[#464B7A]/92">
-      <div className="flex items-center justify-between gap-2 border-b border-white/25 bg-[#555B91]/90 px-2.5 py-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#FFE8DD]">
+    <div className="my-1.5 overflow-hidden rounded-lg border border-white/30 bg-[#38124A]/92">
+      <div className="flex items-center justify-between gap-2 border-b border-white/25 bg-[#38124A] px-2.5 py-1">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#FEF309]">
           {displayLang}
         </span>
         <button
@@ -464,16 +464,16 @@ const CodeBlock = memo(function CodeBlock({ code, lang }: { code: string; lang: 
           data-sfx="custom"
           onClick={handleCopy}
           aria-label={copied ? 'Copied code' : 'Copy code'}
-          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#F2EAF4] transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0AD9B]"
+          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#FCEBF3] transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF9900]"
         >
           {copied ? (
             <>
-              <CheckMarkIcon className="h-3.5 w-3.5" />
-              <span className="text-[#FFE8DD]">Copied</span>
+              <CheckMarkIcon surface="dark" tone="yellow" className="h-3.5 w-3.5" />
+              <span className="text-[#FEF309]">Copied</span>
             </>
           ) : (
             <>
-              <CopyDocsIcon className="h-3.5 w-3.5" />
+              <CopyDocsIcon surface="dark" tone="silver" className="h-3.5 w-3.5" />
               <span>Copy</span>
             </>
           )}
@@ -511,7 +511,7 @@ function renderBlockquoteLines(quoteLines: string[], keyPrefix: string): ReactNo
   return (
     <blockquote
       key={keyPrefix}
-      className="my-1 rounded-r-lg border-l-2 border-[#E0AD9B] bg-[#555B91]/55 px-3 py-1.5 text-[#F2EAF4] space-y-1"
+      className="my-1 rounded-r-lg border-l-2 border-[#FF9900] bg-[#38124A]/62 px-3 py-1.5 text-[#FCEBF3] space-y-1"
     >
       {renderBlocks(cleaned, `${keyPrefix}-bq`)}
     </blockquote>
@@ -587,15 +587,15 @@ function renderBlocks(lines: string[], keyPrefix: string): ReactNode[] {
       blocks.push(
         <div
           key={`${keyPrefix}-tbl-${blockIdx}`}
-          className="my-1.5 w-full overflow-x-auto rounded-lg border border-white/30 bg-[#555B91]/65"
+          className="my-1.5 w-full overflow-x-auto rounded-lg border border-white/30 bg-[#38124A]/72"
         >
           <table className="w-full border-collapse text-[12px]">
             <thead>
-              <tr className="border-b border-white/25 bg-[#777BAF]/75">
+              <tr className="border-b border-[#EC4186]/50 bg-[#38124A]">
                 {Array.from({ length: colCount }, (_, colIdx) => (
                   <th
                     key={`th-${colIdx}`}
-                    className={`px-2.5 py-1.5 font-bold text-[#FFE8DD] align-top ${alignClass(colIdx)}`}
+                    className={`px-2.5 py-1.5 font-bold text-[#FEF309] align-top ${alignClass(colIdx)}`}
                   >
                     {renderInlineMarkdown(
                       headers[colIdx] ?? '',
@@ -641,8 +641,8 @@ function renderBlocks(lines: string[], keyPrefix: string): ReactNode[] {
         level <= 2
           ? 'text-[14px] font-bold text-white border-b border-white/25 pb-0.5'
           : level === 3
-            ? 'text-[13.5px] font-bold text-[#FFE8DD]'
-            : 'text-[13px] font-semibold text-[#F2EAF4]';
+            ? 'text-[13.5px] font-bold text-[#FEF309]'
+            : 'text-[13px] font-semibold text-[#FCEBF3]';
       blocks.push(
         <div
           key={`${keyPrefix}-h-${blockIdx}`}

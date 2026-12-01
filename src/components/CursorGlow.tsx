@@ -4,9 +4,9 @@ interface CursorGlowProps {
   disabled?: boolean;
 }
 
-const GLOW_RADIUS_PX = 210;
-const RING_RADIUS_PX = 18;
-const DOT_RADIUS_PX = 4;
+const GLOW_RADIUS_PX = 125;
+const RING_RADIUS_PX = 16;
+const DOT_RADIUS_PX = 6;
 
 // Frame-rate-independent exponential smoothing speeds (1/s)
 const DOT_FOLLOW_SPEED = 60;
@@ -127,8 +127,8 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
 
       const nextGlowOpacity = showGlow
         ? isHoveringInteractive
-          ? '0.32'
-          : '0.82'
+          ? '0.18'
+          : '0.40'
         : '0';
 
       if (prevShowGlowOpacity !== nextGlowOpacity) {
@@ -154,26 +154,26 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
         prevInteractionState = interactionKey;
 
         if (isPressed) {
-          ringVisualEl.style.transform = 'scale(0.84)';
-          dotVisualEl.style.transform = 'scale(1.22)';
+          ringVisualEl.style.transform = 'scale(0.88)';
+          dotVisualEl.style.transform = 'scale(1.12)';
         } else if (isHoveringInteractive) {
-          ringVisualEl.style.transform = 'scale(1.42)';
-          dotVisualEl.style.transform = 'scale(0.82)';
+          ringVisualEl.style.transform = 'scale(1.16)';
+          dotVisualEl.style.transform = 'scale(0.9)';
         } else {
           ringVisualEl.style.transform = 'scale(1)';
           dotVisualEl.style.transform = 'scale(1)';
         }
 
         if (isHoveringInteractive) {
-          ringVisualEl.style.borderColor = 'rgba(224, 173, 155, 0.92)';
-          ringVisualEl.style.backgroundColor = 'rgba(224, 173, 155, 0.16)';
+          ringVisualEl.style.borderColor = 'rgba(254, 243, 9, 0.56)';
+          ringVisualEl.style.backgroundColor = 'rgba(254, 243, 9, 0.04)';
           ringVisualEl.style.boxShadow =
-            '0 0 22px rgba(224, 173, 155, 0.45), inset 0 0 10px rgba(255, 255, 255, 0.35)';
+            '0 0 8px rgba(254, 243, 9, 0.16), inset 0 0 4px rgba(255, 255, 255, 0.16)';
         } else {
-          ringVisualEl.style.borderColor = 'rgba(255, 255, 255, 0.64)';
-          ringVisualEl.style.backgroundColor = 'rgba(198, 143, 158, 0.12)';
+          ringVisualEl.style.borderColor = 'rgba(255, 255, 255, 0.44)';
+          ringVisualEl.style.backgroundColor = 'rgba(56, 18, 74, 0.14)';
           ringVisualEl.style.boxShadow =
-            '0 0 16px rgba(198, 143, 158, 0.32), inset 0 0 8px rgba(224, 173, 155, 0.22)';
+            '0 0 6px rgba(236, 65, 134, 0.09), inset 0 0 4px rgba(254, 243, 9, 0.06)';
         }
       }
     };
@@ -523,7 +523,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
           willChange: 'transform, opacity',
           backfaceVisibility: 'hidden',
           background:
-            'radial-gradient(circle, rgba(224, 173, 155, 0.22) 0%, rgba(198, 143, 158, 0.14) 38%, rgba(167, 141, 187, 0.08) 58%, transparent 74%)',
+            'radial-gradient(circle, rgba(254, 243, 9, 0.045) 0%, rgba(236, 65, 134, 0.035) 36%, rgba(56, 18, 74, 0.12) 56%, transparent 70%)',
         }}
       />
 
@@ -542,7 +542,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       >
         <span
           ref={ringVisualRef}
-          className="block h-full w-full rounded-full border-[1.5px] border-white/65 bg-[#C68F9E]/12"
+          className="block h-full w-full rounded-full border border-white/45 bg-[#38124A]/15"
         />
       </div>
 
@@ -561,7 +561,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       >
         <span
           ref={dotVisualRef}
-          className="block h-full w-full rounded-full bg-gradient-to-br from-[#FFFFFF] via-[#E0AD9B] to-[#C68F9E] shadow-[0_0_10px_rgba(224,173,155,0.85),0_0_20px_rgba(198,143,158,0.55)]"
+          className="block h-full w-full rounded-full bg-gradient-to-br from-[#FFFFFF] via-[#FF9900] to-[#FEF309] shadow-[0_0_5px_rgba(255,153,0,0.42)]"
         />
       </div>
     </>

@@ -37,12 +37,17 @@ export type Reference3DIconName =
   | 'stop-square'
   | 'trash';
 
+export type IconSurface = 'dark' | 'light' | 'pink' | 'auto';
+export type IconTone = 'silver' | 'yellow' | 'orange' | 'pink' | 'charcoal';
+
 export interface Reference3DIconProps
   extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'children'> {
   name: Reference3DIconName;
   className?: string;
   alt?: string;
   strokeWidth?: number | string;
+  surface?: IconSurface;
+  tone?: IconTone;
 }
 
 const ICON_SOURCES: Record<Reference3DIconName, string> = {
@@ -83,11 +88,49 @@ const ICON_SOURCES: Record<Reference3DIconName, string> = {
   trash: '/assets/icons-3d/trash.webp',
 };
 
+function resolveSurfaceAndTone(
+  surface: IconSurface,
+  tone: IconTone | undefined,
+  className: string
+): { resolvedSurface: 'dark' | 'light' | 'pink'; resolvedTone: IconTone } {
+  if (surface === 'light' || tone === 'charcoal') {
+    return { resolvedSurface: 'light', resolvedTone: tone ?? 'charcoal' };
+  }
+  if (surface === 'pink') {
+    return { resolvedSurface: 'pink', resolvedTone: tone ?? 'silver' };
+  }
+  if (surface === 'auto') {
+    if (
+      className.includes('text-[#38124A]') ||
+      className.includes('text-charcoal') ||
+      className.includes('text-slate-900')
+    ) {
+      return { resolvedSurface: 'light', resolvedTone: tone ?? 'charcoal' };
+    }
+    if (className.includes('text-[#FEF309]')) {
+      return { resolvedSurface: 'dark', resolvedTone: tone ?? 'yellow' };
+    }
+    if (className.includes('text-[#FF9900]')) {
+      return { resolvedSurface: 'dark', resolvedTone: tone ?? 'orange' };
+    }
+    if (className.includes('text-[#EC4186]')) {
+      return { resolvedSurface: 'dark', resolvedTone: tone ?? 'pink' };
+    }
+  }
+
+  return {
+    resolvedSurface: 'dark',
+    resolvedTone: tone ?? 'silver',
+  };
+}
+
 export function Reference3DIcon({
   name,
   className = 'h-6 w-6 shrink-0',
   alt = '',
   strokeWidth: _strokeWidth,
+  surface = 'auto',
+  tone,
   width = 144,
   height = 144,
   loading = 'eager',
@@ -96,19 +139,33 @@ export function Reference3DIcon({
   ...rest
 }: Reference3DIconProps) {
   const isDecorative = alt.length === 0;
+  const { resolvedSurface, resolvedTone } = resolveSurfaceAndTone(
+    surface,
+    tone,
+    className
+  );
+
+  const surfaceClass =
+    resolvedSurface === 'light'
+      ? 'icon-3d--on-light'
+      : resolvedSurface === 'pink'
+        ? 'icon-3d--on-pink'
+        : `icon-3d--on-dark icon-3d--${resolvedTone}`;
 
   return (
     <img
       src={ICON_SOURCES[name]}
       alt={alt}
       aria-hidden={isDecorative ? true : undefined}
+      data-icon-surface={resolvedSurface}
+      data-icon-tone={resolvedTone}
       width={width}
       height={height}
       loading={loading}
       decoding={decoding}
       draggable={draggable}
       {...rest}
-      className={`inline-block select-none object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,0.58)] ${className}`.trim()}
+      className={`icon-3d ${surfaceClass} inline-block select-none object-contain ${className}`.trim()}
     />
   );
 }

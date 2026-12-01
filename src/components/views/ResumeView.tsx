@@ -155,86 +155,45 @@ const FEATURE_PHOTO_URL =
 
 export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const topBarRef = useRef<HTMLDivElement | null>(null);
   const deskRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const paperRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number>(0);
 
-  const fitSingleScreen = useCallback(() => {
-    const section = sectionRef.current;
+  const fitResumePreview = useCallback(() => {
     const desk = deskRef.current;
     const stage = stageRef.current;
     const paper = paperRef.current;
-    if (!section || !desk || !stage || !paper || typeof window === 'undefined') {
+    if (!desk || !stage || !paper || typeof window === 'undefined') {
       return;
     }
 
     // Reset dynamic variables before measuring natural dimensions
-    desk.style.removeProperty('--desk-h');
-    stage.style.removeProperty('--paper-scale');
+    stage.style.removeProperty('--paper-transform');
     stage.style.removeProperty('--paper-w');
     stage.style.removeProperty('--paper-h');
     stage.style.removeProperty('--paper-natural-w');
 
-    const headerEl = document.querySelector('header');
-    const footerEl = document.querySelector('footer');
-    const headerH = headerEl ? headerEl.getBoundingClientRect().height : 72;
-    const footerH = footerEl ? footerEl.getBoundingClientRect().height : 64;
-    const winH = window.visualViewport?.height ?? window.innerHeight;
-
-    const sectionStyle = window.getComputedStyle(section);
-    const padY =
-      (parseFloat(sectionStyle.paddingTop) || 0) +
-      (parseFloat(sectionStyle.paddingBottom) || 0);
-
-    const topBarRect = topBarRef.current?.getBoundingClientRect();
-    const topBarStyle = topBarRef.current
-      ? window.getComputedStyle(topBarRef.current)
-      : null;
-    const topBarTotalH =
-      (topBarRect?.height ?? 38) +
-      (topBarStyle ? parseFloat(topBarStyle.marginBottom) || 0 : 0);
-
-    const availableDeskH = Math.max(
-      260,
-      Math.floor(winH - headerH - footerH - padY - topBarTotalH - 4)
-    );
-
-    desk.style.setProperty('--desk-h', `${availableDeskH}px`);
-
     const deskStyle = window.getComputedStyle(desk);
     const availW = Math.max(
-      260,
+      240,
       desk.clientWidth -
         (parseFloat(deskStyle.paddingLeft) || 0) -
         (parseFloat(deskStyle.paddingRight) || 0)
-    );
-    const availH = Math.max(
-      220,
-      availableDeskH -
-        (parseFloat(deskStyle.paddingTop) || 0) -
-        (parseFloat(deskStyle.paddingBottom) || 0)
     );
 
     const naturalW = paper.offsetWidth;
     const naturalH = paper.offsetHeight;
     if (naturalW <= 0 || naturalH <= 0) return;
 
-    const tiltPadX = window.innerWidth >= 640 ? 18 : 10;
-    const tiltPadY = window.innerWidth >= 640 ? 14 : 10;
-
-    // Only apply proportional scaling if content would overflow available single-screen bounds
-    const scale = Math.min(
-      1,
-      Math.max(0.4, (availW - tiltPadX) / naturalW),
-      Math.max(0.4, (availH - tiltPadY) / naturalH)
-    );
-
-    stage.style.setProperty('--paper-natural-w', `${naturalW}px`);
-    stage.style.setProperty('--paper-scale', scale.toFixed(4));
-    stage.style.setProperty('--paper-w', `${Math.ceil(naturalW * scale)}px`);
-    stage.style.setProperty('--paper-h', `${Math.ceil(naturalH * scale)}px`);
+    // Maintain original aspect ratio (contain behavior) only if natural width exceeds available desk width
+    if (naturalW > availW + 0.5) {
+      const scale = Math.max(0.45, availW / naturalW);
+      stage.style.setProperty('--paper-natural-w', `${naturalW}px`);
+      stage.style.setProperty('--paper-transform', `scale(${scale.toFixed(4)})`);
+      stage.style.setProperty('--paper-w', `${Math.floor(naturalW * scale)}px`);
+      stage.style.setProperty('--paper-h', `${Math.ceil(naturalH * scale)}px`);
+    }
   }, []);
 
   const scheduleFit = useCallback(() => {
@@ -243,12 +202,12 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
     }
     rafRef.current = window.requestAnimationFrame(() => {
       rafRef.current = 0;
-      fitSingleScreen();
+      fitResumePreview();
     });
-  }, [fitSingleScreen]);
+  }, [fitResumePreview]);
 
   useLayoutEffect(() => {
-    fitSingleScreen();
+    fitResumePreview();
 
     const handleResize = () => scheduleFit();
     window.addEventListener('resize', handleResize, { passive: true });
@@ -258,11 +217,8 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(handleResize);
-      if (sectionRef.current) observer.observe(sectionRef.current);
-      const headerEl = document.querySelector('header');
-      const footerEl = document.querySelector('footer');
-      if (headerEl) observer.observe(headerEl);
-      if (footerEl) observer.observe(footerEl);
+      if (deskRef.current) observer.observe(deskRef.current);
+      if (paperRef.current) observer.observe(paperRef.current);
     }
 
     let cancelled = false;
@@ -278,19 +234,16 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
       window.visualViewport?.removeEventListener('resize', handleResize);
       observer?.disconnect();
     };
-  }, [fitSingleScreen, scheduleFit]);
+  }, [fitResumePreview, scheduleFit]);
 
   return (
     <section
       ref={sectionRef}
-      className="mx-auto flex w-full max-w-[1580px] flex-1 flex-col overflow-hidden px-2 py-1.5 sm:px-4 sm:py-2 lg:px-6"
+      className="mx-auto flex w-full max-w-[1580px] flex-1 flex-col overflow-x-clip px-3 pt-3 pb-24 sm:px-6 sm:pt-5 sm:pb-28 lg:px-8 lg:pt-6 lg:pb-28"
     >
       {/* Top Section Header & Official Resume PDF Action */}
-      <div
-        ref={topBarRef}
-        className="mb-1.5 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/25 pb-1.5"
-      >
-        <p className="font-kalam text-xs text-[#FFE8DD] tabular-nums">
+      <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/25 pb-2.5 sm:mb-4 sm:pb-3">
+        <p className="font-kalam text-xs text-[#FEF309] tabular-nums">
           07 · Official Resume
         </p>
 
@@ -299,9 +252,9 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
             href={RESUME_PDF_PATH}
             target="_blank"
             rel="noopener noreferrer"
-            className="touch-press inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-white/45 bg-white/18 px-3 py-1 font-kalam text-xs font-semibold text-[#FFFFFF] transition-colors duration-200 hover:border-[#E0AD9B] hover:bg-[#E0AD9B]/25 whitespace-nowrap shrink-0"
+            className="touch-press inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-white/45 bg-white/18 px-3 py-1 font-kalam text-xs font-semibold text-[#FFFFFF] transition-colors duration-200 hover:border-[#FEF309] hover:bg-[#FEF309]/20 hover:text-[#FEF309] whitespace-nowrap shrink-0"
           >
-            <Reference3DIcon name="file-text" className="h-4.5 w-4.5 shrink-0" />
+            <Reference3DIcon name="file-text" surface="dark" tone="silver" className="h-4.5 w-4.5 shrink-0" />
             <span>View Resume</span>
           </a>
         </div>
@@ -310,12 +263,12 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
       {/* Liquid Glass Desk Framing the Full-Width Tilted Newspaper Stack */}
       <div
         ref={deskRef}
-        className="newspaper-desk newspaper-desk-fit relative overflow-hidden rounded-2xl border border-white/35 px-2 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-3.5"
+        className="newspaper-desk newspaper-desk-fit relative overflow-x-clip rounded-2xl border border-white/35 px-3.5 py-5 sm:px-7 sm:py-8 lg:px-10 lg:py-10"
       >
         <div ref={stageRef} className="newspaper-stage-fit relative z-10 w-full">
           <div
             ref={paperRef}
-            className="newspaper-stack-fit mx-auto w-[480px] sm:w-full sm:max-w-[1460px]"
+            className="newspaper-stack-fit mx-auto w-full max-w-[1380px]"
           >
             {/* Layered, Tilted Off-White Paper Backing Sheets */}
             <div
@@ -379,7 +332,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                         rel="noopener noreferrer"
                         aria-label="Open Official Resume PDF"
                         title="Open Official Resume PDF"
-                        className="inline-flex items-center gap-1.5 px-0.5 text-[#1A1A1A] transition-colors hover:text-[#555B91] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#555B91]"
+                        className="inline-flex items-center gap-1.5 px-0.5 text-[#1A1A1A] transition-colors hover:text-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38124A]"
                       >
                         <span className="font-news-body hidden text-[10px] font-bold tracking-wider uppercase sm:inline lg:text-[11px]">
                           PDF
@@ -422,7 +375,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       className="col-span-2 grid grid-cols-12 items-start gap-2.5 border-b border-[#1A1A1A]/25 pb-2 sm:gap-3.5 sm:pb-2.5 lg:gap-3 lg:pb-[clamp(0.45rem,1.05dvh,0.8rem)]"
                     >
                       <div className="col-span-7">
-                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.2dvh,0.75vw),11px)]">
+                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.2dvh,0.75vw),11px)]">
                           PORTFOLIO CHRONICLE
                         </p>
                         <h2
@@ -479,7 +432,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                     <div className="col-span-1 space-y-2 border-r border-[#1A1A1A]/20 pr-2 sm:pr-3 lg:mt-[clamp(0.4rem,0.95dvh,0.75rem)] lg:flex lg:flex-1 lg:flex-col lg:justify-between lg:space-y-[clamp(0.45rem,1.05dvh,0.85rem)] lg:border-r-0 lg:pr-0">
                       {/* EDUCATION */}
                       <section aria-labelledby="resume-education-heading">
-                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                           ACADEMIC RECORD
                         </p>
                         <h2
@@ -516,7 +469,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                         aria-labelledby="resume-achievements-heading"
                         className="hidden border-t border-[#1A1A1A]/20 pt-[clamp(0.35rem,0.85dvh,0.65rem)] lg:block"
                       >
-                        <p className="font-news-headline text-[9.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                        <p className="font-news-headline text-[9.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                           MILESTONES
                         </p>
                         <h2
@@ -534,7 +487,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                             >
                               <span
                                 aria-hidden="true"
-                                className="text-[#555B91]"
+                                className="text-[#EC4186]"
                               >
                                 ▪
                               </span>
@@ -554,7 +507,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                         aria-labelledby="resume-certifications-mobile-heading"
                         className="border-t border-[#1A1A1A]/20 pt-1.5 lg:hidden"
                       >
-                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase">
+                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase">
                           VERIFIED TRAINING
                         </p>
                         <h2
@@ -572,7 +525,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                             >
                               <span
                                 aria-hidden="true"
-                                className="text-[#555B91]"
+                                className="text-[#EC4186]"
                               >
                                 ▪
                               </span>
@@ -593,7 +546,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                         aria-labelledby="resume-learning-mobile-heading"
                         className="border-t border-[#1A1A1A]/20 pt-1.5 lg:hidden"
                       >
-                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase">
+                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase">
                           COURSEWORK
                         </p>
                         <h2
@@ -608,7 +561,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                             <li key={topic} className="flex items-start gap-1">
                               <span
                                 aria-hidden="true"
-                                className="text-[#555B91]"
+                                className="text-[#EC4186]"
                               >
                                 ▪
                               </span>
@@ -627,7 +580,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-certifications-heading"
                       className="hidden lg:block"
                     >
-                      <p className="font-news-headline text-[9.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[9.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                         VERIFIED TRAINING
                       </p>
                       <h2
@@ -645,7 +598,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           >
                             <span
                               aria-hidden="true"
-                              className="text-[#555B91]"
+                              className="text-[#EC4186]"
                             >
                               ▪
                             </span>
@@ -667,7 +620,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-learning-heading"
                       className="hidden border-t border-[#1A1A1A]/20 pt-[clamp(0.35rem,0.85dvh,0.65rem)] lg:block"
                     >
-                      <p className="font-news-headline text-[9.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[9.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                         COURSEWORK
                       </p>
                       <h2
@@ -682,7 +635,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           <li key={topic} className="flex items-start gap-1.5">
                             <span
                               aria-hidden="true"
-                              className="text-[#555B91]"
+                              className="text-[#EC4186]"
                             >
                               ▪
                             </span>
@@ -700,7 +653,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                   >
                     {/* QUICK LINKS & CONTACT */}
                     <section aria-labelledby="resume-quicklinks-heading">
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                         QUICK LINKS
                       </p>
                       <h2
@@ -715,7 +668,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           href={RESUME_PDF_PATH}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#555B91] hover:decoration-[#555B91] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#555B91]"
+                          className="underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#38124A] hover:decoration-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#38124A]"
                         >
                           Resume PDF
                         </a>
@@ -724,21 +677,21 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                             <button
                               type="button"
                               onClick={() => onNavigateFeature('achievements')}
-                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#555B91] hover:decoration-[#555B91] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#555B91]"
+                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#38124A] hover:decoration-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#38124A]"
                             >
                               Achievements
                             </button>
                             <button
                               type="button"
                               onClick={() => onNavigateFeature('certifications')}
-                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#555B91] hover:decoration-[#555B91] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#555B91]"
+                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#38124A] hover:decoration-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#38124A]"
                             >
                               Certificates
                             </button>
                             <button
                               type="button"
                               onClick={() => onNavigateFeature('skills')}
-                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#555B91] hover:decoration-[#555B91] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#555B91]"
+                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#38124A] hover:decoration-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#38124A]"
                             >
                               Skills
                             </button>
@@ -748,7 +701,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           href={PROFILE.linkedinUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#555B91] hover:decoration-[#555B91] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#555B91]"
+                          className="underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#38124A] hover:decoration-[#38124A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#38124A]"
                         >
                           LinkedIn
                         </a>
@@ -762,7 +715,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           <dd className="min-w-0 break-all">
                             <a
                               href={`mailto:${PROFILE.email}`}
-                              className="hover:text-[#555B91] hover:underline"
+                              className="hover:text-[#38124A] hover:underline"
                             >
                               {PROFILE.email}
                             </a>
@@ -776,7 +729,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                             <dd className="tabular-nums">
                               <a
                                 href={`tel:${PROFILE.mobile}`}
-                                className="hover:text-[#555B91] hover:underline"
+                                className="hover:text-[#38124A] hover:underline"
                               >
                                 {PROFILE.mobile}
                               </a>
@@ -797,7 +750,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-stats-heading"
                       className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.28rem,0.65dvh,0.5rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                         STATS
                       </p>
                       <h2
@@ -818,7 +771,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-skills-heading"
                       className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.28rem,0.65dvh,0.5rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                         CAPABILITIES
                       </p>
                       <h2
@@ -850,7 +803,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-achievements-mobile-heading"
                       className="border-t border-[#1A1A1A]/25 pt-1.5 lg:hidden"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase">
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase">
                         MILESTONES
                       </p>
                       <h2
@@ -865,7 +818,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           <li key={item.label} className="flex items-start gap-1">
                             <span
                               aria-hidden="true"
-                              className="text-[#555B91]"
+                              className="text-[#EC4186]"
                             >
                               ▪
                             </span>
@@ -885,7 +838,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-traits-heading"
                       className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.28rem,0.65dvh,0.5rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                         PROFILE TRAITS
                       </p>
                       <h2
@@ -928,7 +881,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-quote-heading"
                       className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.28rem,0.65dvh,0.5rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#555B91] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                         QUOTE
                       </p>
                       <h2

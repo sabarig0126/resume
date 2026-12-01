@@ -68,10 +68,10 @@ export function ResilientImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#777BAF] via-[#555B91] to-[#A78DBB] p-6 text-center text-[#F2EAF4] ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#38124A] via-[#38124A] to-[#EC4186]/22 p-6 text-center text-[#FCEBF3] ${className}`}
       >
-        <ImageBrokenIcon className="mb-2.5 h-9 w-9" />
-        <span className="font-kalam text-sm font-normal text-[#FFFFFF]">
+        <ImageBrokenIcon surface="dark" tone="silver" className="mb-2.5 h-9 w-9" />
+        <span className="font-kalam text-sm font-semibold text-[#FFFFFF]">
           {fallbackTitle}
         </span>
       </div>

@@ -23,8 +23,8 @@ const HIGHLIGHT_CARDS = [
     id: 'education',
     title: 'Education',
     value: 'B.Tech AI & DS | 2nd Year',
-    accent: 'text-[#FFE8DD]',
-    iconTone: 'text-[#E0AD9B]',
+    accent: 'text-[#FFFFFF]/95',
+    iconTone: 'text-[#FEF309]',
     Icon: EducationIcon,
   },
   {
@@ -32,7 +32,7 @@ const HIGHLIGHT_CARDS = [
     title: 'Technical Skills',
     value: 'Python, C, SQL, DBMS, MongoDB, MATLAB, Excel',
     accent: 'text-[#FFFFFF]/95',
-    iconTone: 'text-[#C68F9E]',
+    iconTone: 'text-[#EC4186]',
     Icon: CpuIcon,
   },
   {
@@ -41,15 +41,15 @@ const HIGHLIGHT_CARDS = [
     value:
       'NPTEL Elite (63%), Smart India Hackathon (Internal Round), E-Cell IIT Bombay Illuminate Bootcamp, TEDxSRIT',
     accent: 'text-[#FFFFFF]/95',
-    iconTone: 'text-[#E0AD9B]',
+    iconTone: 'text-[#FF9900]',
     Icon: TrophyIcon,
   },
   {
     id: 'projects',
     title: 'Projects',
     value: 'Coming soon — no completed projects published yet.',
-    accent: 'text-[#F2EAF4]',
-    iconTone: 'text-[#C68F9E]',
+    accent: 'text-[#FCEBF3]',
+    iconTone: 'text-[#EC4186]',
     Icon: RocketIcon,
   },
 ] as const;
@@ -130,7 +130,7 @@ export function AboutMeHighlightModal({
             triggerCrystalBurst(closeButtonRef.current, 'dissolve');
             onClose();
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#555B91]/55 p-3 backdrop-blur-xl sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#38124A]/76 p-3 backdrop-blur-xl sm:p-6"
         >
           <motion.div
             ref={dialogRef}
@@ -139,23 +139,23 @@ export function AboutMeHighlightModal({
             exit={{ opacity: 0, scale: 0.97, y: 4 }}
             transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="glass-surface-strong glass-accent-pink relative flex max-h-[90dvh] w-full max-w-[740px] flex-col overflow-hidden rounded-2xl text-[#FFFFFF] shadow-[0_32px_80px_-18px_rgba(85,91,145,0.65),0_0_46px_-14px_rgba(224,173,155,0.34)]"
+            className="glass-surface-strong glass-accent-pink relative flex max-h-[90dvh] w-full max-w-[740px] flex-col overflow-hidden rounded-2xl text-[#FFFFFF] shadow-[0_32px_80px_-18px_rgba(56,18,74,0.84),0_0_46px_-14px_rgba(254,243,9,0.14)]"
           >
             {/* Subtle Ambient Glow */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-[#C68F9E]/25 blur-3xl"
+              className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-[#EC4186]/11 blur-3xl"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-20 -left-20 h-48 w-48 rounded-full bg-[#E0AD9B]/22 blur-3xl"
+              className="pointer-events-none absolute -bottom-20 -left-20 h-48 w-48 rounded-full bg-[#FEF309]/8 blur-3xl"
             />
 
             {/* Scrollable Body Containing Repositioned Hero Header, About Me & 2x2 Grid */}
             <div className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-4 pt-4 pb-4 sm:px-7 sm:pt-5 sm:pb-6">
               {/* Top Utility Row: Quiet Kicker + Close Button */}
               <div className="flex items-center justify-between gap-4">
-                <p className="font-kalam text-xs tracking-[0.14em] text-[#FFE8DD] uppercase">
+                <p className="font-kalam text-xs font-semibold tracking-[0.14em] text-[#FEF309] uppercase">
                   Profile Highlight
                 </p>
 
@@ -168,15 +168,15 @@ export function AboutMeHighlightModal({
                     onClose();
                   }}
                   aria-label="Close About Me Highlight Card"
-                  className="touch-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/18 text-white transition-colors duration-200 hover:border-[#E0AD9B] hover:bg-[#E0AD9B] hover:text-[#2B2F57] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B] sm:h-11 sm:w-11"
+                  className="icon-btn-dark-to-light touch-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/14 text-white transition-colors duration-200 hover:border-[#FEF309] hover:bg-[#FEF309] hover:text-[#38124A] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900] sm:h-11 sm:w-11"
                 >
-                  <CloseIcon className="h-5 w-5" />
+                  <CloseIcon surface="dark" className="h-5 w-5" />
                 </button>
               </div>
 
               {/* Hero Identity Row: Enlarged App Logo Left + SABARIVASAN G Right */}
               <div className="mt-3 flex flex-row items-center gap-3.5 border-b border-white/25 pb-4 sm:mt-4 sm:gap-6 sm:pb-6">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/50 bg-gradient-to-br from-[#A78DBB]/65 via-[#777BAF]/70 to-[#555B91]/80 shadow-[0_0_28px_-6px_rgba(224,173,155,0.45),inset_0_1px_0_rgba(255,255,255,0.55)] sm:h-24 sm:w-24 md:h-28 md:w-28">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/50 bg-gradient-to-br from-[#EC4186]/16 via-[#38124A]/92 to-[#38124A]/96 shadow-[0_0_28px_-6px_rgba(254,243,9,0.22),inset_0_1px_0_rgba(255,255,255,0.55)] sm:h-24 sm:w-24 md:h-28 md:w-28">
                   <picture className="contents">
                     <source srcSet="/assets/portal-logo.webp" type="image/webp" />
                     <img
@@ -186,7 +186,7 @@ export function AboutMeHighlightModal({
                       height={84}
                       decoding="async"
                       draggable={false}
-                      className="h-11 w-11 object-contain drop-shadow-[0_0_14px_rgba(255,232,221,0.55)] sm:h-16 sm:w-16 md:h-20 md:w-20"
+                      className="h-11 w-11 object-contain drop-shadow-[0_0_14px_rgba(254,243,9,0.45)] sm:h-16 sm:w-16 md:h-20 md:w-20"
                     />
                   </picture>
                 </div>
@@ -194,14 +194,14 @@ export function AboutMeHighlightModal({
                 <div className="min-w-0 flex-1">
                   <h2
                     id="about-highlight-title"
-                    className="font-road-rage text-[1.75rem] font-normal tracking-[0.05em] text-[#FF3B3B] uppercase leading-none sm:text-4xl sm:tracking-[0.06em]"
+                    className="font-road-rage text-[1.75rem] font-normal tracking-[0.04em] text-[#FF3B30] uppercase leading-none sm:text-4xl sm:tracking-[0.05em]"
                   >
                     SABARIVASAN G
                   </h2>
-                  <p className="mt-1 font-kalam text-[13px] font-bold leading-snug text-[#FFE8DD] sm:mt-1.5 sm:text-base">
+                  <p className="mt-1 font-kalam text-[13px] font-bold leading-snug text-[#FFFFFF] sm:mt-1.5 sm:text-base">
                     {PROFILE.degree}
                   </p>
-                  <p className="mt-0.5 font-kalam text-xs leading-snug text-[#F2EAF4] sm:text-sm">
+                  <p className="mt-0.5 font-kalam text-xs leading-snug text-[#FCEBF3] sm:text-sm">
                     {PROFILE.college} · {PROFILE.yearLabel}
                   </p>
                 </div>
@@ -214,7 +214,7 @@ export function AboutMeHighlightModal({
               >
                 <h3
                   id="highlight-about-heading"
-                  className="font-caveat text-lg font-normal tracking-wide text-[#FFE600]"
+                  className="font-caveat text-lg font-normal tracking-wide text-[#FEF309]"
                 >
                   About Me
                 </h3>
@@ -231,14 +231,17 @@ export function AboutMeHighlightModal({
                     <section
                       key={card.id}
                       aria-labelledby={`highlight-${card.id}-heading`}
-                      className="rounded-xl border border-white/30 bg-white/12 px-3.5 py-3 transition-colors duration-200 hover:border-[#E0AD9B]/65 sm:px-4 sm:py-3.5"
+                      className="rounded-xl border border-white/30 bg-[#38124A]/55 px-3.5 py-3 transition-colors duration-200 hover:border-[#FF9900]/70 sm:px-4 sm:py-3.5"
                     >
-                      <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/35 bg-white/18 shadow-inner">
-                        <CardIcon className="h-5.5 w-5.5" />
+                      <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/35 bg-white/15 shadow-inner">
+                        <CardIcon
+                          surface="dark"
+                          className={`h-5.5 w-5.5 ${card.iconTone}`}
+                        />
                       </div>
                       <h3
                         id={`highlight-${card.id}-heading`}
-                        className="mt-2 font-caveat text-base font-normal tracking-wide text-[#FFE600]"
+                        className="mt-2 font-caveat text-base font-normal tracking-wide text-[#FEF309]"
                       >
                         {card.title}
                       </h3>
@@ -254,19 +257,19 @@ export function AboutMeHighlightModal({
             </div>
 
             {/* Footer: Simple Decorative Social Icons Only (GitHub, LinkedIn, Email) */}
-            <div className="relative z-10 flex shrink-0 items-center justify-center border-t border-white/25 bg-[#555B91]/55 px-5 py-3.5 sm:px-7">
+            <div className="relative z-10 flex shrink-0 items-center justify-center border-t border-white/25 bg-[#38124A]/85 px-5 py-3.5 sm:px-7">
               <div
                 aria-hidden="true"
                 className="pointer-events-none flex select-none items-center gap-5"
               >
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15">
-                  <GitHubOctoIcon className="h-5 w-5" />
+                  <GitHubOctoIcon surface="dark" tone="silver" className="h-5 w-5" />
                 </span>
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15">
-                  <LinkedInModernIcon className="h-5 w-5" />
+                  <LinkedInModernIcon surface="dark" tone="silver" className="h-5 w-5" />
                 </span>
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15">
-                  <MailEnvelopeIcon className="h-5 w-5" />
+                  <MailEnvelopeIcon surface="dark" tone="silver" className="h-5 w-5" />
                 </span>
               </div>
             </div>

@@ -10,16 +10,16 @@ interface SiteFooterProps {
 
 export function SiteFooter({ activeFeature, onNavigateFeature }: SiteFooterProps) {
   const linkClass = (feature: FeatureId) =>
-    `font-kalam text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B] rounded px-1 py-0.5 ${
+    `font-kalam text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900] rounded px-1 py-0.5 ${
       activeFeature === feature
-        ? 'font-bold text-[#FFE8DD]'
-        : 'text-[#F2EAF4]/85 hover:text-white'
+        ? 'font-bold text-[#FEF309]'
+        : 'text-[#FCEBF3]/90 hover:text-white'
     }`;
 
   return (
-    <footer className="relative z-10 mt-auto border-t border-white/35 bg-gradient-to-r from-[#555B91]/70 via-[#777BAF]/62 to-[#555B91]/72 backdrop-blur-xl">
+    <footer className="relative z-10 mt-auto border-t border-white/30 bg-gradient-to-r from-[#38124A]/95 via-[#38124A]/90 to-[#EC4186]/14 backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 pt-4 pb-20 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-6 md:px-10 lg:pr-64">
-        <p className="font-kalam text-xs text-[#F2EAF4]">
+        <p className="font-kalam text-xs text-[#FCEBF3]">
           © {new Date().getFullYear()} {PROFILE.name} · AI &amp; Data Science Portfolio
         </p>
 
@@ -78,7 +78,7 @@ export function SiteFooter({ activeFeature, onNavigateFeature }: SiteFooterProps
             type="button"
             data-sfx="custom"
             onClick={requestOpenCookiePreferences}
-            className="font-kalam text-xs text-[#F2EAF4]/85 transition-colors hover:text-[#FFE8DD] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B] rounded px-1 py-0.5"
+            className="font-kalam text-xs text-[#FCEBF3]/90 transition-colors hover:text-[#FEF309] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900] rounded px-1 py-0.5"
           >
             Cookie Preferences
           </button>

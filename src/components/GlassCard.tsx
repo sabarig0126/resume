@@ -67,7 +67,7 @@ export function GlassCard({
       className={`${baseClass} ${interactiveClass} ${accentClass} ${structuredLayoutClass} ${className}`.trim()}
     >
       {resolvedImage && (
-        <div className="mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/35 bg-[#555B91]/45">
+        <div className="mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/35 bg-[#38124A]/55">
           <ResilientImage
             src={resolvedImage.src}
             avifSrc={resolvedImage.avifSrc}
@@ -86,7 +86,7 @@ export function GlassCard({
       )}
 
       {title !== undefined && (
-        <h3 className="font-caveat text-2xl font-normal tracking-wide text-[#FFE600] sm:text-[1.65rem]">
+        <h3 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-[1.65rem]">
           {title}
         </h3>
       )}
@@ -95,7 +95,7 @@ export function GlassCard({
         <div
           className={`${
             title !== undefined ? 'mt-2' : ''
-          } font-kalam text-sm leading-relaxed text-[#F2EAF4] sm:text-[15px]`.trim()}
+          } font-kalam text-sm leading-relaxed text-[#FCEBF3] sm:text-[15px]`.trim()}
         >
           {content}
         </div>

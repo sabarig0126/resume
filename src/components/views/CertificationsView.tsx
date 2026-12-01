@@ -205,13 +205,13 @@ const OrganizationCard = memo(function OrganizationCard({
         onFocus={handleWarmOrgCertificates}
         onClick={() => onSelect(group.name)}
         aria-label={`View ${totalCount} ${totalCount === 1 ? 'certificate' : 'certificates'} from ${group.name}`}
-        className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
+        className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
       >
         <div
           className={`relative flex aspect-[14/10] w-full items-center justify-center overflow-hidden rounded-xl border border-white/35 p-4 shadow-inner sm:p-5 ${
             logoAsset
               ? logoAsset.bgClassName ?? 'bg-white'
-              : 'bg-gradient-to-br from-[#777BAF] to-[#555B91]'
+              : 'bg-gradient-to-br from-[#38124A] to-[#EC4186]/24'
           }`}
         >
           {logoAsset ? (
@@ -232,15 +232,15 @@ const OrganizationCard = memo(function OrganizationCard({
             </picture>
           ) : (
             <div className="flex flex-col items-center justify-center gap-2 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/45 bg-[#E0AD9B]/20 font-road-rage text-2xl tracking-wider text-[#FF3B3B]">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/45 bg-[#FF3B30]/18 font-road-rage text-2xl font-normal tracking-wider text-[#FF3B30]">
                 {getOrganizationInitials(group.name)}
               </div>
-              <span className="font-kalam text-xs text-[#F2EAF4]">{group.name}</span>
+              <span className="font-kalam text-xs text-[#FCEBF3]">{group.name}</span>
             </div>
           )}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center rounded-md border border-white/45 bg-[#555B91]/90 px-2.5 py-1 font-kalam text-[11px] font-bold text-[#FFE8DD] tabular-nums backdrop-blur-md shadow-[0_4px_14px_rgba(85,91,145,0.45)]"
+            className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center rounded-md border border-white/45 bg-[#38124A]/92 px-2.5 py-1 font-kalam text-[11px] font-bold text-[#FEF309] tabular-nums backdrop-blur-md shadow-[0_4px_14px_rgba(56,18,74,0.5)]"
           >
             {countLabel}
           </span>
@@ -249,24 +249,26 @@ const OrganizationCard = memo(function OrganizationCard({
         <div className="mt-3.5 flex flex-1 flex-col justify-between gap-2.5 px-1 pb-0.5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-kalam text-xs font-bold text-[#E0AD9B] tabular-nums">
+              <span className="font-kalam text-xs font-bold text-[#FF9900] tabular-nums">
                 Organization {orderNumber}
               </span>
-              <span className="font-kalam text-[11px] text-[#F2EAF4]/85 tabular-nums">
+              <span className="font-kalam text-[11px] text-[#FCEBF3]/85 tabular-nums">
                 {totalCount} {totalCount === 1 ? 'Credential' : 'Credentials'}
               </span>
             </div>
-            <h2 className="mt-1 font-caveat text-[1.45rem] leading-snug font-normal tracking-wide text-[#FFE600] transition-colors group-hover:text-[#FFF380]">
+            <h2 className="mt-1 font-caveat text-[1.45rem] leading-snug font-normal tracking-wide text-[#FEF309] transition-colors group-hover:text-white">
               {group.name}
             </h2>
           </div>
 
           <div className="flex items-center justify-between gap-2 border-t border-white/25 pt-2.5">
-            <span className="flex items-center gap-2 font-kalam text-xs text-[#F2EAF4] sm:text-[13px]">
-              <Reference3DIcon name="shield" className="h-5 w-5 shrink-0" />
+            <span className="flex items-center gap-2 font-kalam text-xs text-[#FCEBF3] sm:text-[13px]">
+              <Reference3DIcon name="shield" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
               <span>View Certificates</span>
             </span>
             <ArrowRightIcon
+              surface="dark"
+              tone="yellow"
               aria-hidden="true"
               className="h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
             />
@@ -314,7 +316,7 @@ const CertificateCard = memo(function CertificateCard({
         onFocus={handleWarmCertificate}
         onClick={() => onSelect(cert)}
         aria-label={`Inspect ${cert.title} certificate issued by ${cert.issuer}`}
-        className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
+        className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
       >
         <div className="relative aspect-[14/10] w-full overflow-hidden rounded-xl border border-white/35 bg-white p-1.5 shadow-inner">
           <ResilientImage
@@ -331,35 +333,37 @@ const CertificateCard = memo(function CertificateCard({
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/45 bg-[#555B91]/65 opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100"
+            className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/45 bg-[#38124A]/72 opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100"
           >
-            <ZoomInLensIcon className="h-4.5 w-4.5" />
+            <ZoomInLensIcon surface="dark" tone="silver" className="h-4.5 w-4.5" />
           </span>
         </div>
 
         <div className="mt-3.5 flex flex-1 flex-col justify-between gap-2.5 px-1 pb-0.5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-kalam text-xs font-bold text-[#E0AD9B] tabular-nums">
+              <span className="font-kalam text-xs font-bold text-[#FF9900] tabular-nums">
                 {cert.number}
               </span>
               {cert.issuedDate && (
-                <span className="font-kalam text-[11px] text-[#F2EAF4]/85 tabular-nums">
+                <span className="font-kalam text-[11px] text-[#FCEBF3]/85 tabular-nums">
                   {cert.issuedDate}
                 </span>
               )}
             </div>
-            <h2 className="mt-1 font-caveat text-[1.35rem] leading-snug font-normal tracking-wide text-[#FFE600] transition-colors group-hover:text-[#FFF380]">
+            <h2 className="mt-1 font-caveat text-[1.35rem] leading-snug font-normal tracking-wide text-[#FEF309] transition-colors group-hover:text-white">
               {cert.title}
             </h2>
           </div>
 
           <div className="flex items-center gap-2 border-t border-white/25 pt-2.5">
             <CheckVerifiedIcon
+              surface="dark"
+              tone="yellow"
               aria-hidden="true"
               className="h-4.5 w-4.5 shrink-0"
             />
-            <span className="font-kalam text-xs text-[#F2EAF4] sm:text-[13px]">
+            <span className="font-kalam text-xs text-[#FCEBF3] sm:text-[13px]">
               {cert.issuer}
             </span>
           </div>
@@ -521,14 +525,14 @@ export function CertificationsView() {
     <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
       <div className="flex shrink-0 flex-col gap-5 border-b border-white/25 pb-5 sm:gap-6 sm:pb-7 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="font-kalam text-xs text-[#FFE8DD] tabular-nums">
+          <p className="font-kalam text-xs text-[#FEF309] tabular-nums">
             04 · Certifications &amp; Technical Courses
           </p>
-          <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B3B] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
+          <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
             <AnimatedCounter value={CERTIFICATES.length} /> verified certificates across{' '}
             <AnimatedCounter value={organizationGroups.length} /> issuing organizations
           </h1>
-          <p className="mt-2 font-kalam text-xs text-[#F2EAF4] sm:text-sm">
+          <p className="mt-2 font-kalam text-xs text-[#FCEBF3] sm:text-sm">
             {selectedOrgGroup
               ? `Viewing ${selectedOrgGroup.name} · Select any certificate card to inspect full details`
               : `${PROFILE.learningGoal} · Select an issuing organization to view its certificates`}
@@ -542,6 +546,8 @@ export function CertificationsView() {
         >
           <div className="relative w-full sm:w-72">
             <SearchLensIcon
+              surface="dark"
+              tone="silver"
               aria-hidden="true"
               className="pointer-events-none absolute left-2.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2"
             />
@@ -554,7 +560,7 @@ export function CertificationsView() {
               aria-label="Search certificates by title or organization"
               aria-invalid={filterError ? true : undefined}
               aria-describedby={filterError ? 'cert-filter-error' : undefined}
-              className="min-h-[44px] w-full rounded-xl border border-white/40 bg-[#555B91]/55 pl-9 pr-9 text-base text-[#FFFFFF] placeholder:text-xs placeholder:text-[#F2EAF4]/75 backdrop-blur-md focus:border-[#E0AD9B] focus:outline-none focus:ring-2 focus:ring-[#E0AD9B]/35 sm:h-10 sm:min-h-0 sm:pr-8 sm:text-xs [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+              className="min-h-[44px] w-full rounded-xl border border-white/40 bg-[#38124A]/75 pl-9 pr-9 text-base text-[#FFFFFF] placeholder:text-xs placeholder:text-[#FCEBF3]/75 backdrop-blur-md focus:border-[#FF9900] focus:outline-none focus:ring-2 focus:ring-[#FF9900]/35 sm:h-10 sm:min-h-0 sm:pr-8 sm:text-xs [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
             />
             {courseQuery && (
               <button
@@ -566,7 +572,7 @@ export function CertificationsView() {
                 }}
                 className="touch-press absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/15 p-1.5 hover:bg-white/25 sm:right-2.5 sm:p-0.5 cursor-pointer"
               >
-                <CloseIcon className="h-4 w-4" />
+                <CloseIcon surface="dark" tone="silver" className="h-4 w-4" />
               </button>
             )}
           </div>
@@ -574,7 +580,7 @@ export function CertificationsView() {
             <p
               id="cert-filter-error"
               role="alert"
-              className="font-kalam text-xs text-[#FFE8DD]"
+              className="font-kalam text-xs text-[#FEF309]"
             >
               {filterError}
             </p>
@@ -595,20 +601,20 @@ export function CertificationsView() {
               <button
                 type="button"
                 onClick={handleBackToOrganizations}
-                className="touch-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/40 bg-white/18 px-3.5 py-2 font-kalam text-xs font-bold text-[#FFFFFF] transition-colors hover:border-[#E0AD9B] hover:bg-[#E0AD9B]/30 hover:text-[#FFE8DD] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
+                className="touch-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/40 bg-white/18 px-3.5 py-2 font-kalam text-xs font-bold text-[#FFFFFF] transition-colors hover:border-[#FEF309] hover:bg-[#FEF309]/20 hover:text-[#FEF309] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
               >
-                <ChevronPrevIcon className="h-4.5 w-4.5" aria-hidden="true" />
+                <ChevronPrevIcon surface="dark" tone="silver" className="h-4.5 w-4.5" aria-hidden="true" />
                 <span>All Organizations</span>
               </button>
 
               <div className="min-w-0">
-                <h2 className="font-caveat text-2xl leading-tight font-normal tracking-wide text-[#FFE600] sm:text-[1.7rem]">
+                <h2 className="font-caveat text-2xl leading-tight font-normal tracking-wide text-[#FEF309] sm:text-[1.7rem]">
                   {selectedOrgGroup.name}
                 </h2>
               </div>
             </div>
 
-            <span className="font-kalam text-xs font-bold text-[#FFE8DD] tabular-nums">
+            <span className="font-kalam text-xs font-bold text-[#FEF309] tabular-nums">
               {activeCertificates.length}{' '}
               {activeCertificates.length === 1 ? 'Certificate' : 'Certificates'}
               {normalizedQuery ? ' matching filter' : ''}
@@ -620,7 +626,7 @@ export function CertificationsView() {
               accent="pink"
               className="mt-6 flex flex-1 flex-col items-center justify-center rounded-2xl px-6 py-16 text-center"
             >
-              <p className="font-caveat text-3xl font-normal text-[#FFE600]">
+              <p className="font-caveat text-3xl font-normal text-[#FEF309]">
                 No matching certificates in {selectedOrgGroup.name}
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
@@ -630,14 +636,14 @@ export function CertificationsView() {
                     setCourseQuery('');
                     setFilterError(null);
                   }}
-                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-gradient-to-r from-[#E0AD9B] via-[#D89E9D] to-[#C68F9E] px-5 py-2.5 text-xs font-bold text-[#2B2F57] shadow-[0_8px_20px_-6px_rgba(85,91,145,0.5)] hover:brightness-105 cursor-pointer"
+                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-gradient-to-r from-[#FF9900] via-[#FF9900] to-[#FEF309] px-5 py-2.5 text-xs font-bold text-[#38124A] shadow-[0_8px_20px_-6px_rgba(56,18,74,0.55)] hover:brightness-105 cursor-pointer"
                 >
                   Clear Filter
                 </button>
                 <button
                   type="button"
                   onClick={handleBackToOrganizations}
-                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/40 bg-white/18 px-5 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:border-[#E0AD9B] hover:bg-[#E0AD9B]/25 cursor-pointer"
+                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/40 bg-white/18 px-5 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:border-[#FF9900] hover:bg-[#FF9900]/25 cursor-pointer"
                 >
                   Back to All Organizations
                 </button>
@@ -662,7 +668,7 @@ export function CertificationsView() {
           accent="pink"
           className="mt-8 flex flex-1 flex-col items-center justify-center rounded-2xl px-6 py-16 text-center"
         >
-          <p className="font-caveat text-3xl font-normal text-[#FFE600]">
+          <p className="font-caveat text-3xl font-normal text-[#FEF309]">
             No matching certificates found
           </p>
           <button
@@ -671,7 +677,7 @@ export function CertificationsView() {
               setCourseQuery('');
               setFilterError(null);
             }}
-            className="touch-press mt-5 inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-gradient-to-r from-[#E0AD9B] via-[#D89E9D] to-[#C68F9E] px-5 py-2.5 text-xs font-bold text-[#2B2F57] shadow-[0_8px_20px_-6px_rgba(85,91,145,0.5)] hover:brightness-105 cursor-pointer"
+            className="touch-press mt-5 inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-gradient-to-r from-[#FF9900] via-[#FF9900] to-[#FEF309] px-5 py-2.5 text-xs font-bold text-[#38124A] shadow-[0_8px_20px_-6px_rgba(56,18,74,0.55)] hover:brightness-105 cursor-pointer"
           >
             Reset Filter — Show All {organizationGroups.length} Organizations
           </button>
@@ -705,10 +711,10 @@ export function CertificationsView() {
           {normalizedQuery && (
             <div className="mt-8 border-t border-white/25 pt-7">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FFE600] sm:text-3xl">
+                <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                   Matching Certificates
                 </h2>
-                <span className="font-kalam text-xs font-bold text-[#E0AD9B] tabular-nums">
+                <span className="font-kalam text-xs font-bold text-[#FF9900] tabular-nums">
                   {activeCertificates.length}{' '}
                   {activeCertificates.length === 1 ? 'Certificate' : 'Certificates'}
                 </span>
@@ -740,7 +746,7 @@ export function CertificationsView() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.09 }}
             onClick={() => handleCloseCert(closeCertButtonRef.current)}
-            className="fixed inset-0 z-[120] flex items-center justify-center bg-[#555B91]/58 p-3 backdrop-blur-xl sm:p-6"
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-[#38124A]/72 p-3 backdrop-blur-xl sm:p-6"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.97, y: 6 }}
@@ -753,20 +759,20 @@ export function CertificationsView() {
               <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/25 pb-3 sm:gap-4 sm:pb-3.5">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-kalam text-xs font-bold text-[#E0AD9B] tabular-nums">
+                    <span className="font-kalam text-xs font-bold text-[#FF9900] tabular-nums">
                       Certificate {selectedCert.number}
                     </span>
                     {selectedCert.issuedDate && (
-                      <span className="font-kalam text-xs text-[#F2EAF4] tabular-nums">
+                      <span className="font-kalam text-xs text-[#FCEBF3] tabular-nums">
                         · {selectedCert.issuedDate}
                       </span>
                     )}
                   </div>
-                  <h2 className="mt-1 font-caveat text-xl leading-tight font-normal tracking-wide text-[#FFE600] sm:text-3xl">
+                  <h2 className="mt-1 font-caveat text-xl leading-tight font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                     {selectedCert.title}
                   </h2>
-                  <p className="mt-0.5 flex items-center gap-2 font-kalam text-xs text-[#F2EAF4] sm:text-sm">
-                    <Reference3DIcon name="shield" className="h-5 w-5 shrink-0" />
+                  <p className="mt-0.5 flex items-center gap-2 font-kalam text-xs text-[#FCEBF3] sm:text-sm">
+                    <Reference3DIcon name="shield" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
                     <span>{selectedCert.issuer}</span>
                   </p>
                 </div>
@@ -777,9 +783,9 @@ export function CertificationsView() {
                   data-sfx="custom"
                   onClick={(e) => handleCloseCert(e.currentTarget)}
                   aria-label="Close certificate preview"
-                  className="touch-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/45 bg-white/18 text-white transition-colors hover:border-[#E0AD9B] hover:bg-[#E0AD9B] hover:text-[#2B2F57] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B]"
+                  className="icon-btn-dark-to-light touch-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/45 bg-white/18 text-white transition-colors hover:border-[#FF9900] hover:bg-[#FF9900] hover:text-[#38124A] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900]"
                 >
-                  <CloseIcon className="h-5 w-5" />
+                  <CloseIcon surface="dark" className="h-5 w-5" />
                 </button>
               </div>
 

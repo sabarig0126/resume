@@ -78,7 +78,7 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#555B91]/58 p-3 backdrop-blur-xl sm:p-6 md:p-10"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#38124A]/76 p-3 backdrop-blur-xl sm:p-6 md:p-10"
           onClick={() => {
             triggerCrystalBurst(closeButtonRef.current, 'dissolve');
             onClose();
@@ -102,25 +102,25 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
                 onClose();
               }}
               aria-label="Close item viewer"
-              className="touch-press absolute right-3 top-3 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-white/18 text-white backdrop-blur-md transition-colors duration-200 hover:border-[#E0AD9B] hover:bg-[#E0AD9B] hover:text-[#2B2F57] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0AD9B] sm:right-4 sm:top-4"
+              className="icon-btn-dark-to-light touch-press absolute right-3 top-3 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-white/14 text-white backdrop-blur-md transition-colors duration-200 hover:border-[#FEF309] hover:bg-[#FEF309] hover:text-[#38124A] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9900] sm:right-4 sm:top-4"
             >
-              <CloseIcon className="h-5 w-5" />
+              <CloseIcon surface="dark" className="h-5 w-5" />
             </button>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y lg:grid lg:grid-cols-12 lg:overflow-hidden">
           {/* Left Plate: Uploaded Image OR Typographic Slide Plate */}
           <div
-            className={`flex flex-col bg-gradient-to-br from-[#777BAF]/72 via-[#555B91]/76 to-[#A78DBB]/68 px-4 pt-16 pb-5 sm:px-8 sm:pt-16 sm:pb-8 lg:col-span-6 lg:p-10 ${
+            className={`flex flex-col bg-gradient-to-br from-[#38124A]/95 via-[#38124A]/92 to-[#EC4186]/16 px-4 pt-16 pb-5 sm:px-8 sm:pt-16 sm:pb-8 lg:col-span-6 lg:p-10 ${
               item.imageUrl ? 'justify-center' : 'justify-between'
             }`}
           >
             {item.imageUrl ? (
               <ProjectImageReveal
-                className={`aspect-[16/10] w-full rounded-xl border border-white/35 shadow-[0_20px_50px_-16px_rgba(85,91,145,0.6)] ${
+                className={`aspect-[16/10] w-full rounded-xl border border-white/35 shadow-[0_20px_50px_-16px_rgba(56,18,74,0.68)] ${
                   item.imageUrl.includes('/assets/certificates/') ||
                   item.imageUrl.includes('/assets/organizations/')
                     ? 'bg-white p-3'
-                    : 'bg-[#555B91]/55'
+                    : 'bg-[#38124A]/60'
                 }`}
               >
                 {item.badgeLogoUrl ? (
@@ -134,7 +134,7 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
                         fetchPriority="high"
                         className="h-full w-full object-contain"
                       />
-                      <span className="pointer-events-none absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(85,91,145,0.45),0_0_0_2px_rgba(255,255,255,0.45)] sm:h-11 sm:w-11">
+                      <span className="pointer-events-none absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(56,18,74,0.48),0_0_0_2px_rgba(255,255,255,0.45)] sm:h-11 sm:w-11">
                         <picture className="contents">
                           {toAvifUrl(item.badgeLogoUrl) && (
                             <source srcSet={toAvifUrl(item.badgeLogoUrl)} type="image/avif" />
@@ -164,27 +164,27 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
             ) : (
               <div className="flex h-full flex-col justify-between py-2">
                 <div className="flex items-center justify-between border-b border-white/25 pb-4">
-                  <span className="font-kalam text-xs text-[#E0AD9B] tabular-nums">
+                  <span className="font-kalam text-xs font-semibold text-[#FF9900] tabular-nums">
                     Record {item.indexNumber}
                   </span>
-                  <span className="font-caveat text-sm font-normal tracking-wide text-[#FFE600]">
+                  <span className="font-caveat text-sm font-normal tracking-wide text-[#FEF309]">
                     {item.category}
                   </span>
                 </div>
 
                 <div className="my-5 sm:my-8">
-                  <p className="font-caveat text-sm font-normal tracking-wide text-[#FFE600]">
+                  <p className="font-caveat text-sm font-normal tracking-wide text-[#FEF309]">
                     {item.organization}
                   </p>
-                  <h3 className="mt-2 font-road-rage text-3xl font-normal tracking-wide text-[#FF3B3B] sm:text-5xl [text-wrap:balance]">
+                  <h3 className="mt-2 font-road-rage text-3xl font-normal tracking-wide text-[#FF3B30] sm:text-5xl [text-wrap:balance]">
                     {item.title}
                   </h3>
-                  <p className="mt-4 font-kalam text-sm leading-relaxed text-[#F2EAF4]">
+                  <p className="mt-4 font-kalam text-sm leading-relaxed text-[#FCEBF3]">
                     {item.summary}
                   </p>
                 </div>
 
-                <div className="border-t border-white/25 pt-4 font-kalam text-xs text-[#E0AD9B] tabular-nums">
+                <div className="border-t border-white/25 pt-4 font-kalam text-xs text-[#FF9900] tabular-nums">
                   {item.specs.credentialOrOutcome} · {item.location}
                 </div>
               </div>
@@ -192,28 +192,28 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
           </div>
 
           {/* Right: Structured Details */}
-          <div className="flex min-h-0 flex-col justify-between border-t border-white/25 bg-[#555B91]/68 p-4 sm:p-8 lg:col-span-6 lg:overflow-y-auto lg:border-l lg:border-t-0">
+          <div className="flex min-h-0 flex-col justify-between border-t border-white/25 bg-[#38124A]/88 p-4 sm:p-8 lg:col-span-6 lg:overflow-y-auto lg:border-l lg:border-t-0">
             <div>
-              <div className="flex flex-wrap items-center gap-2 font-kalam text-xs text-[#F2EAF4] lg:pr-12">
-                <span className="font-kalam font-bold tabular-nums text-[#E0AD9B]">
+              <div className="flex flex-wrap items-center gap-2 font-kalam text-xs text-[#FCEBF3] lg:pr-12">
+                <span className="font-kalam font-bold tabular-nums text-[#FF9900]">
                   {item.indexNumber}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#FFE8DD]">{item.category}</span>
+                <span className="text-[#FFFFFF] font-semibold">{item.category}</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-kalam tabular-nums text-[#F2EAF4]">
+                <span className="font-kalam tabular-nums text-[#FCEBF3]">
                   {item.timeframe}
                 </span>
               </div>
 
               <h2
                 id="lightbox-title"
-                className="mt-3 font-road-rage text-3xl font-normal tracking-wide text-[#FF3B3B] sm:text-4xl [text-wrap:balance]"
+                className="mt-3 font-road-rage text-3xl font-normal tracking-wide text-[#FF3B30] sm:text-4xl [text-wrap:balance]"
               >
                 {item.title}
               </h2>
 
-              <p className="mt-1 font-kalam text-sm text-[#F2EAF4]">
+              <p className="mt-1 font-kalam text-sm text-[#FCEBF3]">
                 {item.organization} — {item.location}
               </p>
 
@@ -223,13 +223,13 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
 
               {/* Key Highlights */}
               <div className="mt-6 border-t border-white/25 pt-5">
-                <h3 className="font-caveat text-base font-normal tracking-wide text-[#FFE600]">
+                <h3 className="font-caveat text-base font-normal tracking-wide text-[#FEF309]">
                   Key Highlights
                 </h3>
                 <ul className="mt-3 space-y-2 font-kalam text-sm text-[#FFFFFF]">
                   {item.highlights.map((hl) => (
                     <li key={hl} className="flex items-start gap-2.5">
-                      <span aria-hidden="true" className="text-[#E0AD9B]">
+                      <span aria-hidden="true" className="text-[#FF9900]">
                         —
                       </span>
                       <span>{hl}</span>
@@ -240,12 +240,12 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
 
               {/* Credential Metadata */}
               <div className="mt-6 border-t border-white/25 pt-5">
-                <h3 className="font-caveat text-base font-normal tracking-wide text-[#FFE600]">
+                <h3 className="font-caveat text-base font-normal tracking-wide text-[#FEF309]">
                   Credential &amp; Context
                 </h3>
                 <dl className="mt-3 grid grid-cols-1 gap-3 font-kalam text-xs sm:grid-cols-2">
                   <div>
-                    <dt className="font-kalam text-[#F2EAF4]/85">
+                    <dt className="font-kalam text-[#FCEBF3]/85">
                       Issuer / Institution
                     </dt>
                     <dd className="mt-0.5 font-kalam text-[#FFFFFF]">
@@ -253,19 +253,19 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-kalam text-[#F2EAF4]/85">Focus Area</dt>
+                    <dt className="font-kalam text-[#FCEBF3]/85">Focus Area</dt>
                     <dd className="mt-0.5 font-kalam text-[#FFFFFF]">
                       {item.specs.focusArea}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-kalam text-[#F2EAF4]/85">Outcome / Scope</dt>
-                    <dd className="mt-0.5 font-kalam text-[#FFE8DD] tabular-nums">
+                    <dt className="font-kalam text-[#FCEBF3]/85">Outcome / Scope</dt>
+                    <dd className="mt-0.5 font-kalam font-semibold text-[#FEF309] tabular-nums">
                       {item.specs.credentialOrOutcome}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-kalam text-[#F2EAF4]/85">Location</dt>
+                    <dt className="font-kalam text-[#FCEBF3]/85">Location</dt>
                     <dd className="mt-0.5 font-kalam text-[#FFFFFF]">
                       {item.specs.location}
                     </dd>
@@ -274,8 +274,8 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
               </div>
             </div>
 
-            <div className="mt-8 border-t border-white/25 pt-5 font-kalam text-xs text-[#F2EAF4]">
-              <span className="text-[#E0AD9B]">Portfolio</span> Record
+            <div className="mt-8 border-t border-white/25 pt-5 font-kalam text-xs text-[#FCEBF3]">
+              <span className="text-[#FF9900]">Portfolio</span> Record
             </div>
           </div>
         </div>

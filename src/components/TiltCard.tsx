@@ -9,26 +9,26 @@ interface TiltCardProps {
 }
 
 const GLOW_STYLES: Record<NonNullable<TiltCardProps['glowColor']>, string> = {
-  pink: 'radial-gradient(360px circle at var(--tilt-mx, 50%) var(--tilt-my, 50%), rgba(198, 143, 158, 0.24), rgba(224, 173, 155, 0.12) 48%, transparent 76%)',
-  lime: 'radial-gradient(360px circle at var(--tilt-mx, 50%) var(--tilt-my, 50%), rgba(224, 173, 155, 0.24), rgba(167, 141, 187, 0.12) 46%, transparent 76%)',
-  teal: 'radial-gradient(360px circle at var(--tilt-mx, 50%) var(--tilt-my, 50%), rgba(167, 141, 187, 0.22), rgba(255, 255, 255, 0.1) 48%, transparent 76%)',
+  pink: 'radial-gradient(360px circle at var(--tilt-mx, 50%) var(--tilt-my, 50%), rgba(236, 65, 134, 0.11), rgba(254, 243, 9, 0.07) 48%, transparent 76%)',
+  lime: 'radial-gradient(360px circle at var(--tilt-mx, 50%) var(--tilt-my, 50%), rgba(254, 243, 9, 0.10), rgba(255, 153, 0, 0.12) 46%, transparent 76%)',
+  teal: 'radial-gradient(360px circle at var(--tilt-mx, 50%) var(--tilt-my, 50%), rgba(236, 65, 134, 0.09), rgba(255, 255, 255, 0.09) 48%, transparent 76%)',
 };
 
 const TOUCH_INDENT_STYLES: Record<NonNullable<TiltCardProps['glowColor']>, string> = {
   pink: [
-    'radial-gradient(54px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(85, 91, 145, 0.28) 0%, rgba(85, 91, 145, 0.12) 56%, transparent 100%)',
-    'radial-gradient(112px circle at var(--touch-mx, 50%) var(--touch-my, 50%), transparent 30%, rgba(255, 255, 255, 0.3) 52%, rgba(198, 143, 158, 0.26) 68%, transparent 86%)',
-    'radial-gradient(300px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(198, 143, 158, 0.24), rgba(224, 173, 155, 0.12) 48%, transparent 76%)',
+    'radial-gradient(54px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(56, 18, 74, 0.38) 0%, rgba(56, 18, 74, 0.18) 56%, transparent 100%)',
+    'radial-gradient(112px circle at var(--touch-mx, 50%) var(--touch-my, 50%), transparent 30%, rgba(255, 255, 255, 0.26) 52%, rgba(236, 65, 134, 0.12) 68%, transparent 86%)',
+    'radial-gradient(300px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(236, 65, 134, 0.11), rgba(254, 243, 9, 0.07) 48%, transparent 76%)',
   ].join(', '),
   lime: [
-    'radial-gradient(54px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(85, 91, 145, 0.28) 0%, rgba(85, 91, 145, 0.12) 56%, transparent 100%)',
-    'radial-gradient(112px circle at var(--touch-mx, 50%) var(--touch-my, 50%), transparent 30%, rgba(255, 255, 255, 0.32) 52%, rgba(224, 173, 155, 0.28) 68%, transparent 86%)',
-    'radial-gradient(300px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(224, 173, 155, 0.24), rgba(167, 141, 187, 0.12) 46%, transparent 76%)',
+    'radial-gradient(54px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(56, 18, 74, 0.38) 0%, rgba(56, 18, 74, 0.18) 56%, transparent 100%)',
+    'radial-gradient(112px circle at var(--touch-mx, 50%) var(--touch-my, 50%), transparent 30%, rgba(255, 255, 255, 0.28) 52%, rgba(254, 243, 9, 0.12) 68%, transparent 86%)',
+    'radial-gradient(300px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(254, 243, 9, 0.10), rgba(255, 153, 0, 0.12) 46%, transparent 76%)',
   ].join(', '),
   teal: [
-    'radial-gradient(54px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(85, 91, 145, 0.28) 0%, rgba(85, 91, 145, 0.12) 56%, transparent 100%)',
-    'radial-gradient(112px circle at var(--touch-mx, 50%) var(--touch-my, 50%), transparent 30%, rgba(255, 255, 255, 0.3) 52%, rgba(167, 141, 187, 0.26) 68%, transparent 86%)',
-    'radial-gradient(300px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(167, 141, 187, 0.22), rgba(255, 255, 255, 0.1) 48%, transparent 76%)',
+    'radial-gradient(54px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(56, 18, 74, 0.38) 0%, rgba(56, 18, 74, 0.18) 56%, transparent 100%)',
+    'radial-gradient(112px circle at var(--touch-mx, 50%) var(--touch-my, 50%), transparent 30%, rgba(255, 255, 255, 0.26) 52%, rgba(236, 65, 134, 0.11) 68%, transparent 86%)',
+    'radial-gradient(300px circle at var(--touch-mx, 50%) var(--touch-my, 50%), rgba(236, 65, 134, 0.09), rgba(255, 255, 255, 0.09) 48%, transparent 76%)',
   ].join(', '),
 };
 

@@ -119,14 +119,14 @@ class LazyErrorBoundary extends Component<
           <p className="font-kalam text-base text-[#FFFFFF]">
             This section took a moment to load.
           </p>
-          <p className="mt-2 text-sm text-[#F2EAF4]">
+          <p className="mt-2 text-sm text-[#FCEBF3]">
             Please retry or refresh the page to load the latest view.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => this.setState({ hasError: false })}
-              className="touch-press inline-flex min-h-[42px] items-center justify-center rounded-xl border border-white/45 bg-gradient-to-r from-[#E0AD9B] to-[#C68F9E] px-5 py-2 text-sm font-bold text-[#2D3158] shadow-[0_10px_24px_-8px_rgba(85,91,145,0.55),inset_0_1px_0_rgba(255,255,255,0.65)] cursor-pointer"
+              className="touch-press inline-flex min-h-[42px] items-center justify-center rounded-xl border border-white/45 bg-gradient-to-r from-[#FF9900] via-[#FF9900] to-[#FEF309] px-5 py-2 text-sm font-bold text-[#38124A] shadow-[0_10px_24px_-8px_rgba(56,18,74,0.65),inset_0_1px_0_rgba(255,255,255,0.65)] cursor-pointer"
             >
               Retry
             </button>
@@ -642,7 +642,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="liquid-glass-canvas relative flex min-h-dvh w-full flex-col overflow-x-clip bg-[#777BAF] text-[#FFFFFF]">
+      <div className="liquid-glass-canvas relative flex min-h-dvh w-full flex-col overflow-x-clip bg-[#38124A] text-[#FFFFFF]">
         {/* Pre-renders static starfield behind opaque portal veil, resumes smoothly once portal opens */}
         <ParticleBackground paused={showIntro} />
         <CursorGlow disabled={showIntro} />
