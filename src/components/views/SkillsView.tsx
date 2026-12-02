@@ -11,13 +11,13 @@ import { TiltCard } from '../TiltCard';
 
 export function SkillsView() {
   return (
-    <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
-      <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
+    <section className="mx-auto flex w-full max-w-none flex-1 flex-col justify-between overflow-x-clip px-3 py-5 sm:px-4 sm:py-7 md:py-8 lg:max-w-[97%] lg:px-4">
+      <div className="shrink-0 border-b border-white/25 pb-4 sm:pb-5">
         <div>
           <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
             03 · Skills, Strengths &amp; Hobbies
           </p>
-          <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
+          <h1 className="mt-1.5 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.2rem] [text-wrap:balance]">
             Technical skills, soft skills, strengths, and hobbies
           </h1>
         </div>
@@ -119,7 +119,7 @@ export function SkillsView() {
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
+          viewport={{ once: true, amount: 0.02, margin: '140px 0px' }}
           transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
           className="h-full"
         >
@@ -147,7 +147,7 @@ export function SkillsView() {
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
+          viewport={{ once: true, amount: 0.02, margin: '140px 0px' }}
           transition={{ duration: 0.09, delay: 0.02, ease: [0.16, 1, 0.3, 1] }}
           className="h-full"
         >

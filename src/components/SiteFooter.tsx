@@ -18,12 +18,12 @@ export function SiteFooter({ activeFeature, onNavigateFeature }: SiteFooterProps
 
   return (
     <footer className="relative z-10 mt-auto border-t border-[#EC4186]/30 bg-gradient-to-r from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/12 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 pt-4 pb-20 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-6 md:px-10 lg:pr-64">
+      <div className="mx-auto flex w-full max-w-none flex-col gap-2.5 px-3 pt-3.5 pb-20 sm:px-4 sm:pt-4 sm:pb-5 sm:pr-[17.5rem] md:pr-[18rem] lg:max-w-[97%] lg:flex-row lg:items-center lg:justify-between lg:px-4 lg:pr-[18.5rem]">
         <p className="font-kalam text-xs text-[#FFFFFF]/85">
           © {new Date().getFullYear()} {PROFILE.name} · AI &amp; Data Science Portfolio
         </p>
 
-        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 sm:gap-x-4">
           <button
             type="button"
             data-sfx="custom"

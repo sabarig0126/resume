@@ -10,15 +10,15 @@ interface PrivacyPolicyViewProps {
 
 export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps) {
   return (
-    <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
-      <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
+    <section className="mx-auto flex w-full max-w-none flex-1 flex-col overflow-x-clip px-3 py-5 sm:px-4 sm:py-7 md:py-8 lg:max-w-[97%] lg:px-4">
+      <div className="shrink-0 border-b border-white/25 pb-4 sm:pb-5">
         <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
           Legal · Privacy Policy
         </p>
-        <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem]">
+        <h1 className="mt-1.5 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.2rem]">
           Privacy Policy
         </h1>
-        <p className="mt-2 font-kalam text-sm text-[#FFFFFF]/85 sm:text-base">
+        <p className="mt-1.5 font-kalam text-sm text-[#FFFFFF]/85 sm:text-base">
           Effective Date: November 26, 2026 · Owner: {PROFILE.name} ({PROFILE.location})
         </p>
       </div>
@@ -112,12 +112,7 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
               </h2>
               <p className="mt-2 text-[#FFFFFF]/85">
                 For any privacy inquiry, contact {PROFILE.name} directly at{' '}
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="underline decoration-[#EC4186]/80 underline-offset-4 text-[#C8FF00] hover:text-white"
-                >
-                  {PROFILE.email}
-                </a>
+                <span className="text-[#C8FF00]">{PROFILE.email}</span>
                 .
               </p>
             </section>

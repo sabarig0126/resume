@@ -33,7 +33,9 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
     if (!ctx) return;
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const coarsePointerQuery = window.matchMedia('(hover: none) and (pointer: coarse)');
     let prefersReducedMotion = motionQuery.matches;
+    let isCoarsePointer = coarsePointerQuery.matches;
 
     const nav = navigator as Navigator & { deviceMemory?: number };
     const cores = nav.hardwareConcurrency ?? 4;
@@ -45,9 +47,10 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
     let dpr = 1;
     let rafId = 0;
     let resizeRafId = 0;
+    let scrollResumeTimer = 0;
     let isTabHidden = document.hidden;
+    let isScrollingOnMobile = false;
 
-    const TARGET_FRAME_MS = 1000 / 30;
     const FOV = 520;
     const Z_RANGE = 480;
     const activeBlurSources = new Set<string>();
@@ -60,11 +63,15 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
       y: 0,
     };
 
+    const isMobileLiteMode = () => isLowSpecDevice || isCoarsePointer || width < 768;
+
+    const getTargetFrameMs = () => (isMobileLiteMode() ? 1000 / 24 : 1000 / 30);
+
     const getShardCount = () => {
-      if (prefersReducedMotion) return width < 640 ? 9 : 15;
-      if (isLowSpecDevice) return width < 640 ? 10 : 16;
-      if (width < 640) return 12;
-      if (width < 1024) return 19;
+      if (prefersReducedMotion) return width < 640 ? 8 : 15;
+      if (isLowSpecDevice) return width < 640 ? 8 : 14;
+      if (width < 640) return 10;
+      if (width < 1024) return isCoarsePointer ? 14 : 19;
       return 25;
     };
 
@@ -96,7 +103,7 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
     const updateCanvasSize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      const maxDpr = isLowSpecDevice || width < 640 ? 1.25 : 1.5;
+      const maxDpr = isMobileLiteMode() ? 1 : 1.5;
       dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -116,27 +123,34 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
       shard: GlassShard;
     }[] = [];
 
+    const SHARD_SHAPES: readonly (readonly [number, number][])[] = [
+      [[0, -1], [0.58, -0.48], [0.82, 0.36], [0.12, 0.88], [-0.72, 0.42], [-0.48, -0.42]],
+      [[-0.12, -1], [0.72, -0.55], [0.52, 0.18], [0.82, 0.72], [-0.22, 0.88], [-0.7, 0.12]],
+      [[-0.62, -0.72], [0.24, -0.92], [0.82, -0.12], [0.42, 0.82], [-0.48, 0.58], [-0.82, -0.08]],
+    ];
+
+    // Pre-allocated point buffer avoids per-shard array & object allocations on every frame
+    const scratchPoints = Array.from({ length: 6 }, () => ({ x: 0, y: 0 }));
+
     let lastDrawTime = 0;
 
-    const getShardPoints = (shard: GlassShard, size: number, rotation: number) => {
-      const shapes = [
-        [[0, -1], [0.58, -0.48], [0.82, 0.36], [0.12, 0.88], [-0.72, 0.42], [-0.48, -0.42]],
-        [[-0.12, -1], [0.72, -0.55], [0.52, 0.18], [0.82, 0.72], [-0.22, 0.88], [-0.7, 0.12]],
-        [[-0.62, -0.72], [0.24, -0.92], [0.82, -0.12], [0.42, 0.82], [-0.48, 0.58], [-0.82, -0.08]],
-      ];
-      const points = shapes[shard.shape];
+    const fillShardPoints = (shard: GlassShard, size: number, rotation: number) => {
+      const points = SHARD_SHAPES[shard.shape];
       const cos = Math.cos(rotation);
       const sin = Math.sin(rotation);
 
-      return points.map(([px, py]) => ({
-        x: (px * cos - py * sin) * size,
-        y: (px * sin + py * cos) * size,
-      }));
+      for (let i = 0; i < points.length; i++) {
+        const [px, py] = points[i];
+        scratchPoints[i].x = (px * cos - py * sin) * size;
+        scratchPoints[i].y = (px * sin + py * cos) * size;
+      }
+      return scratchPoints;
     };
 
     const drawFrame = (time: number, dtScale: number) => {
       ctx.clearRect(0, 0, width, height);
 
+      const mobileLite = isMobileLiteMode();
       const centerX = width * 0.5;
       const centerY = height * 0.5;
       const easeFactor = Math.min(0.18, 0.045 * dtScale);
@@ -179,8 +193,8 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
         projected.push({ sx, sy, scale, z: shard.z, shard });
       }
 
-      // Subtle silver connecting lines
-      if (!isLowSpecDevice) {
+      // Subtle silver connecting lines (skipped on low-spec & small mobile screens to keep scroll 60fps)
+      if (!isLowSpecDevice && !(mobileLite && width < 640)) {
         const maxDist = width < 640 ? 105 : 145;
         const maxDistSq = maxDist * maxDist;
         ctx.lineWidth = 0.7;
@@ -217,14 +231,14 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
       for (const item of projected) {
         const { shard, sx, sy, scale } = item;
         const size = Math.max(5, shard.size * scale);
-        const points = getShardPoints(shard, size, shard.rotation + pointer.x * 0.08);
+        const points = fillShardPoints(shard, size, shard.rotation + pointer.x * 0.08);
         const depthAlpha = Math.min(0.72, Math.max(0.22, scale * 0.52));
 
         ctx.save();
         ctx.translate(sx, sy);
 
-        // Soft silver-white glow
-        if (!isLowSpecDevice && width >= 640 && scale > 0.78) {
+        // Soft silver-white glow (desktop only)
+        if (!mobileLite && width >= 640 && scale > 0.78) {
           const glow = ctx.createRadialGradient(0, 0, size * 0.1, 0, 0, size * 1.7);
           glow.addColorStop(0, `rgba(235,240,248,${0.075 * depthAlpha})`);
           glow.addColorStop(1, 'rgba(235,240,248,0)');
@@ -244,13 +258,16 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
 
         ctx.closePath();
 
-        const glassFill = ctx.createLinearGradient(-size, -size, size, size);
-        glassFill.addColorStop(0, `rgba(255,255,255,${0.13 * depthAlpha})`);
-        glassFill.addColorStop(0.38, `rgba(205,213,224,${0.055 * depthAlpha})`);
-        glassFill.addColorStop(0.72, `rgba(245,247,250,${0.12 * depthAlpha})`);
-        glassFill.addColorStop(1, `rgba(150,160,175,${0.045 * depthAlpha})`);
-
-        ctx.fillStyle = glassFill;
+        if (mobileLite) {
+          ctx.fillStyle = `rgba(225,232,242,${0.095 * depthAlpha})`;
+        } else {
+          const glassFill = ctx.createLinearGradient(-size, -size, size, size);
+          glassFill.addColorStop(0, `rgba(255,255,255,${0.13 * depthAlpha})`);
+          glassFill.addColorStop(0.38, `rgba(205,213,224,${0.055 * depthAlpha})`);
+          glassFill.addColorStop(0.72, `rgba(245,247,250,${0.12 * depthAlpha})`);
+          glassFill.addColorStop(1, `rgba(150,160,175,${0.045 * depthAlpha})`);
+          ctx.fillStyle = glassFill;
+        }
         ctx.fill();
 
         ctx.strokeStyle = `rgba(245,248,252,${0.52 * depthAlpha})`;
@@ -267,9 +284,11 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
         ctx.fillStyle = `rgba(220,226,235,${0.075 * depthAlpha})`;
         ctx.fill();
 
-        ctx.strokeStyle = `rgba(255,255,255,${0.2 * depthAlpha})`;
-        ctx.lineWidth = 0.65;
-        ctx.stroke();
+        if (!mobileLite) {
+          ctx.strokeStyle = `rgba(255,255,255,${0.2 * depthAlpha})`;
+          ctx.lineWidth = 0.65;
+          ctx.stroke();
+        }
 
         // Bright chrome edge highlight
         ctx.beginPath();
@@ -286,14 +305,21 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
     };
 
     const tick = (time: number) => {
-      if (isTabHidden || pausedRef.current || overlayBlurred || prefersReducedMotion) {
+      if (
+        isTabHidden ||
+        pausedRef.current ||
+        overlayBlurred ||
+        prefersReducedMotion ||
+        isScrollingOnMobile
+      ) {
         rafId = 0;
         lastDrawTime = 0;
         return;
       }
 
-      if (lastDrawTime === 0 || time - lastDrawTime >= TARGET_FRAME_MS) {
-        const elapsedMs = lastDrawTime === 0 ? TARGET_FRAME_MS : Math.min(time - lastDrawTime, 64);
+      const targetFrameMs = getTargetFrameMs();
+      if (lastDrawTime === 0 || time - lastDrawTime >= targetFrameMs) {
+        const elapsedMs = lastDrawTime === 0 ? targetFrameMs : Math.min(time - lastDrawTime, 64);
         lastDrawTime = time;
         drawFrame(time, elapsedMs / 16.667);
       }
@@ -314,7 +340,7 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
         return;
       }
 
-      if (overlayBlurred) return;
+      if (overlayBlurred || isScrollingOnMobile) return;
 
       if (!isTabHidden) {
         rafId = window.requestAnimationFrame(tick);
@@ -360,8 +386,14 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
       startOrRenderStatic();
     };
 
+    const handleCoarsePointerChange = (e: MediaQueryListEvent) => {
+      isCoarsePointer = e.matches;
+      updateCanvasSize();
+      startOrRenderStatic();
+    };
+
     const handlePointerMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch' || overlayBlurred) return;
+      if (e.pointerType !== 'mouse' || overlayBlurred) return;
 
       pointer.targetX = (e.clientX / Math.max(width, 1) - 0.5) * 2;
       pointer.targetY = (e.clientY / Math.max(height, 1) - 0.5) * 2;
@@ -370,6 +402,29 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
     const handlePointerLeave = () => {
       pointer.targetX = 0;
       pointer.targetY = 0;
+    };
+
+    // Pause particle canvas loop briefly during active mobile/touch scrolling so GPU & main thread dedicate 100% bandwidth to smooth scroll compositing
+    const handleScrollPause = () => {
+      if (!isMobileLiteMode() && !isCoarsePointer) return;
+
+      if (!isScrollingOnMobile) {
+        isScrollingOnMobile = true;
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+          lastDrawTime = 0;
+        }
+      }
+
+      if (scrollResumeTimer) {
+        window.clearTimeout(scrollResumeTimer);
+      }
+      scrollResumeTimer = window.setTimeout(() => {
+        scrollResumeTimer = 0;
+        isScrollingOnMobile = false;
+        startOrRenderStatic();
+      }, 150);
     };
 
     const handleResize = () => {
@@ -393,8 +448,12 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
     window.addEventListener('portfolio:overlay-blur', handleOverlayBlur);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     motionQuery.addEventListener('change', handleMotionChange);
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.addEventListener('pointerleave', handlePointerLeave);
+    coarsePointerQuery.addEventListener('change', handleCoarsePointerChange);
+    window.addEventListener('scroll', handleScrollPause, { capture: true, passive: true });
+    if (!isCoarsePointer) {
+      window.addEventListener('pointermove', handlePointerMove, { passive: true });
+      document.addEventListener('pointerleave', handlePointerLeave);
+    }
     window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
@@ -402,10 +461,13 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
 
       if (rafId) window.cancelAnimationFrame(rafId);
       if (resizeRafId) window.cancelAnimationFrame(resizeRafId);
+      if (scrollResumeTimer) window.clearTimeout(scrollResumeTimer);
 
       window.removeEventListener('portfolio:overlay-blur', handleOverlayBlur);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       motionQuery.removeEventListener('change', handleMotionChange);
+      coarsePointerQuery.removeEventListener('change', handleCoarsePointerChange);
+      window.removeEventListener('scroll', handleScrollPause, { capture: true });
       window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('pointerleave', handlePointerLeave);
       window.removeEventListener('resize', handleResize);

@@ -58,17 +58,6 @@ function normalizeInput(raw: string): string {
   return decodeSpecialEntities(raw.replace(/\r\n?/g, '\n'));
 }
 
-function sanitizeHref(rawUrl: string): string | null {
-  const trimmed = rawUrl.trim();
-  if (/^https?:\/\/[^\s]+$/i.test(trimmed)) {
-    return trimmed;
-  }
-  if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(trimmed)) {
-    return trimmed;
-  }
-  return null;
-}
-
 function splitTableRow(line: string): string[] {
   let working = line.trim();
   if (working.startsWith('|')) {
@@ -136,70 +125,9 @@ function isTableStart(lines: string[], index: number): boolean {
 }
 
 function renderPlainTextWithLinks(text: string, keyPrefix: string): ReactNode[] {
-  const unescaped = unescapeMarkdownChars(text);
-  const tokenRegex =
-    /(https?:\/\/[^\s<>()]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
-  const nodes: ReactNode[] = [];
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-  let matchIdx = 0;
-
-  while ((match = tokenRegex.exec(unescaped)) !== null) {
-    if (match.index > lastIndex) {
-      nodes.push(
-        <Fragment key={`${keyPrefix}-p-${matchIdx}`}>
-          {unescaped.slice(lastIndex, match.index)}
-        </Fragment>
-      );
-    }
-
-    let token = match[0];
-    let trailing = '';
-    while (token.length > 1 && /[.,;:!?)]$/.test(token)) {
-      trailing = token.slice(-1) + trailing;
-      token = token.slice(0, -1);
-    }
-
-    const isUrl = /^https?:\/\//i.test(token);
-    const href = isUrl ? sanitizeHref(token) : sanitizeHref(`mailto:${token}`);
-
-    if (href) {
-      nodes.push(
-        <a
-          key={`${keyPrefix}-a-${matchIdx}`}
-          href={href}
-          target={isUrl ? '_blank' : undefined}
-          rel={isUrl ? 'noopener noreferrer' : undefined}
-          className="underline decoration-[#EC4186]/80 underline-offset-2 text-[#C8FF00] hover:text-white break-all"
-        >
-          {token}
-        </a>
-      );
-    } else {
-      nodes.push(
-        <Fragment key={`${keyPrefix}-raw-${matchIdx}`}>{token}</Fragment>
-      );
-    }
-
-    if (trailing) {
-      nodes.push(
-        <Fragment key={`${keyPrefix}-tr-${matchIdx}`}>{trailing}</Fragment>
-      );
-    }
-
-    lastIndex = tokenRegex.lastIndex;
-    matchIdx++;
-  }
-
-  if (lastIndex < unescaped.length) {
-    nodes.push(
-      <Fragment key={`${keyPrefix}-end`}>
-        {unescaped.slice(lastIndex)}
-      </Fragment>
-    );
-  }
-
-  return nodes;
+  return [
+    <Fragment key={`${keyPrefix}-plain`}>{unescapeMarkdownChars(text)}</Fragment>,
+  ];
 }
 
 export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
@@ -237,25 +165,11 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
       const linkMatch = /^\[([^\]\n]+)\]\(([^)\n]+)\)$/.exec(token);
       if (linkMatch) {
         const label = linkMatch[1];
-        const safeUrl = sanitizeHref(linkMatch[2]);
-        if (safeUrl) {
-          const isExternal = /^https?:\/\//i.test(safeUrl);
-          nodes.push(
-            <a
-              key={tokenKey}
-              href={safeUrl}
-              target={isExternal ? '_blank' : undefined}
-              rel={isExternal ? 'noopener noreferrer' : undefined}
-              className="underline decoration-[#EC4186]/80 underline-offset-2 text-[#C8FF00] hover:text-white break-words"
-            >
-              {renderInlineMarkdown(label, `${tokenKey}-lbl`)}
-            </a>
-          );
-        } else {
-          nodes.push(
-            ...renderPlainTextWithLinks(label, `${tokenKey}-badurl`)
-          );
-        }
+        nodes.push(
+          <Fragment key={tokenKey}>
+            {renderInlineMarkdown(label, `${tokenKey}-lbl`)}
+          </Fragment>
+        );
       } else {
         nodes.push(...renderPlainTextWithLinks(token, `${tokenKey}-linkfb`));
       }
@@ -344,7 +258,7 @@ const TOKEN_COLOR_MAP: Record<string, string> = {
   symbol: 'text-[#C8FF00]',
   operator: 'text-[#FFFFFF]/85',
   entity: 'text-[#FFFFFF]/85',
-  url: 'text-[#C8FF00] underline',
+  url: 'text-[#C8FF00]',
   property: 'text-[#FFFFFF]/88',
   'attr-name': 'text-[#FFFFFF]/88',
   variable: 'text-[#FFFFFF]/88',

@@ -598,6 +598,20 @@ button:not(:disabled):not(.touch-press):not([data-no-press="true"]):active,
   justify-content: center;
 }
 
+@media (max-height: 540px) {
+  .orb-stage {
+    width: clamp(104px, min(36vw, 27dvh), 164px);
+  }
+
+  .portal-branding-wrap {
+    margin-top: 0.75rem !important;
+  }
+
+  .portal-branding-wrap > div {
+    margin-top: 0.65rem !important;
+  }
+}
+
 .portal-breathe-wrap {
   position: relative;
   width: 100%;
@@ -1659,21 +1673,33 @@ button:not(:disabled):not(.touch-press):not([data-no-press="true"]):active,
 /* Tablet Portrait: comfortable horizontal 16:9 TV scaling */
 @media (orientation: portrait) and (min-width: 768px) {
   .tv-stage-chassis {
-    max-width: min(100%, 740px);
+    max-width: min(100%, 880px);
+  }
+}
+
+/* Landscape mobile & short landscape viewports: fit full TV + stand inside 100dvh */
+@media (orientation: landscape) and (max-height: 580px) {
+  .tv-stage-section {
+    padding-top: 0.375rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .tv-stage-chassis {
+    max-width: min(calc(100vw - 6.5rem), max(220px, calc((100dvh - 165px) * 16 / 9)), 820px);
   }
 }
 
 /* Tablet Landscape (or coarse-pointer large landscape screens): fit full TV + stand inside height */
 @media (orientation: landscape) and (min-height: 581px) {
   .tv-stage-chassis {
-    max-width: min(calc(100vw - 8.5rem), calc((100dvh - 235px) * 16 / 9), 860px);
+    max-width: min(calc(100vw - 8.5rem), max(260px, calc((100dvh - 265px) * 16 / 9)), 1180px);
   }
 }
 
 /* Desktop / Laptop fine pointer + >= 1024px: large hero TV beside right-aligned glassmorphism remote */
 @media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
   .tv-stage-chassis {
-    max-width: min(100%, calc((100dvh - 220px) * 16 / 9), 860px);
+    max-width: min(100%, max(320px, calc((100dvh - 295px) * 16 / 9)), 1200px);
   }
 }
 
@@ -2123,13 +2149,92 @@ button:not(:disabled):not(.touch-press):not([data-no-press="true"]):active,
 /* Defer off-screen layout/paint/backdrop-blur for large glassmorphism grids without changing visuals */
 .cert-grid-card {
   content-visibility: auto;
-  contain-intrinsic-size: 320px 360px;
-  contain: layout style;
+  contain-intrinsic-size: auto 340px;
+  contain: layout paint style;
 }
 
 .below-fold-defer {
   content-visibility: auto;
   contain-intrinsic-size: auto 240px;
+  contain: layout style;
+}
+
+/* Mobile & coarse-pointer GPU / scroll optimization (preserves desktop visuals & 3D effects unchanged) */
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  .liquid-glass-canvas {
+    background-attachment: scroll;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  /* Lighten expensive backdrop blurs & shadow stacks on mobile GPUs while keeping identical Liquid Glass colors & borders */
+  .glass-surface {
+    -webkit-backdrop-filter: blur(8px) saturate(135%);
+    backdrop-filter: blur(8px) saturate(135%);
+    box-shadow:
+      0 12px 26px -12px rgba(8, 28, 29, 0.85),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.42);
+  }
+
+  .glass-surface-strong {
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(140%);
+    box-shadow:
+      0 16px 32px -12px rgba(8, 28, 29, 0.88),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.48);
+  }
+
+  .nav-hint-glass {
+    -webkit-backdrop-filter: blur(8px) saturate(135%);
+    backdrop-filter: blur(8px) saturate(135%);
+    box-shadow:
+      0 12px 24px -10px rgba(8, 28, 29, 0.84),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.46);
+  }
+
+  .newspaper-desk {
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
+    backdrop-filter: blur(10px) saturate(135%);
+  }
+
+  /* Avoid per-frame blur filter recompositing inside glass nav hints on mobile */
+  .nav-hint-sweep {
+    filter: none;
+    will-change: auto;
+  }
+
+  /* Reduce sticky header/footer & launcher backdrop-blur radius for 60fps mobile scroll */
+  header.backdrop-blur-xl,
+  footer.backdrop-blur-xl,
+  .backdrop-blur-xl {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .backdrop-blur-2xl {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Keep touch-press light on coarse screens without 5-radial-gradient repaints or 3D perspective layers */
+  .glass-interactive[data-glass-touch="true"] {
+    transform: scale3d(0.992, 0.992, 1);
+  }
+
+  .glass-surface.glass-interactive[data-glass-touch="true"]::after,
+  .glass-surface-strong.glass-interactive[data-glass-touch="true"]::after,
+  .glass-accent-lime.glass-interactive[data-glass-touch="true"]::after {
+    opacity: 0.95;
+  }
+}
+
+/* Pause non-essential decorative animations during active mobile touch scrolling */
+html.is-touch-scrolling .header-logo-pulse,
+html.is-touch-scrolling .nav-hint-sweep,
+html.is-touch-scrolling .tv-stand-breathe,
+html.is-touch-scrolling .tv-stand-shadow-breathe,
+html.is-touch-scrolling .tv-standby-led-dot {
+  animation-play-state: paused !important;
 }
 
 @keyframes header-logo-pulse-kf {
@@ -2399,6 +2504,7 @@ button:not(:disabled):not(.touch-press):not([data-no-press="true"]):active,
 .newspaper-stack-fit {
   position: relative;
   width: var(--paper-natural-w, 100%);
+  max-width: none;
   transform-origin: top left;
   transform: var(--paper-transform, none);
 }

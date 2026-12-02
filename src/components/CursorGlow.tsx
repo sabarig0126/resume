@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface CursorGlowProps {
   disabled?: boolean;
@@ -44,7 +44,15 @@ function formatTranslate(x: number, y: number, offset: number): string {
   return `translate3d(${(x - offset).toFixed(2)}px, ${(y - offset).toFixed(2)}px, 0)`;
 }
 
+function detectDesktopPointer(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
 export function CursorGlow({ disabled = false }: CursorGlowProps) {
+  const [hasDesktopPointer, setHasDesktopPointer] = useState<boolean>(detectDesktopPointer);
   const glowRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const ringVisualRef = useRef<HTMLSpanElement | null>(null);
@@ -55,6 +63,20 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
   disabledRef.current = disabled;
 
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const syncPointerCapability = () => setHasDesktopPointer(hoverQuery.matches);
+    syncPointerCapability();
+    hoverQuery.addEventListener('change', syncPointerCapability);
+    return () => hoverQuery.removeEventListener('change', syncPointerCapability);
+  }, []);
+
+  useEffect(() => {
+    if (!hasDesktopPointer) {
+      document.documentElement.classList.remove('has-custom-cursor');
+      return;
+    }
+
     const glowEl = glowRef.current;
     const ringEl = ringRef.current;
     const ringVisualEl = ringVisualRef.current;
@@ -503,11 +525,16 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       hoverQuery.removeEventListener('change', handleCapabilityChange);
       motionQuery.removeEventListener('change', handleCapabilityChange);
     };
-  }, []);
+  }, [hasDesktopPointer]);
 
   useEffect(() => {
+    if (!hasDesktopPointer) return;
     syncVisualRef.current?.();
-  }, [disabled]);
+  }, [disabled, hasDesktopPointer]);
+
+  if (!hasDesktopPointer) {
+    return null;
+  }
 
   return (
     <>

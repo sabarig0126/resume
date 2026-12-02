@@ -13,12 +13,12 @@ export function ProjectsView({
   onNavigateFeature,
 }: ProjectsViewProps) {
   return (
-    <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col overflow-x-clip px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
-      <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
+    <section className="mx-auto flex w-full max-w-none flex-1 flex-col overflow-x-clip px-3 py-4 sm:px-4 sm:py-6 md:py-6 lg:max-w-[97%] lg:px-4">
+      <div className="shrink-0 border-b border-white/25 pb-4 sm:pb-5">
         <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
           06 · Projects
         </p>
-        <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
+        <h1 className="mt-1.5 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
           Projects Coming Soon
         </h1>
       </div>
@@ -27,27 +27,27 @@ export function ProjectsView({
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-6 flex flex-1 flex-col sm:mt-8"
+        className="mt-4 flex flex-1 flex-col sm:mt-6"
       >
         <TiltCard
           maxTiltDeg={2.5}
           glowColor="pink"
           scaleOnHover={1.006}
-          className="glass-surface-strong glass-interactive glass-accent-pink flex flex-1 flex-col justify-center rounded-2xl px-6 py-12 sm:px-12 sm:py-16 md:py-20"
+          className="glass-surface-strong glass-interactive glass-accent-pink flex flex-1 flex-col justify-center rounded-2xl px-5 py-8 sm:px-10 sm:py-10 md:py-12"
         >
           <div className="relative z-20 mx-auto max-w-2xl text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/40 bg-white/18 shadow-inner sm:h-20 sm:w-20">
-              <Reference3DIcon name="folder" surface="dark" tone="silver" className="h-11 w-11 sm:h-13 sm:w-13" />
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/40 bg-white/18 shadow-inner sm:h-18 sm:w-18">
+              <Reference3DIcon name="folder" surface="dark" tone="silver" className="h-10 w-10 sm:h-12 sm:w-12" />
             </div>
-            <h2 className="mt-6 font-road-rage text-4xl font-normal tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.25rem]">
+            <h2 className="mt-4 font-road-rage text-3xl font-normal tracking-wide text-[#FF3B30] sm:mt-5 sm:text-5xl lg:text-[3.25rem]">
               Projects Coming Soon
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#FFFFFF]/88 sm:text-lg">
+            <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-[#FFFFFF]/88 sm:mt-4 sm:text-lg">
               No completed projects have been published yet. As I continue my 2nd-year B.Tech studies in Artificial Intelligence and Data Science, upcoming academic and hands-on projects will be shared here once completed.
             </p>
           </div>
 
-          <div className="relative z-20 mt-8 flex flex-col items-stretch justify-center gap-3.5 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+          <div className="relative z-20 mt-6 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <button
               type="button"
               data-sfx="custom"

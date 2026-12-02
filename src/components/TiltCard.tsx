@@ -1,4 +1,4 @@
-import { PointerEvent, ReactNode, useEffect, useRef } from 'react';
+import { PointerEvent, ReactNode, useEffect, useRef, useState } from 'react';
 
 interface TiltCardProps {
   children: ReactNode;
@@ -42,6 +42,16 @@ const TOUCH_PRESS_TRANSITION =
 const TOUCH_RELEASE_TRANSITION =
   'transform 320ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease, box-shadow 240ms ease, background 220ms ease';
 
+const TOUCH_SCROLL_SLOP_PX = 8;
+const TOUCH_PRESS_DELAY_MS = 85;
+
+function canUseDesktopHover(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
 export function TiltCard({
   children,
   className = '',
@@ -49,6 +59,7 @@ export function TiltCard({
   glowColor = 'pink',
   scaleOnHover = 1.01,
 }: TiltCardProps) {
+  const [hasFineHover, setHasFineHover] = useState<boolean>(canUseDesktopHover);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const glowRef = useRef<HTMLDivElement | null>(null);
   const touchIndentRef = useRef<HTMLDivElement | null>(null);
@@ -58,30 +69,33 @@ export function TiltCard({
   const lastCoordsRef = useRef({ clientX: 0, clientY: 0 });
 
   // Touch-only interaction refs (never alter desktop mouse behavior)
-  const touchRafRef = useRef(0);
+  const touchDelayTimerRef = useRef(0);
   const touchResetTimerRef = useRef(0);
   const touchMotionAllowedRef = useRef(true);
+  const isCoarseOnlyRef = useRef(false);
   const touchPressedRef = useRef(false);
+  const touchActiveVisualRef = useRef(false);
   const activeTouchIdRef = useRef<number | null>(null);
-  const touchCoordsRef = useRef({ clientX: 0, clientY: 0 });
+  const touchStartCoordsRef = useRef({ clientX: 0, clientY: 0 });
   const touchWindowCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const nav = navigator as Navigator & { deviceMemory?: number };
     const lowSpec = (nav.hardwareConcurrency ?? 4) <= 2 || (nav.deviceMemory ?? 4) <= 2;
 
-    enabledRef.current = canHover && !reducedMotion && !lowSpec;
-    touchMotionAllowedRef.current = !reducedMotion;
-
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    enabledRef.current = hoverQuery.matches && !motionQuery.matches && !lowSpec;
+    touchMotionAllowedRef.current = !motionQuery.matches && !lowSpec;
+    isCoarseOnlyRef.current = !hoverQuery.matches || lowSpec;
+    setHasFineHover(hoverQuery.matches);
 
     const syncCapability = () => {
+      setHasFineHover(hoverQuery.matches);
       enabledRef.current = hoverQuery.matches && !motionQuery.matches && !lowSpec;
-      touchMotionAllowedRef.current = !motionQuery.matches;
-      if (!enabledRef.current && cardRef.current && !touchPressedRef.current) {
+      touchMotionAllowedRef.current = !motionQuery.matches && !lowSpec;
+      isCoarseOnlyRef.current = !hoverQuery.matches || lowSpec;
+      if (!enabledRef.current && cardRef.current && !touchActiveVisualRef.current) {
         cardRef.current.style.transform = '';
         cardRef.current.style.transition = '';
         cardRef.current.style.willChange = '';
@@ -103,8 +117,8 @@ export function TiltCard({
       if (resetTimerRef.current) {
         window.clearTimeout(resetTimerRef.current);
       }
-      if (touchRafRef.current) {
-        window.cancelAnimationFrame(touchRafRef.current);
+      if (touchDelayTimerRef.current) {
+        window.clearTimeout(touchDelayTimerRef.current);
       }
       if (touchResetTimerRef.current) {
         window.clearTimeout(touchResetTimerRef.current);
@@ -140,18 +154,24 @@ export function TiltCard({
   };
 
   const applyTouchIndent = () => {
-    touchRafRef.current = 0;
+    touchDelayTimerRef.current = 0;
     const el = cardRef.current;
     if (!el || !touchPressedRef.current) return;
+
+    touchActiveVisualRef.current = true;
+    el.setAttribute('data-glass-touch-active', 'true');
+
+    // On coarse-pointer touchscreens, keep press feedback lightweight without triggering 3D perspective layers or layout reads during potential scroll gestures
+    if (isCoarseOnlyRef.current) {
+      return;
+    }
 
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
 
-    const { clientX, clientY } = touchCoordsRef.current;
+    const { clientX, clientY } = touchStartCoordsRef.current;
     const px = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
     const py = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
-
-    el.setAttribute('data-glass-touch-active', 'true');
 
     if (touchMotionAllowedRef.current) {
       const pressTiltDeg = Math.min(Math.max(maxTiltDeg, 2.2), 4.2);
@@ -171,9 +191,9 @@ export function TiltCard({
   };
 
   const resetTouchIndent = () => {
-    if (touchRafRef.current) {
-      window.cancelAnimationFrame(touchRafRef.current);
-      touchRafRef.current = 0;
+    if (touchDelayTimerRef.current) {
+      window.clearTimeout(touchDelayTimerRef.current);
+      touchDelayTimerRef.current = 0;
     }
     if (touchResetTimerRef.current) {
       window.clearTimeout(touchResetTimerRef.current);
@@ -183,14 +203,15 @@ export function TiltCard({
     touchWindowCleanupRef.current?.();
     touchWindowCleanupRef.current = null;
 
-    const wasPressed = touchPressedRef.current;
+    const hadVisual = touchActiveVisualRef.current;
     touchPressedRef.current = false;
+    touchActiveVisualRef.current = false;
     activeTouchIdRef.current = null;
 
     const el = cardRef.current;
     if (el) {
       el.removeAttribute('data-glass-touch-active');
-      if (wasPressed && touchMotionAllowedRef.current) {
+      if (hadVisual && !isCoarseOnlyRef.current && touchMotionAllowedRef.current) {
         el.style.transition = TOUCH_RELEASE_TRANSITION;
         el.style.transform = 'perspective(960px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
         touchResetTimerRef.current = window.setTimeout(() => {
@@ -204,7 +225,7 @@ export function TiltCard({
       }
     }
 
-    if (touchIndentRef.current) {
+    if (touchIndentRef.current && hadVisual) {
       touchIndentRef.current.style.opacity = '0';
     }
   };
@@ -214,10 +235,15 @@ export function TiltCard({
       window.clearTimeout(touchResetTimerRef.current);
       touchResetTimerRef.current = 0;
     }
+    if (touchDelayTimerRef.current) {
+      window.clearTimeout(touchDelayTimerRef.current);
+      touchDelayTimerRef.current = 0;
+    }
 
     touchPressedRef.current = true;
+    touchActiveVisualRef.current = false;
     activeTouchIdRef.current = e.pointerId;
-    touchCoordsRef.current = { clientX: e.clientX, clientY: e.clientY };
+    touchStartCoordsRef.current = { clientX: e.clientX, clientY: e.clientY };
 
     if (!touchWindowCleanupRef.current) {
       const handleWindowScroll = () => {
@@ -245,19 +271,18 @@ export function TiltCard({
       };
     }
 
-    if (touchRafRef.current) {
-      window.cancelAnimationFrame(touchRafRef.current);
-      touchRafRef.current = 0;
-    }
-    applyTouchIndent();
+    // Defer touch indent briefly so instant scroll swipes cancel cleanly with zero layout reads or repaints
+    touchDelayTimerRef.current = window.setTimeout(applyTouchIndent, TOUCH_PRESS_DELAY_MS);
   };
 
   const handleTouchMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!touchPressedRef.current) return;
     if (activeTouchIdRef.current !== null && e.pointerId !== activeTouchIdRef.current) return;
-    touchCoordsRef.current = { clientX: e.clientX, clientY: e.clientY };
-    if (!touchRafRef.current) {
-      touchRafRef.current = window.requestAnimationFrame(applyTouchIndent);
+
+    const dx = e.clientX - touchStartCoordsRef.current.clientX;
+    const dy = e.clientY - touchStartCoordsRef.current.clientY;
+    if (Math.hypot(dx, dy) > TOUCH_SCROLL_SLOP_PX) {
+      resetTouchIndent();
     }
   };
 
@@ -352,24 +377,28 @@ export function TiltCard({
       className={`relative overflow-hidden ${className}`.trim()}
     >
       {children}
-      {/* Desktop cursor-following glow (unchanged) */}
-      <div
-        ref={glowRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0 transition-opacity duration-300"
-        style={{
-          background: GLOW_STYLES[glowColor],
-        }}
-      />
-      {/* Mobile/touch fingertip indentation dimple, refractive ring & dispersion glow */}
-      <div
-        ref={touchIndentRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0 transition-opacity duration-200"
-        style={{
-          background: TOUCH_INDENT_STYLES[glowColor],
-        }}
-      />
+      {/* Desktop cursor-following glow (only mounted on hover-capable devices) */}
+      {hasFineHover && (
+        <div
+          ref={glowRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0 transition-opacity duration-300"
+          style={{
+            background: GLOW_STYLES[glowColor],
+          }}
+        />
+      )}
+      {/* Hybrid-touch fingertip indentation overlay (only needed when device has fine pointer hybrid capabilities) */}
+      {hasFineHover && (
+        <div
+          ref={touchIndentRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0 transition-opacity duration-200"
+          style={{
+            background: TOUCH_INDENT_STYLES[glowColor],
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -17,13 +17,13 @@ export function AchievementsView({
   onSelectItem,
 }: AchievementsViewProps) {
   return (
-    <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
-      <div className="shrink-0 border-b border-white/25 pb-5 sm:pb-7">
+    <section className="mx-auto flex w-full max-w-none flex-1 flex-col justify-between overflow-x-clip px-3 py-5 sm:px-4 sm:py-7 md:py-8 lg:max-w-[97%] lg:px-4">
+      <div className="shrink-0 border-b border-white/25 pb-4 sm:pb-5">
         <div>
           <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
             02 · Achievements &amp; Participation
           </p>
-          <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
+          <h1 className="mt-1.5 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.2rem] [text-wrap:balance]">
             Certifications, campus participation, and bootcamp milestones
           </h1>
         </div>
@@ -71,12 +71,12 @@ export function AchievementsView({
                     className="touch-press flex w-full flex-col text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#EC4186] md:flex-row md:items-stretch"
                   >
                     {/* Left-side Subject-Matched Visual Panel with Top-Left Index Number */}
-                    <div className="relative flex w-full shrink-0 flex-col overflow-hidden border-b border-white/25 bg-gradient-to-br from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/14 md:w-88 lg:w-96 md:border-b-0 md:border-r md:border-white/25">
+                    <div className="relative flex w-full shrink-0 flex-col overflow-hidden border-b border-white/25 bg-gradient-to-br from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/14 md:w-88 lg:w-96 xl:w-[26rem] md:border-b-0 md:border-r md:border-white/25">
                       <span
-                        className={`pointer-events-none absolute left-3.5 top-3.5 z-20 inline-flex items-center rounded-md border px-2 py-0.5 font-kalam text-xs tabular-nums tracking-wider backdrop-blur-md ${
+                        className={`pointer-events-none absolute left-3.5 top-3.5 z-20 inline-flex items-center rounded-md border px-2 py-0.5 font-kalam text-xs tabular-nums tracking-wider ${
                           isLead
-                            ? 'border-[#C8FF00]/75 bg-[#081C1D]/90 text-[#C8FF00] shadow-[0_0_16px_-4px_rgba(200,255,0,0.45)]'
-                            : 'border-[#EC4186]/75 bg-[#081C1D]/90 text-[#FFFFFF] shadow-[0_0_16px_-4px_rgba(236,65,134,0.45)]'
+                            ? 'border-[#C8FF00]/75 bg-[#081C1D]/94 text-[#C8FF00] shadow-[0_0_16px_-4px_rgba(200,255,0,0.45)]'
+                            : 'border-[#EC4186]/75 bg-[#081C1D]/94 text-[#FFFFFF] shadow-[0_0_16px_-4px_rgba(236,65,134,0.45)]'
                         }`}
                       >
                         {item.indexNumber}
@@ -168,7 +168,7 @@ export function AchievementsView({
                     </div>
 
                     {/* Right-side Achievement Details */}
-                    <div className="flex flex-1 flex-col justify-between p-5 sm:p-7">
+                    <div className="flex min-w-0 flex-1 flex-col justify-between p-5 sm:p-7">
                       <div>
                         <div className="flex flex-wrap items-center gap-2 font-kalam text-xs text-[#FFFFFF]/85 sm:text-[13px]">
                           <span className="text-[#FFFFFF]">{item.organization}</span>

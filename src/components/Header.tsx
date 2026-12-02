@@ -273,7 +273,7 @@ export function Header({
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-[#EC4186]/30 bg-gradient-to-r from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/12 shadow-[0_8px_28px_-10px_rgba(8,28,29,0.82),inset_0_-1px_0_rgba(255,255,255,0.2)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4 md:px-10">
+        <div className="mx-auto flex w-full max-w-none items-center justify-between gap-3 px-3 py-2.5 sm:gap-6 sm:px-4 sm:py-3.5 lg:max-w-[97%] lg:px-4">
           {/* Left: App Logo & Active Feature Context */}
           <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
             <motion.button
@@ -357,7 +357,7 @@ export function Header({
             />
 
             {/* Aligned Overlay Layer */}
-            <div className="pointer-events-none relative z-10 mx-auto max-w-[1280px] px-4 py-3 sm:px-6 sm:py-4 md:px-10">
+            <div className="pointer-events-none relative z-10 mx-auto w-full max-w-none px-3 py-2.5 sm:px-4 sm:py-3.5 lg:max-w-[97%] lg:px-4">
               {/* Top-Right Close Button aligned with Header Menu button */}
               <div className="flex justify-end">
                 <motion.button
@@ -387,7 +387,7 @@ export function Header({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.985 }}
                   transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
-                  className="glass-surface-strong glass-accent-pink pointer-events-auto flex max-h-[calc(100dvh-5.5rem)] w-full flex-col overflow-hidden rounded-2xl p-2.5 sm:max-w-sm"
+                  className="glass-surface-strong glass-accent-pink pointer-events-auto flex max-h-[calc(100dvh-5rem)] w-full flex-col overflow-hidden rounded-2xl p-2.5 sm:max-w-sm"
                 >
                   <div className="shrink-0 border-b border-white/25 px-3 py-2.5">
                     <p className="font-caveat text-base font-normal tracking-wide text-[#FEF309]">

@@ -35,7 +35,7 @@ export function SectionReveal({
           }
         }
       },
-      { threshold: 0.02, rootMargin: '96px 0px 96px 0px' }
+      { threshold: 0.01, rootMargin: '220px 0px 220px 0px' }
     );
 
     observer.observe(node);
@@ -48,8 +48,8 @@ export function SectionReveal({
     <div
       ref={ref}
       style={{
-        transitionProperty: 'opacity, transform, translate',
-        transitionDuration: '100ms',
+        transitionProperty: 'opacity, transform',
+        transitionDuration: '120ms',
         transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
         transitionDelay: `${effectiveDelayMs}ms`,
       }}

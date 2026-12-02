@@ -344,17 +344,40 @@ export default function App() {
     }
   }, [activeFeature, showIntro, consentPrefs?.analytics]);
 
-  // Lightweight delegated touch feedback for mobile/pen taps and interactive glass surfaces (never runs for mouse)
+  // Lightweight delegated touch feedback & scroll-pause guard for mobile/pen taps (never runs for mouse)
   useEffect(() => {
+    const coarseOrMobile =
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(hover: none), (pointer: coarse)').matches ||
+        window.innerWidth < 1024);
+
     let activeTapEl: HTMLElement | null = null;
     let startX = 0;
     let startY = 0;
 
     let activeGlassEl: HTMLElement | null = null;
     let activeGlassPointerId: number | null = null;
-    let glassRafId = 0;
+    let glassDelayTimer = 0;
     let glassClientX = 0;
     let glassClientY = 0;
+    let touchScrollClassTimer = 0;
+
+    const setScrollPauseClass = (active: boolean) => {
+      if (!coarseOrMobile) return;
+      document.documentElement.classList.toggle('is-touch-scrolling', active);
+    };
+
+    const handleMobileScrollActivity = () => {
+      if (!coarseOrMobile) return;
+      setScrollPauseClass(true);
+      if (touchScrollClassTimer) {
+        window.clearTimeout(touchScrollClassTimer);
+      }
+      touchScrollClassTimer = window.setTimeout(() => {
+        touchScrollClassTimer = 0;
+        setScrollPauseClass(false);
+      }, 150);
+    };
 
     const clearTap = () => {
       if (activeTapEl) {
@@ -364,9 +387,15 @@ export default function App() {
     };
 
     const updateGlassTouch = () => {
-      glassRafId = 0;
+      glassDelayTimer = 0;
       const el = activeGlassEl;
       if (!el) return;
+
+      el.setAttribute('data-glass-touch', 'true');
+
+      if (coarseOrMobile) {
+        return;
+      }
 
       const rect = el.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
@@ -380,13 +409,12 @@ export default function App() {
       el.style.setProperty('--glass-ty', `${(py * 100).toFixed(1)}%`);
       el.style.setProperty('--glass-rx', `${rotateX.toFixed(2)}deg`);
       el.style.setProperty('--glass-ry', `${rotateY.toFixed(2)}deg`);
-      el.setAttribute('data-glass-touch', 'true');
     };
 
     const clearGlassTouch = () => {
-      if (glassRafId) {
-        window.cancelAnimationFrame(glassRafId);
-        glassRafId = 0;
+      if (glassDelayTimer) {
+        window.clearTimeout(glassDelayTimer);
+        glassDelayTimer = 0;
       }
       if (activeGlassEl) {
         const el = activeGlassEl;
@@ -427,11 +455,9 @@ export default function App() {
           activeGlassPointerId = e.pointerId;
           glassClientX = e.clientX;
           glassClientY = e.clientY;
-          if (glassRafId) {
-            window.cancelAnimationFrame(glassRafId);
-            glassRafId = 0;
-          }
-          updateGlassTouch();
+          startX = e.clientX;
+          startY = e.clientY;
+          glassDelayTimer = window.setTimeout(updateGlassTouch, 85);
         }
       }
     };
@@ -439,18 +465,10 @@ export default function App() {
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') return;
 
-      if (activeTapEl && Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
-        clearTap();
-      }
-
-      if (
-        activeGlassEl &&
-        (activeGlassPointerId === null || e.pointerId === activeGlassPointerId)
-      ) {
-        glassClientX = e.clientX;
-        glassClientY = e.clientY;
-        if (!glassRafId) {
-          glassRafId = window.requestAnimationFrame(updateGlassTouch);
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+        if (activeTapEl) clearTap();
+        if (activeGlassEl && (activeGlassPointerId === null || e.pointerId === activeGlassPointerId)) {
+          clearGlassTouch();
         }
       }
     };
@@ -460,24 +478,30 @@ export default function App() {
       clearGlassTouch();
     };
 
-    const noopTouch = () => {};
+    const handleScrollCleanup = () => {
+      clearTap();
+      clearGlassTouch();
+      handleMobileScrollActivity();
+    };
 
-    document.addEventListener('touchstart', noopTouch, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerup', handleReleaseAll, { passive: true });
     window.addEventListener('pointercancel', handleReleaseAll, { passive: true });
-    window.addEventListener('scroll', clearGlassTouch, { capture: true, passive: true });
+    window.addEventListener('scroll', handleScrollCleanup, { capture: true, passive: true });
     window.addEventListener('blur', handleReleaseAll);
 
     return () => {
       handleReleaseAll();
-      document.removeEventListener('touchstart', noopTouch);
+      if (touchScrollClassTimer) {
+        window.clearTimeout(touchScrollClassTimer);
+      }
+      setScrollPauseClass(false);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handleReleaseAll);
       window.removeEventListener('pointercancel', handleReleaseAll);
-      window.removeEventListener('scroll', clearGlassTouch, { capture: true });
+      window.removeEventListener('scroll', handleScrollCleanup, { capture: true });
       window.removeEventListener('blur', handleReleaseAll);
     };
   }, []);
@@ -486,6 +510,14 @@ export default function App() {
   useEffect(() => {
     let lastEnteredGlass: Element | null = null;
     let pressedEl: HTMLElement | null = null;
+    let pendingTouch: {
+      pointerId: number;
+      startX: number;
+      startY: number;
+      moved: boolean;
+      target: HTMLElement | null;
+      isControl: boolean;
+    } | null = null;
 
     const clearPressed = () => {
       if (pressedEl) {
@@ -509,6 +541,50 @@ export default function App() {
       const interactive = target.closest(
         'button, a[href], [role="button"], label[for]'
       );
+
+      // For touch/pen, avoid spawning DOM ripple nodes or calling getBoundingClientRect/getComputedStyle
+      // on pointerdown so touch scrolling starts instantaneously with zero layout thrash.
+      if (e.pointerType !== 'mouse') {
+        soundEffects.unlockFromGesture();
+        if (interactive instanceof HTMLElement) {
+          if (
+            interactive.hasAttribute('disabled') ||
+            interactive.getAttribute('aria-disabled') === 'true'
+          ) {
+            pendingTouch = null;
+            return;
+          }
+          clearPressed();
+          pressedEl = interactive;
+          interactive.classList.add('pearl-pressed');
+          pendingTouch = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            moved: false,
+            target: interactive,
+            isControl: true,
+          };
+        } else {
+          const customOrMuted = target.closest('[data-sfx="custom"], [data-sfx="none"]');
+          const glassEl = !customOrMuted
+            ? target.closest('.glass-interactive, [data-tilt-card="true"]')
+            : null;
+          pendingTouch =
+            glassEl instanceof HTMLElement
+              ? {
+                  pointerId: e.pointerId,
+                  startX: e.clientX,
+                  startY: e.clientY,
+                  moved: false,
+                  target: glassEl,
+                  isControl: false,
+                }
+              : null;
+        }
+        return;
+      }
+
       if (interactive instanceof HTMLElement) {
         if (
           interactive.hasAttribute('disabled') ||
@@ -531,15 +607,39 @@ export default function App() {
       }
 
       soundEffects.unlockFromGesture();
-      if (e.pointerType !== 'mouse') {
-        const customOrMuted = target.closest('[data-sfx="custom"], [data-sfx="none"]');
-        if (customOrMuted) return;
-        const glassEl = target.closest('.glass-interactive, [data-tilt-card="true"]');
-        if (glassEl) {
-          triggerGlassRipple(glassEl, e.clientX, e.clientY);
-          soundEffects.playGlassInteract();
+    };
+
+    const handleGlobalTouchMove = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' || !pendingTouch || e.pointerId !== pendingTouch.pointerId) {
+        return;
+      }
+      if (!pendingTouch.moved && Math.hypot(e.clientX - pendingTouch.startX, e.clientY - pendingTouch.startY) > 8) {
+        pendingTouch.moved = true;
+        clearPressed();
+      }
+    };
+
+    const handleGlobalTouchUp = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' && pendingTouch && e.pointerId === pendingTouch.pointerId) {
+        const tap = pendingTouch;
+        pendingTouch = null;
+        if (!tap.moved && tap.target && tap.target.isConnected) {
+          triggerGlassRipple(tap.target, e.clientX, e.clientY);
+          if (tap.isControl) {
+            if (!tap.target.closest('[data-sfx="custom"], [data-sfx="none"]')) {
+              soundEffects.playClick();
+            }
+          } else {
+            soundEffects.playGlassInteract();
+          }
         }
       }
+      clearPressed();
+    };
+
+    const handleGlobalTouchCancel = () => {
+      pendingTouch = null;
+      clearPressed();
     };
 
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
@@ -585,18 +685,21 @@ export default function App() {
     };
 
     window.addEventListener('pointerdown', handleGlobalPointerDown, { capture: true, passive: true });
-    window.addEventListener('pointerup', clearPressed, { passive: true });
-    window.addEventListener('pointercancel', clearPressed, { passive: true });
-    window.addEventListener('blur', clearPressed);
+    window.addEventListener('pointermove', handleGlobalTouchMove, { capture: true, passive: true });
+    window.addEventListener('pointerup', handleGlobalTouchUp, { passive: true });
+    window.addEventListener('pointercancel', handleGlobalTouchCancel, { passive: true });
+    window.addEventListener('blur', handleGlobalTouchCancel);
     window.addEventListener('keydown', handleGlobalKeyDown, { capture: true, passive: true });
     window.addEventListener('pointerover', handleGlobalPointerOver, { passive: true });
 
     return () => {
+      pendingTouch = null;
       clearPressed();
       window.removeEventListener('pointerdown', handleGlobalPointerDown, { capture: true });
-      window.removeEventListener('pointerup', clearPressed);
-      window.removeEventListener('pointercancel', clearPressed);
-      window.removeEventListener('blur', clearPressed);
+      window.removeEventListener('pointermove', handleGlobalTouchMove, { capture: true });
+      window.removeEventListener('pointerup', handleGlobalTouchUp);
+      window.removeEventListener('pointercancel', handleGlobalTouchCancel);
+      window.removeEventListener('blur', handleGlobalTouchCancel);
       window.removeEventListener('keydown', handleGlobalKeyDown, { capture: true });
       window.removeEventListener('pointerover', handleGlobalPointerOver);
     };

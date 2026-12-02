@@ -10,11 +10,10 @@ import {
   useState,
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { PORTFOLIO_PDF_PATH, PROFILE } from '../../data/projects';
+import { PROFILE } from '../../data/projects';
 import {
   ChevronNextIcon,
   ChevronPrevIcon,
-  ExternalPortalIcon,
 } from '../NextGenIcons';
 
 interface PortfolioPdfViewProps {
@@ -523,24 +522,12 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
   const currentSlideHuman = String(slideIndex + 1).padStart(2, '0');
 
   return (
-    <section className="tv-stage-section mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between overflow-x-clip px-3 py-3 font-kalam sm:px-6 md:px-10 md:py-4">
-      {/* Compact Outer Utility Bar (Preserves Portfolio PDF Links) */}
-      <div className="tv-utility-bar mb-2.5 flex shrink-0 flex-wrap items-center justify-between gap-2 sm:mb-3 sm:gap-3">
+    <section className="tv-stage-section mx-auto flex w-full max-w-none flex-1 flex-col justify-between overflow-x-clip px-3 py-2.5 font-kalam sm:px-4 sm:py-3 md:py-3.5 lg:max-w-[97%] lg:px-4">
+      {/* Compact Outer Header Bar */}
+      <div className="tv-utility-bar mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 sm:mb-2.5 sm:gap-3">
         <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
           08 · Portfolio Presentation
         </p>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <a
-            href={PORTFOLIO_PDF_PATH}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="touch-press inline-flex min-h-[38px] sm:min-h-[36px] items-center gap-1.5 rounded-lg border border-white/45 bg-white/18 px-3 py-1.5 font-kalam text-xs font-semibold text-[#FFFFFF] transition-colors duration-200 hover:border-[#C8FF00] hover:bg-[#C8FF00]/20 hover:text-[#C8FF00] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-          >
-            <ExternalPortalIcon surface="dark" tone="silver" className="h-4 w-4" />
-            <span>View Portfolio</span>
-          </a>
-        </div>
       </div>
 
       {/* Physical 55-Inch Liquid Glass Smart TV Display Stage (+ Compact SL TV Remote Beside the Right Side on Desktop/Laptop) */}
@@ -548,7 +535,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
         className={`relative mx-auto my-auto flex w-full flex-col items-center ${
           isDesktop
             ? 'lg:flex-row lg:items-center lg:justify-center lg:gap-5 xl:gap-7'
-            : 'max-w-[980px]'
+            : 'max-w-full'
         }`}
       >
         {/* TV Column (Ambient Glow + Flanking Arrows + TV Chassis/Stand + Hint) */}
@@ -578,7 +565,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
           )}
 
           {/* Realistic Liquid Glass Television Chassis + Slim Deep-Teal Bezels + Stand */}
-          <div className="tv-stage-chassis flex flex-col items-center">
+          <div className="tv-stage-chassis flex min-w-0 flex-col items-center">
             {/* Outer Precision Metallic Rim & Slim Bezel */}
             <div className="tv-chassis-metal relative w-full overflow-hidden rounded-[14px] bg-gradient-to-b from-[#EC4186]/22 via-[#081C1D] to-[#081C1D] p-[2px] shadow-[0_32px_70px_-16px_rgba(8,28,29,0.68),0_0_0_1px_rgba(255,255,255,0.35)]">
               <div className="tv-chassis-metal relative z-10 overflow-hidden rounded-[12px] bg-[#081C1D] p-[5px] sm:p-[8px] md:p-[9px]">

@@ -2,13 +2,10 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import {
   PROFILE,
-  RESUME_PDF_PATH,
   VERIFIED_CERTIFICATES_COUNT,
   VERIFIED_ISSUER_COUNT,
 } from '../../data/projects';
 import { FeatureId } from '../../types/portfolio';
-import { Reference3DIcon } from '../Reference3DIcon';
-import { ResilientImage } from '../ResilientImage';
 
 interface ResumeViewProps {
   onNavigateFeature?: (feature: FeatureId) => void;
@@ -150,8 +147,8 @@ const EDITORIAL_STATS = [
   '81% SSLC Qualification',
 ] as const;
 
-const FEATURE_PHOTO_URL =
-  '/assets/aistudio/Watercolor_Dog-Filter_Group_Selfie_a2b3ea92.webp';
+const PORTFOLIO_APP_LOGO_WEBP = '/assets/portal-logo.webp';
+const PORTFOLIO_APP_LOGO_PNG = '/assets/portal-logo.png';
 
 export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -164,6 +161,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
     const desk = deskRef.current;
     const stage = stageRef.current;
     const paper = paperRef.current;
+    const section = sectionRef.current;
     if (!desk || !stage || !paper || typeof window === 'undefined') {
       return;
     }
@@ -175,20 +173,42 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
     stage.style.removeProperty('--paper-natural-w');
 
     const deskStyle = window.getComputedStyle(desk);
-    const availW = Math.max(
-      240,
-      desk.clientWidth -
-        (parseFloat(deskStyle.paddingLeft) || 0) -
-        (parseFloat(deskStyle.paddingRight) || 0)
-    );
+    const padX =
+      (parseFloat(deskStyle.paddingLeft) || 0) +
+      (parseFloat(deskStyle.paddingRight) || 0);
+    const padY =
+      (parseFloat(deskStyle.paddingTop) || 0) +
+      (parseFloat(deskStyle.paddingBottom) || 0);
 
+    const availW = Math.max(180, desk.clientWidth - padX);
     const naturalW = paper.offsetWidth;
     const naturalH = paper.offsetHeight;
     if (naturalW <= 0 || naturalH <= 0) return;
 
-    // Maintain original aspect ratio (contain behavior) only if natural width exceeds available desk width
-    if (naturalW > availW + 0.5) {
-      const scale = Math.max(0.45, availW / naturalW);
+    const isDesktopFit = window.innerWidth >= 1024;
+    let scale = Math.min(1, availW / naturalW);
+
+    if (isDesktopFit) {
+      const deskRect = desk.getBoundingClientRect();
+      const deskTop = deskRect.top + window.scrollY;
+      const siteFooterEl = document.querySelector('main + footer');
+      const footerH = siteFooterEl
+        ? siteFooterEl.getBoundingClientRect().height
+        : 52;
+      const sectionPadBottom = section
+        ? parseFloat(window.getComputedStyle(section).paddingBottom) || 0
+        : 40;
+      const availH = Math.max(
+        260,
+        window.innerHeight - deskTop - footerH - sectionPadBottom - padY - 6
+      );
+      scale = Math.min(scale, availH / naturalH);
+    }
+
+    scale = Math.max(isDesktopFit ? 0.52 : 0.25, scale);
+
+    // Maintain original aspect ratio (contain behavior) whenever natural box exceeds viewport/desk bounds
+    if (scale < 0.998 || naturalW > availW + 0.5) {
       stage.style.setProperty('--paper-natural-w', `${naturalW}px`);
       stage.style.setProperty('--paper-transform', `scale(${scale.toFixed(4)})`);
       stage.style.setProperty('--paper-w', `${Math.floor(naturalW * scale)}px`);
@@ -239,36 +259,24 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
   return (
     <section
       ref={sectionRef}
-      className="mx-auto flex w-full max-w-[1580px] flex-1 flex-col overflow-x-clip px-3 pt-3 pb-24 sm:px-6 sm:pt-5 sm:pb-28 lg:px-8 lg:pt-6 lg:pb-28"
+      className="mx-auto flex w-full max-w-none flex-1 flex-col overflow-x-clip px-3 pt-3 pb-24 sm:px-4 sm:pt-4 sm:pb-28 lg:max-w-[97%] lg:justify-center lg:px-4 lg:pt-2.5 lg:pb-10"
     >
-      {/* Top Section Header & Official Resume PDF Action */}
-      <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/25 pb-2.5 sm:mb-4 sm:pb-3">
+      {/* Top Section Header */}
+      <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/25 pb-2.5 sm:mb-4 sm:pb-3 lg:mb-2 lg:pb-2">
         <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
           07 · Official Resume
         </p>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={RESUME_PDF_PATH}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="touch-press inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-white/45 bg-white/18 px-3 py-1 font-kalam text-xs font-semibold text-[#FFFFFF] transition-colors duration-200 hover:border-[#C8FF00] hover:bg-[#C8FF00]/20 hover:text-[#C8FF00] whitespace-nowrap shrink-0"
-          >
-            <Reference3DIcon name="file-text" surface="dark" tone="silver" className="h-4.5 w-4.5 shrink-0" />
-            <span>View Resume</span>
-          </a>
-        </div>
       </div>
 
       {/* Liquid Glass Desk Framing the Full-Width Tilted Newspaper Stack */}
       <div
         ref={deskRef}
-        className="newspaper-desk newspaper-desk-fit relative overflow-x-clip rounded-2xl border border-white/35 px-3.5 py-5 sm:px-7 sm:py-8 lg:px-10 lg:py-10"
+        className="newspaper-desk newspaper-desk-fit relative overflow-x-clip rounded-2xl border border-white/35 px-3.5 py-5 sm:px-6 sm:py-6 lg:px-6 lg:py-4"
       >
         <div ref={stageRef} className="newspaper-stage-fit relative z-10 w-full">
           <div
             ref={paperRef}
-            className="newspaper-stack-fit mx-auto w-full max-w-[1380px]"
+            className="newspaper-stack-fit mx-auto"
           >
             {/* Layered, Tilted Off-White Paper Backing Sheets */}
             <div
@@ -290,7 +298,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
               aria-label="Sabarivasan G Single-Page Newspaper Resume"
-              className="newspaper-sheet-front relative rounded-[2px] px-3 py-2 text-[#141414] sm:px-5 sm:py-3 md:-rotate-[0.35deg] lg:px-[clamp(1.25rem,2.1vw,2rem)] lg:py-[clamp(0.7rem,1.4dvh,1.15rem)]"
+              className="newspaper-sheet-front relative rounded-[2px] px-3 py-2 text-[#141414] sm:px-5 sm:py-3 md:-rotate-[0.35deg] lg:px-[clamp(1.1rem,1.8vw,1.75rem)] lg:py-[clamp(0.45rem,0.9dvh,0.8rem)]"
             >
               {/* Subtle Newsprint Grain Overlay */}
               <svg
@@ -325,71 +333,50 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       <span className="font-news-body text-[9.5px] italic sm:text-[11px] lg:text-[clamp(10.5px,min(1.32dvh,0.82vw),12.5px)]">
                         Sabarivasan&apos;s Newspaper Resume
                       </span>
-
-                      <a
-                        href={RESUME_PDF_PATH}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Open Official Resume PDF"
-                        title="Open Official Resume PDF"
-                        className="inline-flex items-center gap-1.5 px-0.5 text-[#1A1A1A] transition-colors hover:text-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081C1D]"
-                      >
-                        <span className="font-news-body hidden text-[10px] font-bold tracking-wider uppercase sm:inline lg:text-[11px]">
-                          PDF
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="flex flex-col gap-[2.5px]"
-                        >
-                          <span className="block h-[1.5px] w-4 bg-current" />
-                          <span className="block h-[1.5px] w-4 bg-current" />
-                          <span className="block h-[1.5px] w-4 bg-current" />
-                        </span>
-                      </a>
                     </div>
                   </div>
                 </div>
 
                 {/* Prominent Newspaper Masthead */}
                 <header className="text-center">
-                  <h1 className="font-news-masthead pt-1.5 pb-1 text-[1.6rem] font-black tracking-[0.04em] text-[#111111] uppercase leading-[0.94] sm:text-[2.35rem] lg:pt-[clamp(0.35rem,0.9dvh,0.7rem)] lg:pb-[clamp(0.25rem,0.6dvh,0.45rem)] lg:text-[clamp(2.1rem,min(4.7dvh,3.4vw),3.25rem)]">
+                  <h1 className="font-news-masthead pt-1 pb-0.5 text-[1.6rem] font-black tracking-[0.04em] text-[#111111] uppercase leading-[0.94] sm:text-[2.25rem] lg:pt-[clamp(0.2rem,0.55dvh,0.45rem)] lg:pb-[clamp(0.15rem,0.4dvh,0.3rem)] lg:text-[clamp(1.9rem,min(4.1dvh,2.75vw),2.75rem)]">
                     SABARIVASAN G
                   </h1>
 
-                  <div className="border-t border-[#1A1A1A] border-b border-[#1A1A1A] py-0.5 lg:py-[clamp(0.18rem,0.42dvh,0.34rem)]">
-                    <p className="font-news-body text-[9.5px] italic text-[#252525] sm:text-[11px] lg:text-[clamp(11px,min(1.42dvh,0.9vw),13.5px)]">
+                  <div className="border-t border-[#1A1A1A] border-b border-[#1A1A1A] py-0.5 lg:py-[clamp(0.12rem,0.3dvh,0.25rem)]">
+                    <p className="font-news-body text-[9.5px] italic text-[#252525] sm:text-[11px] lg:text-[clamp(10.5px,min(1.42dvh,0.85vw),12.5px)]">
                       {PROFILE.degree} · {PROFILE.college} · {PROFILE.yearLabel}
                     </p>
                   </div>
                 </header>
 
                 {/* Responsive Single-Screen Broadsheet Grid:
-                    - Mobile & Portrait Tablet (< lg): Full-width Hero Lead + Photo over 2 balanced newspaper columns
-                    - Desktop (>= lg): Balanced 3-Column Full-Width Broadsheet (Col 1 [5] | Col 2 [4] | Col 3 [3]) */}
-                <div className="mt-2 grid grid-cols-2 items-start gap-2.5 sm:gap-4 lg:mt-[clamp(0.45rem,1.1dvh,0.85rem)] lg:grid-cols-12 lg:items-stretch lg:gap-0">
-                  {/* COLUMN 1: Lead Story + Photo + Education + Achievements (contents on < lg so Hero spans 2 cols & Education stays Col 1) */}
-                  <div className="contents lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-[#1A1A1A]/20 lg:pr-[clamp(0.85rem,1.4vw,1.35rem)]">
-                    {/* Lead Feature Story + Photo */}
+                    - Mobile & Portrait Tablet (< lg): Full-width Hero Lead + App Logo over 2 balanced newspaper columns
+                    - Desktop (>= lg): Balanced 3-Column Full-Width Broadsheet */}
+                <div className="mt-2 grid grid-cols-2 items-start gap-2.5 sm:gap-4 lg:mt-[clamp(0.35rem,0.75dvh,0.6rem)] lg:grid-cols-[minmax(0,4.6fr)_minmax(0,3.8fr)_minmax(0,3.6fr)] lg:items-stretch lg:gap-0">
+                  {/* COLUMN 1: Lead Story + App Logo + Education + Achievements */}
+                  <div className="contents lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-[#1A1A1A]/20 lg:pr-[clamp(0.75rem,1.2vw,1.15rem)]">
+                    {/* Lead Feature Story + App Logo */}
                     <section
                       aria-labelledby="editorial-lead-heading"
-                      className="col-span-2 grid grid-cols-12 items-start gap-2.5 border-b border-[#1A1A1A]/25 pb-2 sm:gap-3.5 sm:pb-2.5 lg:gap-3 lg:pb-[clamp(0.45rem,1.05dvh,0.8rem)]"
+                      className="col-span-2 grid grid-cols-12 items-center gap-2.5 border-b border-[#1A1A1A]/25 pb-2 sm:gap-3.5 sm:pb-2.5 lg:items-start lg:gap-2.5 lg:pb-[clamp(0.32rem,0.7dvh,0.55rem)]"
                     >
-                      <div className="col-span-7">
-                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.2dvh,0.75vw),11px)]">
+                      <div className="col-span-8 sm:col-span-9">
+                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase sm:text-[9.5px] lg:text-[clamp(9px,min(1.15dvh,0.68vw),10.5px)]">
                           PORTFOLIO CHRONICLE
                         </p>
                         <h2
                           id="editorial-lead-heading"
-                          className="font-news-headline mt-0.5 text-[12.5px] font-extrabold tracking-[-0.02em] text-[#111111] uppercase leading-[1.08] sm:text-[16px] lg:text-[clamp(16px,min(2.35dvh,1.45vw),23px)]"
+                          className="font-news-headline mt-0.5 text-[12.5px] font-extrabold tracking-[-0.02em] text-[#111111] uppercase leading-[1.08] sm:text-[16px] lg:text-[clamp(15px,min(2.05dvh,1.25vw),20px)]"
                         >
                           AI &amp; DATA SCIENCE STUDENT BUILDS TECHNICAL DEPTH
                         </h2>
-                        <p className="font-news-body mt-0.5 text-[8.5px] italic text-[#4D4D4D] sm:text-[10px] lg:mt-1 lg:text-[clamp(10px,min(1.28dvh,0.8vw),12px)]">
+                        <p className="font-news-body mt-0.5 text-[8.5px] italic text-[#4D4D4D] sm:text-[10px] lg:mt-0.5 lg:text-[clamp(9.5px,min(1.22dvh,0.74vw),11.5px)]">
                           By {PROFILE.name} | {PROFILE.yearLabel} ·{' '}
                           {PROFILE.location}
                         </p>
 
-                        <p className="font-news-body mt-1.5 text-[9px] leading-[1.36] text-[#1D1D1D] sm:text-[10.5px] sm:leading-[1.42] lg:mt-[clamp(0.3rem,0.7dvh,0.55rem)] lg:text-[clamp(10.5px,min(1.38dvh,0.85vw),13.5px)] lg:leading-[1.45]">
+                        <p className="font-news-body mt-1 text-[9.5px] leading-[1.34] text-[#1D1D1D] sm:text-[10.5px] sm:leading-[1.38] lg:mt-[clamp(0.2rem,0.45dvh,0.35rem)] lg:text-[clamp(10.5px,min(1.36dvh,0.78vw),12.5px)] lg:leading-[1.34]">
                           <strong className="font-bold text-[#111111]">
                             Career Objective:
                           </strong>{' '}
@@ -400,7 +387,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           dedication and hands-on practice.
                         </p>
 
-                        <p className="font-news-body mt-1 hidden text-[10px] leading-[1.4] text-[#2B2B2B] sm:block lg:mt-[clamp(0.25rem,0.55dvh,0.45rem)] lg:text-[clamp(10px,min(1.32dvh,0.82vw),13px)] lg:leading-[1.42]">
+                        <p className="font-news-body mt-1 hidden text-[10px] leading-[1.36] text-[#2B2B2B] sm:block lg:mt-[clamp(0.18rem,0.38dvh,0.3rem)] lg:text-[clamp(10px,min(1.3dvh,0.75vw),12px)] lg:leading-[1.32]">
                           <strong className="font-bold text-[#111111]">
                             Academic Focus:
                           </strong>{' '}
@@ -408,55 +395,57 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                         </p>
                       </div>
 
-                      <figure className="col-span-5">
-                        <div className="border border-[#1A1A1A]/25 bg-[#E7E2D8] p-0.5 shadow-[0_2px_6px_rgba(0,0,0,0.08)]">
-                          <ResilientImage
-                            src={FEATURE_PHOTO_URL}
-                            alt="Sabarivasan G and peers during the Smart India Hackathon internal round at Sri Ramakrishna Institute of Technology"
-                            fallbackTitle="Sabarivasan G — SRIT Coimbatore"
-                            loading="eager"
-                            fetchPriority="high"
-                            width={1280}
-                            height={800}
-                            className="aspect-[16/10] w-full object-cover object-[50%_26%]"
-                          />
+                      <figure className="col-span-4 flex flex-col items-center sm:col-span-3">
+                        <div className="flex aspect-square w-full max-w-[92px] items-center justify-center rounded-xl border border-[#1A1A1A]/35 bg-gradient-to-br from-[#081C1D] via-[#081C1D] to-[#EC4186]/28 p-2 shadow-[0_3px_10px_rgba(8,28,29,0.22),inset_0_1px_0_rgba(255,255,255,0.32)] sm:max-w-[104px] lg:max-w-[108px] lg:p-2.5">
+                          <picture className="contents">
+                            <source srcSet={PORTFOLIO_APP_LOGO_WEBP} type="image/webp" />
+                            <img
+                              src={PORTFOLIO_APP_LOGO_PNG}
+                              alt="Sabarivasan G official portfolio app logo"
+                              width={120}
+                              height={120}
+                              loading="eager"
+                              decoding="async"
+                              draggable={false}
+                              className="h-full w-full object-contain drop-shadow-[0_0_10px_rgba(200,255,0,0.45)]"
+                            />
+                          </picture>
                         </div>
-                        <figcaption className="font-news-body mt-1 text-[8px] italic leading-tight text-[#4D4D4D] sm:text-[9px] lg:text-[clamp(9px,min(1.15dvh,0.72vw),11px)]">
-                          Fig. 1 — Smart India Hackathon internal round, SRIT
-                          Coimbatore.
+                        <figcaption className="font-news-body mt-1 text-center text-[8px] italic leading-tight text-[#4D4D4D] sm:text-[9px] lg:text-[clamp(8.5px,min(1.08dvh,0.66vw),10.5px)]">
+                          Fig. 1 — Official Portfolio App Logo
                         </figcaption>
                       </figure>
                     </section>
 
                     {/* Lower Left (< lg) / Lower Column 1 (lg): Education + Achievements */}
-                    <div className="col-span-1 space-y-2 border-r border-[#1A1A1A]/20 pr-2 sm:pr-3 lg:mt-[clamp(0.4rem,0.95dvh,0.75rem)] lg:flex lg:flex-1 lg:flex-col lg:justify-between lg:space-y-[clamp(0.45rem,1.05dvh,0.85rem)] lg:border-r-0 lg:pr-0">
+                    <div className="col-span-1 space-y-2 border-r border-[#1A1A1A]/20 pr-2 sm:pr-3 lg:mt-[clamp(0.28rem,0.65dvh,0.5rem)] lg:flex lg:flex-1 lg:flex-col lg:justify-between lg:space-y-[clamp(0.3rem,0.65dvh,0.55rem)] lg:border-r-0 lg:pr-0">
                       {/* EDUCATION */}
                       <section aria-labelledby="resume-education-heading">
-                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
                           ACADEMIC RECORD
                         </p>
                         <h2
                           id="resume-education-heading"
-                          className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(12px,min(1.55dvh,0.95vw),14.5px)]"
+                          className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                         >
                           EDUCATION
                         </h2>
 
-                        <div className="mt-1 divide-y divide-dotted divide-[#1A1A1A]/30 lg:mt-[clamp(0.25rem,0.55dvh,0.45rem)]">
+                        <div className="mt-1 divide-y divide-dotted divide-[#1A1A1A]/30 lg:mt-[clamp(0.18rem,0.4dvh,0.32rem)]">
                           {EDUCATION_ITEMS.map((edu) => (
                             <div
                               key={edu.title}
-                              className="flex items-start justify-between gap-2 py-1 first:pt-0 last:pb-0 lg:py-[clamp(0.22rem,0.52dvh,0.42rem)]"
+                              className="flex items-start justify-between gap-2 py-1 first:pt-0 last:pb-0 lg:py-[clamp(0.16rem,0.38dvh,0.3rem)]"
                             >
                               <div className="min-w-0">
-                                <h3 className="font-news-masthead text-[9.5px] font-bold leading-snug text-[#111111] sm:text-[11px] lg:text-[clamp(11px,min(1.42dvh,0.88vw),13.5px)]">
+                                <h3 className="font-news-masthead text-[9.5px] font-bold leading-snug text-[#111111] sm:text-[11px] lg:text-[clamp(10.5px,min(1.36dvh,0.82vw),12.5px)]">
                                   {edu.title}
                                 </h3>
-                                <p className="font-news-body text-[8px] italic leading-snug text-[#454545] sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.22dvh,0.76vw),11.5px)]">
+                                <p className="font-news-body text-[8px] italic leading-snug text-[#454545] sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                                   {edu.institution}
                                 </p>
                               </div>
-                              <span className="font-news-body shrink-0 border border-[#1A1A1A]/35 bg-[#EBE7DD] px-1.5 py-0.5 text-[8.5px] font-bold text-[#111111] tabular-nums sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.22dvh,0.76vw),11.5px)]">
+                              <span className="font-news-body shrink-0 border border-[#1A1A1A]/35 bg-[#EBE7DD] px-1.5 py-0.5 text-[8.5px] font-bold text-[#111111] tabular-nums sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                                 {edu.score}
                               </span>
                             </div>
@@ -467,19 +456,19 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       {/* ACHIEVEMENTS (shown below Education in Col 1 on Desktop >= lg) */}
                       <section
                         aria-labelledby="resume-achievements-heading"
-                        className="hidden border-t border-[#1A1A1A]/20 pt-[clamp(0.35rem,0.85dvh,0.65rem)] lg:block"
+                        className="hidden border-t border-[#1A1A1A]/20 pt-[clamp(0.25rem,0.58dvh,0.45rem)] lg:block"
                       >
-                        <p className="font-news-headline text-[9.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                        <p className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
                           MILESTONES
                         </p>
                         <h2
                           id="resume-achievements-heading"
-                          className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 font-extrabold tracking-tight text-[#111111] uppercase lg:text-[clamp(12px,min(1.55dvh,0.95vw),14.5px)]"
+                          className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 font-extrabold tracking-tight text-[#111111] uppercase lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                         >
                           ACHIEVEMENTS
                         </h2>
 
-                        <ul className="font-news-body mt-[clamp(0.25rem,0.55dvh,0.45rem)] space-y-[clamp(0.2rem,0.48dvh,0.38rem)] text-[#1D1D1D] lg:text-[clamp(10.5px,min(1.36dvh,0.84vw),13px)] lg:leading-[1.4]">
+                        <ul className="font-news-body mt-[clamp(0.18rem,0.4dvh,0.32rem)] space-y-[clamp(0.14rem,0.32dvh,0.26rem)] text-[#1D1D1D] lg:text-[clamp(10px,min(1.32dvh,0.78vw),12px)] lg:leading-[1.32]">
                           {ACHIEVEMENT_ITEMS.map((item) => (
                             <li
                               key={item.label}
@@ -573,28 +562,28 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                     </div>
                   </div>
 
-                  {/* COLUMN 2 (Desktop: Center 4 cols — Certifications + Academic Learning | Mobile: Top of Right Col? Merged cleanly via responsive placement) */}
-                  <div className="contents lg:col-span-4 lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-[#1A1A1A]/20 lg:px-[clamp(0.85rem,1.4vw,1.35rem)]">
-                    {/* CERTIFICATIONS & COURSES (Col 2 on Desktop; placed in Col 2 on < lg directly above Traits or inside Col 2 wrapper) */}
+                  {/* COLUMN 2 (Desktop: Center — Certifications + Academic Learning) */}
+                  <div className="contents lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-[#1A1A1A]/20 lg:px-[clamp(0.75rem,1.2vw,1.15rem)]">
+                    {/* CERTIFICATIONS & COURSES */}
                     <section
                       aria-labelledby="resume-certifications-heading"
                       className="hidden lg:block"
                     >
-                      <p className="font-news-headline text-[9.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
                         VERIFIED TRAINING
                       </p>
                       <h2
                         id="resume-certifications-heading"
-                        className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 font-extrabold tracking-tight text-[#111111] uppercase lg:text-[clamp(12px,min(1.55dvh,0.95vw),14.5px)]"
+                        className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 font-extrabold tracking-tight text-[#111111] uppercase lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
                         CERTIFICATIONS &amp; COURSES
                       </h2>
 
-                      <ul className="font-news-body mt-[clamp(0.25rem,0.55dvh,0.45rem)] divide-y divide-dotted divide-[#1A1A1A]/25 text-[#1D1D1D] lg:text-[clamp(10.5px,min(1.36dvh,0.84vw),13px)] lg:leading-[1.4]">
+                      <ul className="font-news-body mt-[clamp(0.18rem,0.42dvh,0.35rem)] divide-y divide-dotted divide-[#1A1A1A]/25 text-[#1D1D1D] lg:text-[clamp(10px,min(1.32dvh,0.78vw),12px)] lg:leading-[1.34]">
                         {CERTIFICATION_ITEMS.map((cert) => (
                           <li
                             key={cert.label}
-                            className="flex items-start gap-1.5 py-[clamp(0.22rem,0.55dvh,0.44rem)] first:pt-0 last:pb-0"
+                            className="flex items-start gap-1.5 py-[clamp(0.16rem,0.38dvh,0.32rem)] first:pt-0 last:pb-0"
                           >
                             <span
                               aria-hidden="true"
@@ -618,19 +607,19 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                     {/* ACADEMIC LEARNING (Desktop Center Column bottom) */}
                     <section
                       aria-labelledby="resume-learning-heading"
-                      className="hidden border-t border-[#1A1A1A]/20 pt-[clamp(0.35rem,0.85dvh,0.65rem)] lg:block"
+                      className="hidden border-t border-[#1A1A1A]/20 pt-[clamp(0.25rem,0.58dvh,0.45rem)] lg:block"
                     >
-                      <p className="font-news-headline text-[9.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
                         COURSEWORK
                       </p>
                       <h2
                         id="resume-learning-heading"
-                        className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 font-extrabold tracking-tight text-[#111111] uppercase lg:text-[clamp(12px,min(1.55dvh,0.95vw),14.5px)]"
+                        className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 font-extrabold tracking-tight text-[#111111] uppercase lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
                         ACADEMIC LEARNING
                       </h2>
 
-                      <ul className="font-news-body mt-[clamp(0.25rem,0.55dvh,0.45rem)] grid grid-cols-2 gap-x-3 gap-y-[clamp(0.18rem,0.42dvh,0.34rem)] text-[#1D1D1D] lg:text-[clamp(10px,min(1.32dvh,0.82vw),12.5px)] lg:leading-[1.36]">
+                      <ul className="font-news-body mt-[clamp(0.18rem,0.42dvh,0.35rem)] grid grid-cols-2 gap-x-2.5 gap-y-[clamp(0.14rem,0.32dvh,0.26rem)] text-[#1D1D1D] lg:text-[clamp(10px,min(1.28dvh,0.76vw),12px)] lg:leading-[1.3]">
                         {ACADEMIC_LEARNING_TOPICS.map((topic) => (
                           <li key={topic} className="flex items-start gap-1.5">
                             <span
@@ -646,79 +635,58 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                     </section>
                   </div>
 
-                  {/* COLUMN 3: Right Editorial Side Rail (Quick Links & Contact, Stats, Technical Skills, Certifications on <lg, Traits & Quote) */}
+                  {/* COLUMN 3: Right Editorial Side Rail */}
                   <aside
                     aria-label="Resume Quick Links, Stats, Skills, Traits & Quote"
-                    className="col-span-1 space-y-1.5 lg:col-span-3 lg:flex lg:flex-col lg:justify-between lg:space-y-[clamp(0.3rem,0.72dvh,0.55rem)] lg:pl-[clamp(0.85rem,1.4vw,1.35rem)]"
+                    className="col-span-1 space-y-1.5 lg:flex lg:flex-col lg:justify-between lg:space-y-[clamp(0.22rem,0.5dvh,0.42rem)] lg:pl-[clamp(0.75rem,1.2vw,1.15rem)]"
                   >
-                    {/* QUICK LINKS & CONTACT */}
+                    {/* PORTFOLIO SECTIONS & CONTACT */}
                     <section aria-labelledby="resume-quicklinks-heading">
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
-                        QUICK LINKS
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
+                        PORTFOLIO SECTIONS
                       </p>
                       <h2
                         id="resume-quicklinks-heading"
-                        className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(12px,min(1.55dvh,0.95vw),14.5px)]"
+                        className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
                         RESUME &amp; CHANNELS
                       </h2>
 
-                      <div className="font-news-body mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[8.5px] font-bold text-[#111111] sm:text-[9.5px] lg:text-[clamp(10px,min(1.3dvh,0.82vw),12.5px)]">
-                        <a
-                          href={RESUME_PDF_PATH}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#081C1D] hover:decoration-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
-                        >
-                          Resume PDF
-                        </a>
-                        {onNavigateFeature && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => onNavigateFeature('achievements')}
-                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#081C1D] hover:decoration-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
-                            >
-                              Achievements
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onNavigateFeature('certifications')}
-                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#081C1D] hover:decoration-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
-                            >
-                              Certificates
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onNavigateFeature('skills')}
-                              className="font-news-body cursor-pointer underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#081C1D] hover:decoration-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
-                            >
-                              Skills
-                            </button>
-                          </>
-                        )}
-                        <a
-                          href={PROFILE.linkedinUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline decoration-[#111111]/60 underline-offset-2 transition-colors hover:text-[#081C1D] hover:decoration-[#081C1D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
-                        >
-                          LinkedIn
-                        </a>
-                      </div>
+                      {onNavigateFeature && (
+                        <div className="font-news-body mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[8.5px] font-bold text-[#111111] sm:text-[9.5px] lg:text-[clamp(10px,min(1.26dvh,0.76vw),12px)]">
+                          <button
+                            type="button"
+                            onClick={() => onNavigateFeature('achievements')}
+                            className="font-news-body cursor-pointer transition-colors hover:text-[#EC4186] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
+                          >
+                            Achievements
+                          </button>
+                          <span aria-hidden="true" className="text-[#1A1A1A]/40">·</span>
+                          <button
+                            type="button"
+                            onClick={() => onNavigateFeature('certifications')}
+                            className="font-news-body cursor-pointer transition-colors hover:text-[#EC4186] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
+                          >
+                            Certificates
+                          </button>
+                          <span aria-hidden="true" className="text-[#1A1A1A]/40">·</span>
+                          <button
+                            type="button"
+                            onClick={() => onNavigateFeature('skills')}
+                            className="font-news-body cursor-pointer transition-colors hover:text-[#EC4186] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
+                          >
+                            Skills
+                          </button>
+                        </div>
+                      )}
 
-                      <dl className="font-news-body mt-1 space-y-0.5 border-t border-dotted border-[#1A1A1A]/30 pt-1 text-[8px] text-[#262626] sm:text-[9px] lg:text-[clamp(9.5px,min(1.25dvh,0.78vw),12px)]">
+                      <dl className="font-news-body mt-1 space-y-0.5 border-t border-dotted border-[#1A1A1A]/30 pt-1 text-[8px] text-[#262626] sm:text-[9px] lg:text-[clamp(9.5px,min(1.22dvh,0.74vw),11.5px)]">
                         <div className="flex flex-wrap items-baseline gap-1">
                           <dt className="font-bold text-[#111111] uppercase">
                             Email:
                           </dt>
                           <dd className="min-w-0 break-all">
-                            <a
-                              href={`mailto:${PROFILE.email}`}
-                              className="hover:text-[#081C1D] hover:underline"
-                            >
-                              {PROFILE.email}
-                            </a>
+                            {PROFILE.email}
                           </dd>
                         </div>
                         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
@@ -727,12 +695,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                               Phone:
                             </dt>
                             <dd className="tabular-nums">
-                              <a
-                                href={`tel:${PROFILE.mobile}`}
-                                className="hover:text-[#081C1D] hover:underline"
-                              >
-                                {PROFILE.mobile}
-                              </a>
+                              {PROFILE.mobile}
                             </dd>
                           </div>
                           <div className="flex items-baseline gap-1">
@@ -748,18 +711,18 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                     {/* STATS / BY THE NUMBERS */}
                     <section
                       aria-labelledby="resume-stats-heading"
-                      className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.28rem,0.65dvh,0.5rem)]"
+                      className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.2rem,0.48dvh,0.38rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
                         STATS
                       </p>
                       <h2
                         id="resume-stats-heading"
-                        className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(12px,min(1.55dvh,0.95vw),14.5px)]"
+                        className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
                         BY THE NUMBERS
                       </h2>
-                      <ul className="font-news-body mt-0.5 space-y-0.5 text-[8.5px] font-bold text-[#151515] tabular-nums sm:text-[9.5px] lg:text-[clamp(10px,min(1.3dvh,0.8vw),12px)] lg:leading-[1.35]">
+                      <ul className="font-news-body mt-0.5 space-y-0.5 text-[8.5px] font-bold text-[#151515] tabular-nums sm:text-[9.5px] lg:text-[clamp(10px,min(1.26dvh,0.75vw),11.5px)] lg:leading-[1.3]">
                         {EDITORIAL_STATS.map((stat) => (
                           <li key={stat}>{stat}</li>
                         ))}
@@ -769,23 +732,23 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                     {/* TECHNICAL SKILLS */}
                     <section
                       aria-labelledby="resume-skills-heading"
-                      className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.28rem,0.65dvh,0.5rem)]"
+                      className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.2rem,0.48dvh,0.38rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
                         CAPABILITIES
                       </p>
                       <h2
                         id="resume-skills-heading"
-                        className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(12px,min(1.55dvh,0.95vw),14.5px)]"
+                        className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
                         TECHNICAL SKILLS
                       </h2>
 
-                      <dl className="mt-0.5 space-y-0.5 lg:space-y-[clamp(0.15rem,0.35dvh,0.28rem)]">
+                      <dl className="mt-0.5 space-y-0.5 lg:space-y-[clamp(0.1rem,0.24dvh,0.2rem)]">
                         {TECHNICAL_SKILL_GROUPS.map((group) => (
                           <div
                             key={group.label}
-                            className="font-news-body text-[8.5px] leading-[1.32] text-[#171717] sm:text-[9.5px] lg:text-[clamp(10px,min(1.3dvh,0.8vw),12px)] lg:leading-[1.36]"
+                            className="font-news-body text-[8.5px] leading-[1.32] text-[#171717] sm:text-[9.5px] lg:text-[clamp(10px,min(1.26dvh,0.75vw),11.5px)] lg:leading-[1.3]"
                           >
                             <dt className="inline font-bold text-[#111111] uppercase">
                               {group.label}:{' '}
@@ -836,19 +799,19 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                     {/* SOFT SKILLS, STRENGTHS, INTERESTS & HOBBIES */}
                     <section
                       aria-labelledby="resume-traits-heading"
-                      className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.28rem,0.65dvh,0.5rem)]"
+                      className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.2rem,0.48dvh,0.38rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
                         PROFILE TRAITS
                       </p>
                       <h2
                         id="resume-traits-heading"
-                        className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(12px,min(1.55dvh,0.95vw),14.5px)]"
+                        className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
                         STRENGTHS &amp; INTERESTS
                       </h2>
 
-                      <div className="font-news-body mt-0.5 space-y-0.5 text-[8px] leading-[1.3] text-[#1D1D1D] sm:text-[9px] lg:space-y-[clamp(0.15rem,0.35dvh,0.28rem)] lg:text-[clamp(9.5px,min(1.24dvh,0.76vw),11.8px)] lg:leading-[1.34]">
+                      <div className="font-news-body mt-0.5 space-y-0.5 text-[8px] leading-[1.3] text-[#1D1D1D] sm:text-[9px] lg:space-y-[clamp(0.1rem,0.24dvh,0.2rem)] lg:text-[clamp(9.5px,min(1.2dvh,0.72vw),11.5px)] lg:leading-[1.28]">
                         <p>
                           <strong className="font-bold text-[#111111] uppercase">
                             Soft Skills:
@@ -879,19 +842,19 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                     {/* QUOTE / LEARNING PHILOSOPHY */}
                     <section
                       aria-labelledby="resume-quote-heading"
-                      className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.28rem,0.65dvh,0.5rem)]"
+                      className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.2rem,0.48dvh,0.38rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
                         QUOTE
                       </p>
                       <h2
                         id="resume-quote-heading"
-                        className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(12px,min(1.55dvh,0.95vw),14.5px)]"
+                        className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
                         LEARNING PHILOSOPHY
                       </h2>
 
-                      <blockquote className="font-news-body mt-0.5 border-t border-[#1A1A1A]/20 pt-1 text-[8.5px] italic leading-[1.34] text-[#1A1A1A] sm:text-[9.5px] lg:text-[clamp(10px,min(1.28dvh,0.78vw),12px)] lg:leading-[1.38]">
+                      <blockquote className="font-news-body mt-0.5 border-t border-[#1A1A1A]/20 pt-1 text-[8.5px] italic leading-[1.34] text-[#1A1A1A] sm:text-[9.5px] lg:text-[clamp(9.8px,min(1.24dvh,0.74vw),11.5px)] lg:leading-[1.32]">
                         &ldquo;To strengthen my theoretical foundation and turn
                         it into practical technical skills through continuous,
                         hands-on learning.&rdquo;
@@ -901,8 +864,8 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                 </div>
 
                 {/* Bottom Closing Double Ink Rule */}
-                <footer className="mt-2 border-t border-[#1A1A1A] pt-[2px] lg:mt-[clamp(0.4rem,0.95dvh,0.75rem)]">
-                  <div className="flex items-center justify-between gap-2 border-t-[2px] border-[#1A1A1A] pt-1 text-[8.5px] text-[#3D3D3D] sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.2dvh,0.75vw),11.5px)]">
+                <footer className="mt-2 border-t border-[#1A1A1A] pt-[2px] lg:mt-[clamp(0.3rem,0.65dvh,0.5rem)]">
+                  <div className="flex items-center justify-between gap-2 border-t-[2px] border-[#1A1A1A] pt-1 text-[8.5px] text-[#3D3D3D] sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
                     <span className="font-news-body italic">
                       {PROFILE.name} · {PROFILE.location} · {PROFILE.degree}
                     </span>

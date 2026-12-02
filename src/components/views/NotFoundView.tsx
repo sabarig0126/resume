@@ -9,7 +9,7 @@ interface NotFoundViewProps {
 
 export function NotFoundView({ onNavigateFeature }: NotFoundViewProps) {
   return (
-    <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-4 py-10 sm:px-6 md:px-10">
+    <section className="mx-auto flex w-full max-w-none flex-1 flex-col justify-center overflow-x-clip px-3 py-6 sm:px-4 lg:max-w-[97%] lg:px-4">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -18,19 +18,19 @@ export function NotFoundView({ onNavigateFeature }: NotFoundViewProps) {
         <GlassCard
           strong
           accent="pink"
-          className="mx-auto max-w-2xl rounded-2xl px-6 py-12 text-center sm:px-12 sm:py-16"
+          className="mx-auto max-w-2xl rounded-2xl px-5 py-9 text-center sm:px-10 sm:py-12"
         >
           <p className="font-kalam text-xs tracking-[0.16em] text-[#C8FF00] uppercase tabular-nums">
             Error 404 · Route Not Found
           </p>
-          <h1 className="mt-3 font-road-rage text-6xl font-normal tracking-wide text-[#FF3B30] sm:text-7xl">
+          <h1 className="mt-2.5 font-road-rage text-5xl font-normal tracking-wide text-[#FF3B30] sm:text-6xl lg:text-7xl">
             404 — Lost in the Portal
           </h1>
-          <p className="mx-auto mt-4 max-w-lg font-kalam text-base leading-relaxed text-[#FFFFFF]/88 sm:text-lg">
+          <p className="mx-auto mt-3.5 max-w-lg font-kalam text-[15px] leading-relaxed text-[#FFFFFF]/88 sm:text-lg">
             The portfolio page you requested doesn&apos;t exist or may have moved. Head back to the main profile overview or explore direct contact channels.
           </p>
 
-          <div className="mt-8 flex flex-col items-stretch justify-center gap-3.5 sm:flex-row sm:items-center">
+          <div className="mt-7 flex flex-col items-stretch justify-center gap-3.5 sm:flex-row sm:items-center">
             <button
               type="button"
               data-sfx="custom"

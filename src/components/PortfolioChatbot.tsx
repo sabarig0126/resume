@@ -71,7 +71,7 @@ function getBoxDimensions(): { width: number; height: number } {
     return { width: 404, height: 580 };
   }
   const width = Math.min(404, Math.max(280, window.innerWidth - VIEWPORT_MARGIN * 2));
-  const height = Math.min(590, Math.max(360, window.innerHeight - VIEWPORT_MARGIN * 2));
+  const height = Math.min(590, Math.max(240, window.innerHeight - VIEWPORT_MARGIN * 2));
   return { width, height };
 }
 
@@ -126,15 +126,15 @@ const ChatLauncher = memo(function ChatLauncher({
       title="Ask Sabari's Assistant"
       className="touch-press fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] rounded-full transition-transform duration-200 hover:scale-[1.02] sm:bottom-6 sm:right-6 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
     >
-      <span className="glass-surface glass-interactive inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/45 bg-gradient-to-r from-[#081C1D]/95 via-[#081C1D]/90 to-[#EC4186]/16 py-1.5 pl-2 pr-4 text-left shadow-[0_14px_34px_-8px_rgba(8,28,29,0.58),0_0_24px_-6px_rgba(236,65,134,0.22)] backdrop-blur-xl hover:border-[#C8FF00]/75 sm:gap-3 sm:pr-5">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/65 bg-[#081C1D]/92 shadow-[0_0_14px_-2px_rgba(200,255,0,0.4)] sm:h-11 sm:w-11">
+      <span className="glass-surface glass-interactive inline-flex max-w-full items-center gap-2 rounded-full border border-white/45 bg-gradient-to-r from-[#081C1D]/95 via-[#081C1D]/90 to-[#EC4186]/16 py-1.5 pl-1.5 pr-3.5 text-left shadow-[0_14px_34px_-8px_rgba(8,28,29,0.58),0_0_24px_-6px_rgba(236,65,134,0.22)] backdrop-blur-xl hover:border-[#C8FF00]/75 sm:gap-3 sm:pl-2 sm:pr-5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/65 bg-[#081C1D]/92 shadow-[0_0_14px_-2px_rgba(200,255,0,0.4)] sm:h-11 sm:w-11">
           <RobotMascot className="h-full w-full scale-105" />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[15px] font-bold leading-tight text-[#C8FF00] sm:text-base">
+          <span className="block truncate text-sm font-bold leading-tight text-[#C8FF00] sm:text-base">
             Ask Sabari&apos;s Assistant
           </span>
-          <span className="block truncate text-[11.5px] italic leading-tight text-[#FFFFFF]/88 sm:text-xs">
+          <span className="block truncate text-[11px] italic leading-tight text-[#FFFFFF]/88 sm:text-xs">
             FAQ &amp; AI Chat
           </span>
         </span>

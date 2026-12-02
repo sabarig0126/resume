@@ -240,7 +240,7 @@ const OrganizationCard = memo(function OrganizationCard({
           )}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center rounded-md border border-white/45 bg-[#081C1D]/92 px-2.5 py-1 font-kalam text-[11px] font-bold text-[#C8FF00] tabular-nums backdrop-blur-md shadow-[0_4px_14px_rgba(8,28,29,0.5)]"
+            className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center rounded-md border border-white/45 bg-[#081C1D]/94 px-2.5 py-1 font-kalam text-[11px] font-bold text-[#C8FF00] tabular-nums shadow-[0_4px_14px_rgba(8,28,29,0.5)]"
           >
             {countLabel}
           </span>
@@ -522,13 +522,13 @@ export function CertificationsView() {
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10 md:px-10 md:py-12">
-      <div className="flex shrink-0 flex-col gap-5 border-b border-white/25 pb-5 sm:gap-6 sm:pb-7 lg:flex-row lg:items-end lg:justify-between">
-        <div>
+    <section className="mx-auto flex w-full max-w-none flex-1 flex-col overflow-x-clip px-3 py-5 sm:px-4 sm:py-7 md:py-8 lg:max-w-[97%] lg:px-4">
+      <div className="flex shrink-0 flex-col gap-4 border-b border-white/25 pb-4 sm:gap-5 sm:pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
           <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
             04 · Certifications &amp; Technical Courses
           </p>
-          <h1 className="mt-2 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
+          <h1 className="mt-1.5 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.2rem] [text-wrap:balance]">
             <AnimatedCounter value={CERTIFICATES.length} /> verified certificates across{' '}
             <AnimatedCounter value={organizationGroups.length} /> issuing organizations
           </h1>

@@ -77,9 +77,9 @@ export function CookieConsentBanner({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-20 left-3 right-3 z-30 sm:bottom-6 sm:left-6 sm:right-auto sm:max-w-md"
+          className="fixed bottom-[5.25rem] left-3 right-3 z-30 md:bottom-6 md:left-6 md:right-auto md:max-w-[min(28rem,calc(100vw-20rem))]"
         >
-          <div className="glass-surface-strong glass-accent-pink rounded-2xl border border-white/38 bg-gradient-to-br from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/16 p-4 text-xs text-white shadow-[0_24px_56px_-14px_rgba(8,28,29,0.82),inset_0_1.5px_0_rgba(255,255,255,0.58)] backdrop-blur-2xl sm:p-5">
+          <div className="glass-surface-strong glass-accent-pink max-h-[calc(100dvh-6.5rem)] overflow-y-auto rounded-2xl border border-white/38 bg-gradient-to-br from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/16 p-4 text-xs text-white shadow-[0_24px_56px_-14px_rgba(8,28,29,0.82),inset_0_1.5px_0_rgba(255,255,255,0.58)] backdrop-blur-2xl sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <p className="font-caveat text-lg font-normal tracking-wide text-[#FEF309]">
                 Cookie &amp; Privacy Choices
