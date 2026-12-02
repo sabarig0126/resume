@@ -14,7 +14,7 @@ export function RobotMascot({ className = 'h-7 w-7' }: RobotMascotProps) {
       <source srcSet={ASSISTANT_LOGO_WEBP} type="image/webp" />
       <img
         src={ASSISTANT_LOGO_SRC}
-        alt="PEARL AI assistant avatar"
+        alt="Luna AI assistant avatar"
         width={44}
         height={44}
         loading="lazy"

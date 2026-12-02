@@ -36,7 +36,7 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
                 1. Overview &amp; Scope
               </h2>
               <p className="mt-2 text-[#FFFFFF]/85">
-                This Privacy Policy explains how personal and technical data is handled when you browse the portfolio website of {PROFILE.name}, view resume or portfolio documents, use direct contact links, or interact with PEARL AI.
+                This Privacy Policy explains how personal and technical data is handled when you browse the portfolio website of {PROFILE.name}, view resume or portfolio documents, use direct contact links, or interact with Luna AI.
               </p>
             </section>
 
@@ -61,14 +61,14 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
 
             <section className="border-t border-white/25 pt-6">
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
-                3. PEARL AI &amp; Groq Data Processing
+                3. Luna AI &amp; Groq Data Processing
               </h2>
               <ul className="mt-2 space-y-2.5 text-[#FFFFFF]/85">
                 <li>
                   <strong className="text-white">Dynamic Live Analysis:</strong> Every question—including suggested FAQ prompts and custom messages—analyzes the current live website content via our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>) to generate a real-time reasoned response without relying on cached answers.
                 </li>
                 <li>
-                  <strong className="text-white">Custom Chat Prompts:</strong> When you send a custom message in PEARL AI, your active conversation messages are transmitted securely over HTTPS to our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>), which forwards the prompt to the Groq API using server-side credentials.
+                  <strong className="text-white">Custom Chat Prompts:</strong> When you send a custom message in Luna AI, your active conversation messages are transmitted securely over HTTPS to our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>), which forwards the prompt to the Groq API using server-side credentials.
                 </li>
                 <li>
                   <strong className="text-white">No Persistent Chat Database:</strong> Conversation history stays only in your browser&apos;s temporary memory for the active session and is erased when you click Clear Chat or reload the page. Temporary server IP rate-limit counters are held briefly in memory solely for automated spam and abuse protection.

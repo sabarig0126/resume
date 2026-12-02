@@ -55,7 +55,7 @@ interface ChatPosition {
 }
 
 const WELCOME_MESSAGE =
-  "Hey! I'm PEARL AI, created by Sabari. Ask me anything about Sabari's live portfolio, projects, skills, certifications, education, or today's date & current time.";
+  "Hey! I'm Luna AI, created by Sabari. Ask me anything about Sabari's live portfolio, projects, skills, certifications, education, or today's date & current time.";
 
 const VIEWPORT_MARGIN = 12;
 
@@ -412,8 +412,8 @@ const ChatInputForm = memo(function ChatInputForm({
             syncTextareaHeight();
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Ask Pearl AI anything..."
-          aria-label="Ask Pearl AI anything"
+          placeholder="Ask Luna AI anything..."
+          aria-label="Ask Luna AI anything"
           aria-invalid={validationError ? true : undefined}
           aria-describedby={validationError ? 'chat-validation-error' : undefined}
           maxLength={2001}
@@ -906,7 +906,7 @@ export function PortfolioChatbot() {
         }
         setErrorInfo({
           message:
-            'Network error while contacting Pearl AI. Please check your connection and retry.',
+            'Network error while contacting Luna AI. Please check your connection and retry.',
           retryPayload: payloadMessages,
           honeypot,
         });
@@ -1146,7 +1146,7 @@ export function PortfolioChatbot() {
             ref={chatboxRef}
             data-pearl-chatbot="true"
             role="complementary"
-            aria-label="Pearl AI — Ask Sabari's Assistant"
+            aria-label="Luna AI — Ask Sabari's Assistant"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -1179,7 +1179,7 @@ export function PortfolioChatbot() {
                   </div>
                   <div className="min-w-0">
                     <h2 className="truncate font-sans text-sm font-bold leading-tight tracking-normal text-[#C8FF00]">
-                      Pearl AI 🦪
+                      Luna AI
                     </h2>
                     <p className="truncate text-[11px] leading-tight text-[#FFFFFF]/85">
                       Sabari&apos;s Assistant · Drag header to move
