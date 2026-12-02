@@ -66,7 +66,7 @@ export const FEATURE_SEO_META: Record<FeatureId, FeatureSeoMeta> = {
   projects: {
     title: 'Projects — Sabarivasan G | AI & Data Science',
     description:
-      'Projects section for Sabarivasan G, B.Tech Artificial Intelligence & Data Science student. Upcoming academic and hands-on projects will be published once completed.',
+      'Explore Pearl AI (BASIC MODEL – Further Development), an AI assistant project by Sabarivasan G built with TypeScript and AI API Integration featuring AI chat, AI image generation, login & registration, chat history, file upload, and user settings.',
     path: '/projects',
   },
   resume: {
@@ -264,6 +264,14 @@ export function buildFeatureJsonLd(
         description: meta.description,
         url: pageUrl,
         about: author,
+        mainEntity: {
+          '@type': 'SoftwareApplication',
+          name: 'Pearl AI',
+          applicationCategory: 'AIApplication',
+          description: 'Developed a BASIC MODEL AI assistant using existing AI APIs.',
+          url: 'https://pearl-ai-op97.onrender.com/',
+          creator: author,
+        },
       };
     }
 

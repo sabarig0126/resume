@@ -1,5 +1,9 @@
 import OpenAI from 'openai';
-import { PORTFOLIO_SYSTEM_PROMPT } from '../src/data/portfolioContext.ts';
+import { DYNAMIC_ASSISTANT_INSTRUCTIONS } from '../src/data/portfolioContext.ts';
+import {
+  buildLiveWebsiteSnapshot,
+  sanitizeClientLiveContext,
+} from './livePortfolioAnalyzer.ts';
 
 export const GROQ_BASE_URL = 'https://api.groq.com/openai/v1';
 export const GROQ_MODELS = [
@@ -13,9 +17,9 @@ export const GROQ_MODELS = [
 export const MAX_HISTORY_MESSAGES = 10;
 export const MAX_HISTORY_CHARS = 3600;
 export const MAX_MESSAGE_LENGTH = 2000;
-export const MAX_BODY_BYTES = 64 * 1024;
+export const MAX_BODY_BYTES = 96 * 1024;
 export const GROQ_REQUEST_TIMEOUT_MS = 22000;
-export const GROQ_MAX_TOKENS = 850;
+export const GROQ_MAX_TOKENS = 900;
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 12;
@@ -431,10 +435,15 @@ export async function processGroqChat(
       );
     const candidateModels = [...readyModels, ...coolingModels];
 
+    const requestNow = new Date();
+    const clientLiveContext = sanitizeClientLiveContext(bodyObj?.liveContext);
+    const freshWebsiteContext = buildLiveWebsiteSnapshot(clientLiveContext, requestNow);
+
     const runtimeSystemPrompt = [
-      PORTFOLIO_SYSTEM_PROMPT,
-      buildRealtimeDateTimeContext(new Date()),
+      DYNAMIC_ASSISTANT_INSTRUCTIONS,
+      buildRealtimeDateTimeContext(requestNow),
       buildTurnLanguageContext(latestUserMessage),
+      freshWebsiteContext,
     ].join('\n\n');
 
     let reply = '';
@@ -453,7 +462,7 @@ export async function processGroqChat(
               { role: 'system', content: runtimeSystemPrompt },
               ...messages,
             ],
-            temperature: 0.5,
+            temperature: 0.6,
             max_tokens: GROQ_MAX_TOKENS,
           });
 

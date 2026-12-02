@@ -85,7 +85,7 @@ async function startServer() {
     next();
   });
 
-  app.use(express.json({ limit: '64kb' }));
+  app.use(express.json({ limit: '96kb' }));
 
   app.get('/robots.txt', (req, res) => {
     const baseUrl = resolveCanonicalBaseUrl(req);
@@ -114,6 +114,7 @@ async function startServer() {
       dotenv.config({ override: true });
     }
     const { groqKeyConfigured, baseUrl, model } = getRuntimeGroqConfig();
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
       endpoint: '/api/chat',
@@ -132,6 +133,7 @@ async function startServer() {
       .slice(2, 6)}`;
     const clientIp = extractClientIp(req.headers, req.ip || req.socket.remoteAddress);
     const result = await processGroqChat(req.body, requestId, clientIp);
+    res.setHeader('Cache-Control', 'no-store');
     if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
       res.setHeader('Retry-After', String(result.retryAfterSeconds));
     }

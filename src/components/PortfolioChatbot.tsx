@@ -14,6 +14,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { FAQ_ITEMS, type FaqItem } from '../data/portfolioContext';
 import { triggerCrystalBurst } from '../lib/glassEffects';
+import { captureLiveWebsiteContext } from '../lib/liveWebsiteContext';
 import { soundEffects } from '../lib/soundEffects';
 import { ChatMarkdown } from './ChatMarkdown';
 import {
@@ -54,10 +55,9 @@ interface ChatPosition {
 }
 
 const WELCOME_MESSAGE =
-  "Hey! I'm PEARL AI, created by Sabari. Ask me about Sabari's skills, 36 certifications, education, or even today's date & current time.";
+  "Hey! I'm PEARL AI, created by Sabari. Ask me anything about Sabari's live portfolio, projects, skills, certifications, education, or today's date & current time.";
 
 const VIEWPORT_MARGIN = 12;
-const THINKING_DELAY_MS = 560;
 
 function createId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -831,11 +831,14 @@ export function PortfolioChatbot() {
       const chatEndpoint = `${apiBase}/api/chat`;
 
       try {
+        const liveContext = captureLiveWebsiteContext();
         const response = await fetch(chatEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
           body: JSON.stringify({
             messages: payloadMessages,
+            liveContext,
             website: honeypot,
           }),
           signal: controller.signal,
@@ -919,61 +922,34 @@ export function PortfolioChatbot() {
     [startTypingReveal]
   );
 
-  const startFaqSequence = useCallback(
-    (faq: FaqItem, appendUserMessage: boolean) => {
-      if (inFlightRef.current || activeAnimRef.current) return;
-
-      setErrorInfo(null);
-      const assistantMsgId = createId();
-
-      if (appendUserMessage) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: createId(),
-            role: 'user',
-            content: faq.question,
-            isFaq: true,
-            faqId: faq.id,
-          },
-        ]);
-      }
-
-      setIsThinking(true);
-
-      const animState: ActiveChatAnimState = {
-        thinkingTimerId: null,
-        typingRafId: null,
-        assistantMsgId,
-        fullAnswer: faq.answer,
-        isFaq: true,
-        faqId: faq.id,
-        phase: 'thinking',
-      };
-      activeAnimRef.current = animState;
-
-      animState.thinkingTimerId = window.setTimeout(() => {
-        if (activeAnimRef.current !== animState) return;
-        animState.thinkingTimerId = null;
-        activeAnimRef.current = null;
-        setIsThinking(false);
-        soundEffects.playReceive();
-        startTypingReveal(faq.answer, { isFaq: true, faqId: faq.id });
-      }, THINKING_DELAY_MS);
-    },
-    [startTypingReveal]
-  );
-
   const handleFaqClick = useCallback(
     (faq: FaqItem, originEl?: HTMLElement) => {
-      if (isBusy) return;
+      if (inFlightRef.current || isBusy) return;
       soundEffects.playSparkle();
       if (originEl) {
         triggerCrystalBurst(originEl, 'sparkle');
       }
-      startFaqSequence(faq, true);
+
+      const userMsg: ChatMessage = {
+        id: createId(),
+        role: 'user',
+        content: faq.question,
+        isFaq: true,
+        faqId: faq.id,
+      };
+
+      const nextHistory = [...messagesRef.current, userMsg];
+      setMessages(nextHistory);
+      setErrorInfo(null);
+
+      const payload = nextHistory.map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+
+      void sendToGroq(payload, '');
     },
-    [isBusy, startFaqSequence]
+    [isBusy, sendToGroq]
   );
 
   const handleSendMessage = useCallback(
@@ -1010,18 +986,9 @@ export function PortfolioChatbot() {
       if (targetIndex === -1) return;
 
       soundEffects.playSend();
-      const targetMsg = currentMessages[targetIndex];
       const precedingMessages = currentMessages.slice(0, targetIndex);
       setMessages(precedingMessages);
       setErrorInfo(null);
-
-      if (targetMsg.isFaq && targetMsg.faqId) {
-        const matchedFaq = FAQ_ITEMS.find((item) => item.id === targetMsg.faqId);
-        if (matchedFaq) {
-          startFaqSequence(matchedFaq, false);
-          return;
-        }
-      }
 
       const payload = precedingMessages.map((m) => ({
         role: m.role,
@@ -1029,7 +996,7 @@ export function PortfolioChatbot() {
       }));
       void sendToGroq(payload, '');
     },
-    [isBusy, sendToGroq, startFaqSequence]
+    [isBusy, sendToGroq]
   );
 
   const handleRetry = useCallback(() => {
@@ -1177,6 +1144,7 @@ export function PortfolioChatbot() {
           <motion.div
             key="pearl-chatbox-frame"
             ref={chatboxRef}
+            data-pearl-chatbot="true"
             role="complementary"
             aria-label="Pearl AI — Ask Sabari's Assistant"
             initial={{ opacity: 0 }}

@@ -47,8 +47,8 @@ const HIGHLIGHT_CARDS = [
   {
     id: 'projects',
     title: 'Projects',
-    value: 'Coming soon — no completed projects published yet.',
-    accent: 'text-[#FFFFFF]/85',
+    value: 'Pearl AI — AI Assistant (BASIC MODEL – Further Development)',
+    accent: 'text-[#FFFFFF]/95',
     iconTone: 'text-[#EC4186]',
     Icon: RocketIcon,
   },

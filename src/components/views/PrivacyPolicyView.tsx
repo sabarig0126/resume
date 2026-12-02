@@ -65,7 +65,7 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
               </h2>
               <ul className="mt-2 space-y-2.5 text-[#FFFFFF]/85">
                 <li>
-                  <strong className="text-white">Built-in FAQ Responses:</strong> Clicking any of the five built-in FAQ questions is answered locally inside your browser with zero external API transmission.
+                  <strong className="text-white">Dynamic Live Analysis:</strong> Every question—including suggested FAQ prompts and custom messages—analyzes the current live website content via our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>) to generate a real-time reasoned response without relying on cached answers.
                 </li>
                 <li>
                   <strong className="text-white">Custom Chat Prompts:</strong> When you send a custom message in PEARL AI, your active conversation messages are transmitted securely over HTTPS to our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>), which forwards the prompt to the Groq API using server-side credentials.
