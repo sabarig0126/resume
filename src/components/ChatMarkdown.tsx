@@ -156,7 +156,7 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
       nodes.push(
         <code
           key={tokenKey}
-          className="rounded bg-[#081C1D]/85 border border-white/30 px-1.5 py-0.5 font-['ui-monospace',SFMono-Regular,Menlo,Monaco,Consolas,monospace] text-[11.5px] text-[#C8FF00]"
+          className="rounded bg-[#081C1D]/85 border border-white/30 px-1.5 py-0.5 font-['ui-monospace',SFMono-Regular,Menlo,Monaco,Consolas,monospace] text-[13px] text-[#C8FF00]"
         >
           {token.slice(1, -1)}
         </code>
@@ -370,7 +370,7 @@ const CodeBlock = memo(function CodeBlock({ code, lang }: { code: string; lang: 
   return (
     <div className="my-1.5 overflow-hidden rounded-lg border border-white/30 bg-[#081C1D]/92">
       <div className="flex items-center justify-between gap-2 border-b border-white/25 bg-[#081C1D] px-2.5 py-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#C8FF00]">
+        <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#C8FF00]">
           {displayLang}
         </span>
         <button
@@ -378,7 +378,7 @@ const CodeBlock = memo(function CodeBlock({ code, lang }: { code: string; lang: 
           data-sfx="custom"
           onClick={handleCopy}
           aria-label={copied ? 'Copied code' : 'Copy code'}
-          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#FFFFFF]/85 transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
+          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11.5px] font-medium text-[#FFFFFF]/85 transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
         >
           {copied ? (
             <>
@@ -394,7 +394,7 @@ const CodeBlock = memo(function CodeBlock({ code, lang }: { code: string; lang: 
         </button>
       </div>
       <div className="overflow-x-auto p-2.5">
-        <pre className="m-0 font-['ui-monospace',SFMono-Regular,Menlo,Monaco,Consolas,monospace] text-[11.5px] leading-relaxed text-[#FFFFFF] whitespace-pre">
+        <pre className="m-0 font-['ui-monospace',SFMono-Regular,Menlo,Monaco,Consolas,monospace] text-[13px] leading-relaxed text-[#FFFFFF] whitespace-pre">
           <code>
             {tokens
               ? tokens.map((tok, idx) => renderPrismTokenNode(tok, `tok-${idx}`))
@@ -503,7 +503,7 @@ function renderBlocks(lines: string[], keyPrefix: string): ReactNode[] {
           key={`${keyPrefix}-tbl-${blockIdx}`}
           className="my-1.5 w-full overflow-x-auto rounded-lg border border-white/30 bg-[#081C1D]/72"
         >
-          <table className="w-full border-collapse text-[12px]">
+          <table className="w-full border-collapse text-[13.5px]">
             <thead>
               <tr className="border-b border-[#EC4186]/50 bg-[#081C1D]">
                 {Array.from({ length: colCount }, (_, colIdx) => (
@@ -553,10 +553,10 @@ function renderBlocks(lines: string[], keyPrefix: string): ReactNode[] {
       const headingText = headingMatch[2];
       const styleClass =
         level <= 2
-          ? 'text-[14px] font-bold text-white border-b border-white/25 pb-0.5'
+          ? 'text-[15.5px] font-bold text-white border-b border-white/25 pb-0.5'
           : level === 3
-            ? 'text-[13.5px] font-bold text-[#C8FF00]'
-            : 'text-[13px] font-semibold text-[#FFFFFF]/90';
+            ? 'text-[15px] font-bold text-[#C8FF00]'
+            : 'text-[14.5px] font-semibold text-[#FFFFFF]/90';
       blocks.push(
         <div
           key={`${keyPrefix}-h-${blockIdx}`}
@@ -712,7 +712,7 @@ export const ChatMarkdown = memo(function ChatMarkdown({ content }: ChatMarkdown
   }, [content]);
 
   return (
-    <div className="space-y-2 break-words text-[13px] text-[#FFFFFF]">
+    <div className="space-y-2 break-words text-[14.5px] text-[#FFFFFF]">
       {renderedBlocks}
     </div>
   );

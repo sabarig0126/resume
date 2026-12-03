@@ -259,11 +259,11 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
   return (
     <section
       ref={sectionRef}
-      className="mx-auto flex w-full max-w-none flex-1 flex-col overflow-x-clip px-3 pt-3 pb-24 sm:px-4 sm:pt-4 sm:pb-28 lg:max-w-[97%] lg:justify-center lg:px-4 lg:pt-2.5 lg:pb-10"
+      className="mx-auto flex w-full max-w-[96%] flex-1 flex-col overflow-x-clip px-3 pt-3 pb-24 sm:max-w-[94%] sm:px-5 sm:pt-4 sm:pb-28 lg:max-w-[90%] lg:justify-center lg:px-6 lg:pt-3 lg:pb-10 xl:max-w-[min(88%,1520px)]"
     >
       {/* Top Section Header */}
       <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/25 pb-2.5 sm:mb-4 sm:pb-3 lg:mb-2 lg:pb-2">
-        <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
+        <p className="font-kalam text-sm text-[#C8FF00] tabular-nums sm:text-[15px]">
           07 · Official Resume
         </p>
       </div>

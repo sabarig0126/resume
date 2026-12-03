@@ -187,15 +187,15 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
         }
 
         if (isHoveringInteractive) {
-          ringVisualEl.style.borderColor = 'rgba(200, 255, 0, 0.58)';
-          ringVisualEl.style.backgroundColor = 'rgba(200, 255, 0, 0.04)';
+          ringVisualEl.style.borderColor = 'rgba(0, 0, 0, 0.9)';
+          ringVisualEl.style.backgroundColor = 'rgba(0, 0, 0, 0.08)';
           ringVisualEl.style.boxShadow =
-            '0 0 8px rgba(200, 255, 0, 0.16), inset 0 0 4px rgba(255, 255, 255, 0.16)';
+            '0 0 8px rgba(0, 0, 0, 0.3), inset 0 0 4px rgba(0, 0, 0, 0.18)';
         } else {
-          ringVisualEl.style.borderColor = 'rgba(255, 255, 255, 0.44)';
-          ringVisualEl.style.backgroundColor = 'rgba(8, 28, 29, 0.14)';
+          ringVisualEl.style.borderColor = 'rgba(0, 0, 0, 0.68)';
+          ringVisualEl.style.backgroundColor = 'rgba(0, 0, 0, 0.14)';
           ringVisualEl.style.boxShadow =
-            '0 0 6px rgba(236, 65, 134, 0.1), inset 0 0 4px rgba(200, 255, 0, 0.06)';
+            '0 0 6px rgba(0, 0, 0, 0.22), inset 0 0 4px rgba(0, 0, 0, 0.12)';
         }
       }
     };
@@ -550,7 +550,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
           willChange: 'transform, opacity',
           backfaceVisibility: 'hidden',
           background:
-            'radial-gradient(circle, rgba(200, 255, 0, 0.045) 0%, rgba(236, 65, 134, 0.035) 36%, rgba(8, 28, 29, 0.12) 56%, transparent 70%)',
+            'radial-gradient(circle, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.08) 36%, rgba(0, 0, 0, 0.04) 56%, transparent 70%)',
         }}
       />
 
@@ -569,11 +569,11 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       >
         <span
           ref={ringVisualRef}
-          className="block h-full w-full rounded-full border border-white/45 bg-[#081C1D]/15"
+          className="block h-full w-full rounded-full border border-[#000000]/70 bg-[#000000]/15"
         />
       </div>
 
-      {/* Smooth precision glowing Liquid Glass cursor dot */}
+      {/* Smooth precision Liquid Glass cursor dot */}
       <div
         ref={dotRef}
         aria-hidden="true"
@@ -588,7 +588,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       >
         <span
           ref={dotVisualRef}
-          className="block h-full w-full rounded-full bg-gradient-to-br from-[#FFFFFF] via-[#C8FF00] to-[#C8FF00] shadow-[0_0_5px_rgba(200,255,0,0.42)]"
+          className="block h-full w-full rounded-full bg-[#000000] shadow-[0_0_5px_rgba(0,0,0,0.42)]"
         />
       </div>
     </>

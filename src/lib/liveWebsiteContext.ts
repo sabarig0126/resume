@@ -26,9 +26,9 @@ export interface LiveClientContext {
   liveDataDigest: string;
 }
 
-const MAX_VISIBLE_PAGE_CHARS = 2400;
-const MAX_OPEN_MODAL_CHARS = 1000;
-const MAX_DATA_DIGEST_CHARS = 5600;
+const MAX_VISIBLE_PAGE_CHARS = 4000;
+const MAX_OPEN_MODAL_CHARS = 1200;
+const MAX_DATA_DIGEST_CHARS = 6000;
 
 function collapseLines(raw: string, maxChars: number): string {
   const lines = raw
@@ -70,7 +70,7 @@ function extractReadableDomText(root: Element | null, maxChars: number): string 
 
       if (
         parent.closest(
-          '[data-pearl-chatbot="true"], [aria-hidden="true"], .pearl-effects-layer, svg'
+          '[data-pearl-chatbot="true"], [aria-hidden="true"], [hidden], .pearl-effects-layer, svg'
         )
       ) {
         return NodeFilter.FILTER_REJECT;

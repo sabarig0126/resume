@@ -273,7 +273,7 @@ export function Header({
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-[#EC4186]/30 bg-gradient-to-r from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/12 shadow-[0_8px_28px_-10px_rgba(8,28,29,0.82),inset_0_-1px_0_rgba(255,255,255,0.2)] backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-none items-center justify-between gap-3 px-3 py-2.5 sm:gap-6 sm:px-4 sm:py-3.5 lg:max-w-[97%] lg:px-4">
+        <div className="mx-auto flex w-full max-w-[96%] items-center justify-between gap-3 px-3 py-2.5 sm:max-w-[94%] sm:gap-6 sm:px-5 sm:py-3 lg:max-w-[90%] lg:px-6 xl:max-w-[min(88%,1520px)]">
           {/* Left: App Logo & Active Feature Context */}
           <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
             <motion.button
@@ -292,12 +292,13 @@ export function Header({
                 <source srcSet="/assets/portal-logo.webp" type="image/webp" />
                 <img
                   src="/assets/portal-logo.png"
-                  alt="Sabarivasan G portfolio portal emblem"
-                  width={28}
-                  height={28}
+                  alt="Sabarivasan G App Logo"
+                  width={32}
+                  height={32}
+                  loading="eager"
                   decoding="async"
                   draggable={false}
-                  className="header-logo-pulse h-7 w-7 object-contain drop-shadow-[0_0_8px_rgba(200,255,0,0.52)] transition-transform duration-200 group-hover:scale-105"
+                  className="header-logo-pulse h-8 w-8 select-none object-contain drop-shadow-[0_0_8px_rgba(200,255,0,0.45)] transition-transform duration-200 group-hover:scale-105"
                 />
               </picture>
             </motion.button>
@@ -308,7 +309,7 @@ export function Header({
             />
 
             <div className="flex items-center gap-2 min-w-0">
-              <span className="truncate font-kalam text-sm font-semibold tracking-wide text-[#FFFFFF] drop-shadow-[0_1px_4px_rgba(8,28,29,0.75)]">
+              <span className="truncate font-kalam text-[15px] font-semibold tracking-wide text-[#FFFFFF] drop-shadow-[0_1px_4px_rgba(8,28,29,0.75)] sm:text-base">
                 {currentLabel}
               </span>
             </div>
@@ -326,7 +327,7 @@ export function Header({
               onClick={handleOpenMenu}
               aria-expanded={menuOpen}
               aria-controls="top-right-feature-menu"
-              className="touch-press inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-xl border border-white/65 bg-[#C8FF00] px-4 py-2 text-xs font-bold text-[#081C1D] shadow-[0_10px_24px_-6px_rgba(8,28,29,0.72),0_4px_16px_-4px_rgba(200,255,0,0.4),inset_0_1.5px_0_rgba(255,255,255,0.7)] transition-all duration-200 hover:brightness-105 hover:shadow-[0_12px_28px_-6px_rgba(8,28,29,0.78),0_6px_22px_-4px_rgba(200,255,0,0.55)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="touch-press inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-xl border border-white/65 bg-[#C8FF00] px-4 py-2 text-sm font-bold text-[#081C1D] shadow-[0_10px_24px_-6px_rgba(8,28,29,0.72),0_4px_16px_-4px_rgba(200,255,0,0.4),inset_0_1.5px_0_rgba(255,255,255,0.7)] transition-all duration-200 hover:brightness-105 hover:shadow-[0_12px_28px_-6px_rgba(8,28,29,0.78),0_6px_22px_-4px_rgba(200,255,0,0.55)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <MenuGridIcon surface="light" className="h-4.5 w-4.5" />
               <span>Menu</span>
@@ -357,7 +358,7 @@ export function Header({
             />
 
             {/* Aligned Overlay Layer */}
-            <div className="pointer-events-none relative z-10 mx-auto w-full max-w-none px-3 py-2.5 sm:px-4 sm:py-3.5 lg:max-w-[97%] lg:px-4">
+            <div className="pointer-events-none relative z-10 mx-auto w-full max-w-[96%] px-3 py-2.5 sm:max-w-[94%] sm:px-5 sm:py-3 lg:max-w-[90%] lg:px-6 xl:max-w-[min(88%,1520px)]">
               {/* Top-Right Close Button aligned with Header Menu button */}
               <div className="flex justify-end">
                 <motion.button
@@ -371,7 +372,7 @@ export function Header({
                   exit={{ opacity: 0, scale: 0.96 }}
                   whileTap={{ scale: 0.96 }}
                   transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
-                  className="icon-btn-dark-to-light touch-press pointer-events-auto inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-xl border border-[#EC4186]/55 bg-gradient-to-r from-[#081C1D] via-[#081C1D] to-[#EC4186]/32 px-4 py-2 text-xs font-bold text-[#FFFFFF] shadow-[0_10px_24px_-6px_rgba(8,28,29,0.82),inset_0_1.5px_0_rgba(255,255,255,0.52)] transition-all duration-200 hover:from-[#C8FF00] hover:to-[#C8FF00] hover:border-white/75 hover:text-[#081C1D] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+                  className="icon-btn-dark-to-light touch-press pointer-events-auto inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-xl border border-[#EC4186]/55 bg-gradient-to-r from-[#081C1D] via-[#081C1D] to-[#EC4186]/32 px-4 py-2 text-sm font-bold text-[#FFFFFF] shadow-[0_10px_24px_-6px_rgba(8,28,29,0.82),inset_0_1.5px_0_rgba(255,255,255,0.52)] transition-all duration-200 hover:from-[#C8FF00] hover:to-[#C8FF00] hover:border-white/75 hover:text-[#081C1D] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
                 >
                   <CloseIcon surface="dark" className="h-4.5 w-4.5" />
                   <span>Close</span>
@@ -390,7 +391,7 @@ export function Header({
                   className="glass-surface-strong glass-accent-pink pointer-events-auto flex max-h-[calc(100dvh-5rem)] w-full flex-col overflow-hidden rounded-2xl p-2.5 sm:max-w-sm"
                 >
                   <div className="shrink-0 border-b border-white/25 px-3 py-2.5">
-                    <p className="font-caveat text-base font-normal tracking-wide text-[#FEF309]">
+                    <p className="font-caveat text-xl font-normal tracking-wide text-[#FEF309]">
                       Portfolio Sections
                     </p>
                   </div>
@@ -426,7 +427,7 @@ export function Header({
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 <span
-                                  className={`w-5 shrink-0 font-kalam text-xs tabular-nums transition-colors duration-200 ${
+                                  className={`w-6 shrink-0 font-kalam text-sm tabular-nums transition-colors duration-200 ${
                                     isActive
                                       ? 'text-[#C8FF00] font-bold'
                                       : 'text-[#FFFFFF]/75 group-hover:text-[#C8FF00]'
@@ -457,7 +458,7 @@ export function Header({
                                 </span>
 
                                 <div className="min-w-0">
-                                  <div className="truncate font-kalam text-sm font-bold leading-tight text-[#FFFFFF]">
+                                  <div className="truncate font-kalam text-[15px] font-bold leading-tight text-[#FFFFFF] sm:text-base">
                                     {item.label}
                                   </div>
                                 </div>

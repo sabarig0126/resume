@@ -163,28 +163,28 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
               </ProjectImageReveal>
             ) : (
               <div className="flex h-full flex-col justify-between py-2">
-                <div className="flex items-center justify-between border-b border-white/25 pb-4">
-                  <span className="font-kalam text-xs font-semibold text-[#EC4186] tabular-nums">
+                <div className="flex items-baseline justify-between border-b border-white/25 pb-4">
+                  <span className="font-kalam text-sm font-semibold text-[#EC4186] tabular-nums">
                     Record {item.indexNumber}
                   </span>
-                  <span className="font-caveat text-sm font-normal tracking-wide text-[#FEF309]">
+                  <span className="font-caveat text-lg font-normal tracking-wide text-[#FEF309]">
                     {item.category}
                   </span>
                 </div>
 
                 <div className="my-5 sm:my-8">
-                  <p className="font-caveat text-sm font-normal tracking-wide text-[#FEF309]">
+                  <p className="font-caveat text-lg font-normal tracking-wide text-[#FEF309]">
                     {item.organization}
                   </p>
                   <h3 className="mt-2 font-road-rage text-3xl font-normal tracking-wide text-[#FF3B30] sm:text-5xl [text-wrap:balance]">
                     {item.title}
                   </h3>
-                  <p className="mt-4 font-kalam text-sm leading-relaxed text-[#FFFFFF]/88">
+                  <p className="mt-4 font-kalam text-[15.5px] leading-relaxed text-[#FFFFFF]/88 sm:text-base">
                     {item.summary}
                   </p>
                 </div>
 
-                <div className="border-t border-white/25 pt-4 font-kalam text-xs text-[#EC4186] tabular-nums">
+                <div className="border-t border-white/25 pt-4 font-kalam text-sm text-[#EC4186] tabular-nums">
                   {item.specs.credentialOrOutcome} · {item.location}
                 </div>
               </div>
@@ -194,7 +194,7 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
           {/* Right: Structured Details */}
           <div className="flex min-h-0 flex-col justify-between border-t border-white/25 bg-[#081C1D]/88 p-4 sm:p-8 lg:col-span-6 lg:overflow-y-auto lg:border-l lg:border-t-0">
             <div>
-              <div className="flex flex-wrap items-center gap-2 font-kalam text-xs text-[#FFFFFF]/85 lg:pr-12">
+              <div className="flex flex-wrap items-baseline gap-2 font-kalam text-sm text-[#FFFFFF]/85 lg:pr-12">
                 <span className="font-kalam font-bold tabular-nums text-[#EC4186]">
                   {item.indexNumber}
                 </span>
@@ -213,22 +213,22 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
                 {item.title}
               </h2>
 
-              <p className="mt-1 font-kalam text-sm text-[#FFFFFF]/85">
+              <p className="mt-1 font-kalam text-[15.5px] text-[#FFFFFF]/85 sm:text-base">
                 {item.organization} — {item.location}
               </p>
 
-              <p className="mt-6 font-kalam text-sm leading-relaxed text-[#FFFFFF]/95">
+              <p className="mt-6 font-kalam text-[15.5px] leading-relaxed text-[#FFFFFF]/95 sm:text-base">
                 {item.details}
               </p>
 
               {/* Key Highlights */}
               <div className="mt-6 border-t border-white/25 pt-5">
-                <h3 className="font-caveat text-base font-normal tracking-wide text-[#FEF309]">
+                <h3 className="font-caveat text-xl font-normal tracking-wide text-[#FEF309] sm:text-2xl">
                   Key Highlights
                 </h3>
-                <ul className="mt-3 space-y-2 font-kalam text-sm text-[#FFFFFF]">
+                <ul className="mt-3 space-y-2 font-kalam text-[15.5px] text-[#FFFFFF] sm:text-base">
                   {item.highlights.map((hl) => (
-                    <li key={hl} className="flex items-start gap-2.5">
+                    <li key={hl} className="flex items-baseline gap-2.5">
                       <span aria-hidden="true" className="text-[#EC4186]">
                         —
                       </span>
@@ -240,12 +240,12 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
 
               {/* Credential Metadata */}
               <div className="mt-6 border-t border-white/25 pt-5">
-                <h3 className="font-caveat text-base font-normal tracking-wide text-[#FEF309]">
+                <h3 className="font-caveat text-xl font-normal tracking-wide text-[#FEF309] sm:text-2xl">
                   Credential &amp; Context
                 </h3>
-                <dl className="mt-3 grid grid-cols-1 gap-3 font-kalam text-xs sm:grid-cols-2">
+                <dl className="mt-3 grid grid-cols-1 gap-3 font-kalam text-[15px] sm:grid-cols-2 sm:text-base">
                   <div>
-                    <dt className="font-kalam text-[#FFFFFF]/78">
+                    <dt className="font-kalam text-[13px] text-[#FFFFFF]/78 sm:text-sm">
                       Issuer / Institution
                     </dt>
                     <dd className="mt-0.5 font-kalam text-[#FFFFFF]">
@@ -253,19 +253,19 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-kalam text-[#FFFFFF]/78">Focus Area</dt>
+                    <dt className="font-kalam text-[13px] text-[#FFFFFF]/78 sm:text-sm">Focus Area</dt>
                     <dd className="mt-0.5 font-kalam text-[#FFFFFF]">
                       {item.specs.focusArea}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-kalam text-[#FFFFFF]/78">Outcome / Scope</dt>
+                    <dt className="font-kalam text-[13px] text-[#FFFFFF]/78 sm:text-sm">Outcome / Scope</dt>
                     <dd className="mt-0.5 font-kalam font-semibold text-[#C8FF00] tabular-nums">
                       {item.specs.credentialOrOutcome}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-kalam text-[#FFFFFF]/78">Location</dt>
+                    <dt className="font-kalam text-[13px] text-[#FFFFFF]/78 sm:text-sm">Location</dt>
                     <dd className="mt-0.5 font-kalam text-[#FFFFFF]">
                       {item.specs.location}
                     </dd>
@@ -274,7 +274,7 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
               </div>
             </div>
 
-            <div className="mt-8 border-t border-white/25 pt-5 font-kalam text-xs text-[#FFFFFF]/85">
+            <div className="mt-8 border-t border-white/25 pt-5 font-kalam text-sm text-[#FFFFFF]/85">
               <span className="text-[#EC4186]">Portfolio</span> Record
             </div>
           </div>

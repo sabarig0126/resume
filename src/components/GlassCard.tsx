@@ -86,7 +86,7 @@ export function GlassCard({
       )}
 
       {title !== undefined && (
-        <h3 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-[1.65rem]">
+        <h3 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-[1.75rem]">
           {title}
         </h3>
       )}
@@ -95,7 +95,7 @@ export function GlassCard({
         <div
           className={`${
             title !== undefined ? 'mt-2' : ''
-          } font-kalam text-sm leading-relaxed text-[#FFFFFF]/88 sm:text-[15px]`.trim()}
+          } font-kalam text-[15.5px] leading-relaxed text-[#FFFFFF]/90 sm:text-base`.trim()}
         >
           {content}
         </div>

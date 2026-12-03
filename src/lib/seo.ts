@@ -90,13 +90,13 @@ export const FEATURE_SEO_META: Record<FeatureId, FeatureSeoMeta> = {
   privacy: {
     title: 'Privacy Policy — Sabarivasan G | AI & Data Science Portfolio',
     description:
-      'Privacy Policy explaining data handling, direct contact channels, cookie consent preferences, and Luna AI / Groq API chat processing on Sabarivasan G portfolio.',
+      'Privacy Policy explaining data handling, direct contact channels, cookie consent preferences, and Luna🌙 / Groq API chat processing on Sabarivasan G portfolio.',
     path: '/privacy',
   },
   terms: {
     title: 'Terms & Conditions — Sabarivasan G | AI & Data Science Portfolio',
     description:
-      'Terms and Conditions governing use of Sabarivasan G portfolio website, downloadable documents, intellectual property, and the Luna AI conversational assistant.',
+      'Terms and Conditions governing use of Sabarivasan G portfolio website, downloadable documents, intellectual property, and the Luna🌙 conversational assistant.',
     path: '/terms',
   },
   notFound: {

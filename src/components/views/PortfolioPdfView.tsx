@@ -522,10 +522,10 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
   const currentSlideHuman = String(slideIndex + 1).padStart(2, '0');
 
   return (
-    <section className="tv-stage-section mx-auto flex w-full max-w-none flex-1 flex-col justify-between overflow-x-clip px-3 py-2.5 font-kalam sm:px-4 sm:py-3 md:py-3.5 lg:max-w-[97%] lg:px-4">
+    <section className="tv-stage-section mx-auto flex w-full max-w-[96%] flex-1 flex-col justify-between overflow-x-clip px-3 py-3 font-kalam sm:max-w-[94%] sm:px-5 sm:py-4 md:py-4 lg:max-w-[90%] lg:px-6 xl:max-w-[min(88%,1520px)]">
       {/* Compact Outer Header Bar */}
       <div className="tv-utility-bar mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 sm:mb-2.5 sm:gap-3">
-        <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
+        <p className="font-kalam text-sm text-[#C8FF00] tabular-nums sm:text-[15px]">
           08 · Portfolio Presentation
         </p>
       </div>
@@ -691,7 +691,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
 
           {/* Tablet (Portrait & Landscape): Existing Keyboard/Swipe Hint, No Remote */}
           {isTablet && (
-            <p className="mt-2.5 text-center font-kalam text-xs text-[#FFFFFF]/82">
+            <p className="mt-2.5 text-center font-kalam text-sm text-[#FFFFFF]/82">
               {isPortrait
                 ? 'Swipe or Tap Arrows to Navigate'
                 : 'Tap Arrows or Swipe to Navigate'}
@@ -700,7 +700,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
 
           {/* Desktop / Laptop: Subtle Hint Centered Below TV Stand */}
           {isDesktop && (
-            <p className="mt-1.5 text-center font-kalam text-xs text-[#FFFFFF]/82">
+            <p className="mt-1.5 text-center font-kalam text-sm text-[#FFFFFF]/82">
               Left / Right Arrow: Navigate · Keys 0–9: Jump to Slide
             </p>
           )}

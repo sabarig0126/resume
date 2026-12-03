@@ -682,13 +682,13 @@ export function IntroLoader({
             SABARIVASAN G
           </p>
 
-          <p className="font-caveat mt-1 text-sm font-normal tracking-[0.16em] text-[#FEF309] sm:text-base sm:tracking-[0.24em]">
+          <p className="font-caveat mt-1 text-base font-normal tracking-[0.16em] text-[#FEF309] sm:text-xl sm:tracking-[0.24em]">
             portfolio website
           </p>
 
           {/* 25-Segment Synchronized Progress Bar (1% -> 10% -> 50% -> 60% -> 99%) */}
           <div className="mt-6 w-full max-w-[320px] sm:mt-7 sm:max-w-[380px]">
-            <div className="mb-2.5 flex items-center justify-between font-kalam text-[11px] font-bold tracking-[0.2em] sm:text-xs">
+            <div className="mb-2.5 flex items-baseline justify-between font-kalam text-xs font-bold tracking-[0.2em] sm:text-sm">
               <span className="text-[#FFFFFF]/90 uppercase">
                 INITIALIZING...
               </span>

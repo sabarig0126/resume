@@ -235,12 +235,12 @@ const OrganizationCard = memo(function OrganizationCard({
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#EC4186]/55 bg-[#FF3B30]/16 font-road-rage text-2xl font-normal tracking-wider text-[#FF3B30]">
                 {getOrganizationInitials(group.name)}
               </div>
-              <span className="font-kalam text-xs text-[#FFFFFF]/88">{group.name}</span>
+              <span className="font-kalam text-sm text-[#FFFFFF]/88">{group.name}</span>
             </div>
           )}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center rounded-md border border-white/45 bg-[#081C1D]/94 px-2.5 py-1 font-kalam text-[11px] font-bold text-[#C8FF00] tabular-nums shadow-[0_4px_14px_rgba(8,28,29,0.5)]"
+            className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center rounded-md border border-white/45 bg-[#081C1D]/94 px-2.5 py-1 font-kalam text-xs font-bold text-[#C8FF00] tabular-nums shadow-[0_4px_14px_rgba(8,28,29,0.5)] sm:text-[13px]"
           >
             {countLabel}
           </span>
@@ -248,21 +248,21 @@ const OrganizationCard = memo(function OrganizationCard({
 
         <div className="mt-3.5 flex flex-1 flex-col justify-between gap-2.5 px-1 pb-0.5">
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-kalam text-xs font-bold text-[#EC4186] tabular-nums">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-kalam text-sm font-bold text-[#EC4186] tabular-nums">
                 Organization {orderNumber}
               </span>
-              <span className="font-kalam text-[11px] text-[#FFFFFF]/82 tabular-nums">
+              <span className="font-kalam text-[13px] text-[#FFFFFF]/82 tabular-nums sm:text-sm">
                 {totalCount} {totalCount === 1 ? 'Credential' : 'Credentials'}
               </span>
             </div>
-            <h2 className="mt-1 font-caveat text-[1.45rem] leading-snug font-normal tracking-wide text-[#FEF309] transition-colors group-hover:text-white">
+            <h2 className="mt-1 font-caveat text-2xl leading-snug font-normal tracking-wide text-[#FEF309] transition-colors group-hover:text-white sm:text-[1.65rem]">
               {group.name}
             </h2>
           </div>
 
           <div className="flex items-center justify-between gap-2 border-t border-white/25 pt-2.5">
-            <span className="flex items-center gap-2 font-kalam text-xs text-[#FFFFFF]/88 sm:text-[13px]">
+            <span className="flex items-center gap-2 font-kalam text-[13.5px] text-[#FFFFFF]/88 sm:text-sm">
               <Reference3DIcon name="shield" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
               <span>View Certificates</span>
             </span>
@@ -341,17 +341,17 @@ const CertificateCard = memo(function CertificateCard({
 
         <div className="mt-3.5 flex flex-1 flex-col justify-between gap-2.5 px-1 pb-0.5">
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-kalam text-xs font-bold text-[#EC4186] tabular-nums">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-kalam text-sm font-bold text-[#EC4186] tabular-nums">
                 {cert.number}
               </span>
               {cert.issuedDate && (
-                <span className="font-kalam text-[11px] text-[#FFFFFF]/82 tabular-nums">
+                <span className="font-kalam text-[13px] text-[#FFFFFF]/82 tabular-nums sm:text-sm">
                   {cert.issuedDate}
                 </span>
               )}
             </div>
-            <h2 className="mt-1 font-caveat text-[1.35rem] leading-snug font-normal tracking-wide text-[#FEF309] transition-colors group-hover:text-white">
+            <h2 className="mt-1 font-caveat text-[1.5rem] leading-snug font-normal tracking-wide text-[#FEF309] transition-colors group-hover:text-white sm:text-[1.6rem]">
               {cert.title}
             </h2>
           </div>
@@ -363,7 +363,7 @@ const CertificateCard = memo(function CertificateCard({
               aria-hidden="true"
               className="h-4.5 w-4.5 shrink-0"
             />
-            <span className="font-kalam text-xs text-[#FFFFFF]/88 sm:text-[13px]">
+            <span className="font-kalam text-[13.5px] text-[#FFFFFF]/88 sm:text-sm">
               {cert.issuer}
             </span>
           </div>
@@ -522,17 +522,17 @@ export function CertificationsView() {
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-none flex-1 flex-col overflow-x-clip px-3 py-5 sm:px-4 sm:py-7 md:py-8 lg:max-w-[97%] lg:px-4">
+    <section className="mx-auto flex w-full max-w-[96%] flex-1 flex-col overflow-x-clip px-3 py-5 sm:max-w-[94%] sm:px-5 sm:py-7 lg:max-w-[90%] lg:px-6 lg:py-8 xl:max-w-[min(88%,1520px)]">
       <div className="flex shrink-0 flex-col gap-4 border-b border-white/25 pb-4 sm:gap-5 sm:pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
+          <p className="font-kalam text-sm text-[#C8FF00] tabular-nums sm:text-[15px]">
             04 · Certifications &amp; Technical Courses
           </p>
-          <h1 className="mt-1.5 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.2rem] [text-wrap:balance]">
+          <h1 className="mt-1.5 font-road-rage text-[2.4rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem] [text-wrap:balance]">
             <AnimatedCounter value={CERTIFICATES.length} /> verified certificates across{' '}
             <AnimatedCounter value={organizationGroups.length} /> issuing organizations
           </h1>
-          <p className="mt-2 font-kalam text-xs text-[#FFFFFF]/88 sm:text-sm">
+          <p className="mt-2 font-kalam text-sm text-[#FFFFFF]/88 sm:text-[15.5px]">
             {selectedOrgGroup
               ? `Viewing ${selectedOrgGroup.name} · Select any certificate card to inspect full details`
               : `${PROFILE.learningGoal} · Select an issuing organization to view its certificates`}
@@ -544,7 +544,7 @@ export function CertificationsView() {
           noValidate
           className="flex flex-col items-start gap-1.5 sm:items-end"
         >
-          <div className="relative w-full sm:w-72">
+          <div className="relative w-full sm:w-80">
             <SearchLensIcon
               surface="dark"
               tone="silver"
@@ -560,7 +560,7 @@ export function CertificationsView() {
               aria-label="Search certificates by title or organization"
               aria-invalid={filterError ? true : undefined}
               aria-describedby={filterError ? 'cert-filter-error' : undefined}
-              className="min-h-[44px] w-full rounded-xl border border-white/40 bg-[#081C1D]/75 pl-9 pr-9 text-base text-[#FFFFFF] placeholder:text-xs placeholder:text-[#FFFFFF]/65 backdrop-blur-md focus:border-[#C8FF00] focus:outline-none focus:ring-2 focus:ring-[#C8FF00]/35 sm:h-10 sm:min-h-0 sm:pr-8 sm:text-xs [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+              className="min-h-[44px] w-full rounded-xl border border-white/40 bg-[#081C1D]/75 pl-9 pr-9 text-base text-[#FFFFFF] placeholder:text-sm placeholder:text-[#FFFFFF]/65 backdrop-blur-md focus:border-[#C8FF00] focus:outline-none focus:ring-2 focus:ring-[#C8FF00]/35 sm:h-11 sm:min-h-0 sm:pr-8 sm:text-sm [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
             />
             {courseQuery && (
               <button
@@ -580,7 +580,7 @@ export function CertificationsView() {
             <p
               id="cert-filter-error"
               role="alert"
-              className="font-kalam text-xs text-[#C8FF00]"
+              className="font-kalam text-sm text-[#C8FF00]"
             >
               {filterError}
             </p>
@@ -601,20 +601,20 @@ export function CertificationsView() {
               <button
                 type="button"
                 onClick={handleBackToOrganizations}
-                className="touch-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/40 bg-white/18 px-3.5 py-2 font-kalam text-xs font-bold text-[#FFFFFF] transition-colors hover:border-[#C8FF00] hover:bg-[#C8FF00]/20 hover:text-[#C8FF00] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                className="touch-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/40 bg-white/18 px-3.5 py-2 font-kalam text-sm font-bold text-[#FFFFFF] transition-colors hover:border-[#C8FF00] hover:bg-[#C8FF00]/20 hover:text-[#C8FF00] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
               >
                 <ChevronPrevIcon surface="dark" tone="silver" className="h-4.5 w-4.5" aria-hidden="true" />
                 <span>All Organizations</span>
               </button>
 
               <div className="min-w-0">
-                <h2 className="font-caveat text-2xl leading-tight font-normal tracking-wide text-[#FEF309] sm:text-[1.7rem]">
+                <h2 className="font-caveat text-[1.65rem] leading-tight font-normal tracking-wide text-[#FEF309] sm:text-[1.9rem]">
                   {selectedOrgGroup.name}
                 </h2>
               </div>
             </div>
 
-            <span className="font-kalam text-xs font-bold text-[#C8FF00] tabular-nums">
+            <span className="font-kalam text-sm font-bold text-[#C8FF00] tabular-nums">
               {activeCertificates.length}{' '}
               {activeCertificates.length === 1 ? 'Certificate' : 'Certificates'}
               {normalizedQuery ? ' matching filter' : ''}
@@ -636,14 +636,14 @@ export function CertificationsView() {
                     setCourseQuery('');
                     setFilterError(null);
                   }}
-                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-[#C8FF00] px-5 py-2.5 text-xs font-bold text-[#081C1D] shadow-[0_8px_20px_-6px_rgba(8,28,29,0.55)] hover:brightness-105 cursor-pointer"
+                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-[#C8FF00] px-5 py-2.5 text-sm font-bold text-[#081C1D] shadow-[0_8px_20px_-6px_rgba(8,28,29,0.55)] hover:brightness-105 cursor-pointer"
                 >
                   Clear Filter
                 </button>
                 <button
                   type="button"
                   onClick={handleBackToOrganizations}
-                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/40 bg-white/18 px-5 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:border-[#EC4186] hover:bg-[#EC4186]/25 cursor-pointer"
+                  className="touch-press inline-flex min-h-[44px] items-center rounded-xl border border-white/40 bg-white/18 px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:border-[#EC4186] hover:bg-[#EC4186]/25 cursor-pointer"
                 >
                   Back to All Organizations
                 </button>
@@ -677,7 +677,7 @@ export function CertificationsView() {
               setCourseQuery('');
               setFilterError(null);
             }}
-            className="touch-press mt-5 inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-[#C8FF00] px-5 py-2.5 text-xs font-bold text-[#081C1D] shadow-[0_8px_20px_-6px_rgba(8,28,29,0.55)] hover:brightness-105 cursor-pointer"
+            className="touch-press mt-5 inline-flex min-h-[44px] items-center rounded-xl border border-white/65 bg-[#C8FF00] px-5 py-2.5 text-sm font-bold text-[#081C1D] shadow-[0_8px_20px_-6px_rgba(8,28,29,0.55)] hover:brightness-105 cursor-pointer"
           >
             Reset Filter — Show All {organizationGroups.length} Organizations
           </button>
@@ -710,11 +710,11 @@ export function CertificationsView() {
 
           {normalizedQuery && (
             <div className="mt-8 border-t border-white/25 pt-7">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-caveat text-[1.7rem] font-normal tracking-wide text-[#FEF309] sm:text-[2rem]">
                   Matching Certificates
                 </h2>
-                <span className="font-kalam text-xs font-bold text-[#EC4186] tabular-nums">
+                <span className="font-kalam text-sm font-bold text-[#EC4186] tabular-nums">
                   {activeCertificates.length}{' '}
                   {activeCertificates.length === 1 ? 'Certificate' : 'Certificates'}
                 </span>
@@ -758,20 +758,20 @@ export function CertificationsView() {
             >
               <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/25 pb-3 sm:gap-4 sm:pb-3.5">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-kalam text-xs font-bold text-[#EC4186] tabular-nums">
+                  <div className="flex flex-wrap items-baseline gap-2.5">
+                    <span className="font-kalam text-sm font-bold text-[#EC4186] tabular-nums">
                       Certificate {selectedCert.number}
                     </span>
                     {selectedCert.issuedDate && (
-                      <span className="font-kalam text-xs text-[#FFFFFF]/85 tabular-nums">
+                      <span className="font-kalam text-sm text-[#FFFFFF]/85 tabular-nums">
                         · {selectedCert.issuedDate}
                       </span>
                     )}
                   </div>
-                  <h2 className="mt-1 font-caveat text-xl leading-tight font-normal tracking-wide text-[#FEF309] sm:text-3xl">
+                  <h2 className="mt-1 font-caveat text-2xl leading-tight font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                     {selectedCert.title}
                   </h2>
-                  <p className="mt-0.5 flex items-center gap-2 font-kalam text-xs text-[#FFFFFF]/88 sm:text-sm">
+                  <p className="mt-0.5 flex items-center gap-2 font-kalam text-sm text-[#FFFFFF]/88 sm:text-[15.5px]">
                     <Reference3DIcon name="shield" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
                     <span>{selectedCert.issuer}</span>
                   </p>

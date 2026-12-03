@@ -49,12 +49,12 @@ export function ProjectsView({
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-none flex-1 flex-col overflow-x-clip px-3 py-4 sm:px-4 sm:py-6 md:py-6 lg:max-w-[97%] lg:px-4">
+    <section className="mx-auto flex w-full max-w-[96%] flex-1 flex-col overflow-x-clip px-3 py-5 sm:max-w-[94%] sm:px-5 sm:py-7 lg:max-w-[90%] lg:px-6 lg:py-8 xl:max-w-[min(88%,1520px)]">
       <div className="shrink-0 border-b border-white/25 pb-4 sm:pb-5">
-        <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
+        <p className="font-kalam text-sm text-[#C8FF00] tabular-nums sm:text-[15px]">
           06 · Projects
         </p>
-        <h1 className="mt-1.5 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.35rem] [text-wrap:balance]">
+        <h1 className="mt-1.5 font-road-rage text-[2.4rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem] [text-wrap:balance]">
           Projects &amp; Builds
         </h1>
       </div>
@@ -63,7 +63,7 @@ export function ProjectsView({
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-4 flex flex-1 flex-col gap-5 sm:mt-6"
+        className="mt-6 flex flex-1 flex-col gap-6 sm:mt-7"
       >
         <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch lg:gap-5">
           {/* Left Project List Sidebar */}
@@ -72,7 +72,7 @@ export function ProjectsView({
             className="glass-surface glass-accent-lime flex min-w-0 flex-col justify-between rounded-2xl p-4 sm:p-5 lg:col-span-3"
           >
             <div>
-              <p className="border-b border-white/20 pb-2.5 font-caveat text-xl font-normal tracking-wide text-[#FEF309]">
+              <p className="border-b border-white/20 pb-2.5 font-caveat text-2xl font-normal tracking-wide text-[#FEF309]">
                 Project List
               </p>
 
@@ -82,17 +82,17 @@ export function ProjectsView({
                   data-sfx="custom"
                   aria-pressed={selectedProject === 'pearl-ai'}
                   onClick={(e) => handleSelectProject('pearl-ai', e.currentTarget)}
-                  className={`touch-press group flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186] ${
+                  className={`touch-press group flex min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186] ${
                     selectedProject === 'pearl-ai'
                       ? 'border-[#C8FF00] bg-[#C8FF00]/16 text-[#FFFFFF] shadow-[0_0_20px_-6px_rgba(200,255,0,0.42),inset_0_1px_0_rgba(255,255,255,0.4)]'
                       : 'border-white/25 bg-[#081C1D]/60 text-[#FFFFFF]/88 hover:border-[#EC4186]/70 hover:bg-white/10'
                   }`}
                 >
                   <div className="min-w-0">
-                    <span className="block font-kalam text-base font-bold leading-snug tracking-wide text-[#FFFFFF] tabular-nums">
+                    <span className="block font-kalam text-[17px] font-bold leading-snug tracking-wide text-[#FFFFFF] tabular-nums">
                       1. Pearl AI
                     </span>
-                    <span className="mt-0.5 block font-kalam text-xs text-[#C8FF00]">
+                    <span className="mt-0.5 block font-kalam text-[13.5px] text-[#C8FF00] sm:text-sm">
                       AI Assistant · Basic Model
                     </span>
                   </div>
@@ -121,10 +121,10 @@ export function ProjectsView({
                     : 'border-white/20 bg-[#081C1D]/50 text-[#FFFFFF]/85 hover:border-[#EC4186]/65 hover:bg-white/[0.08]'
                 }`}
               >
-                <span className="font-caveat text-xl font-normal leading-tight tracking-wide text-[#FEF309]">
+                <span className="font-caveat text-[1.4rem] font-normal leading-tight tracking-wide text-[#FEF309]">
                   Coming Soon
                 </span>
-                <span className="mt-1 font-kalam text-xs leading-snug text-[#FFFFFF]/82">
+                <span className="mt-1 font-kalam text-[13.5px] leading-snug text-[#FFFFFF]/85 sm:text-sm">
                   Currently building more projects
                 </span>
               </button>
@@ -144,15 +144,15 @@ export function ProjectsView({
                   {/* Left Column: Title, Description, Technology, Status & Launch Button */}
                   <div className="flex min-w-0 flex-col justify-between lg:col-span-7">
                     <div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-kalam">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-kalam">
                         <span className="inline-flex items-center gap-1.5 font-bold text-[#C8FF00] tabular-nums">
-                          <RocketIcon surface="dark" tone="lime" className="h-4 w-4 shrink-0" />
+                          <RocketIcon surface="dark" tone="lime" className="h-4.5 w-4.5 shrink-0" />
                           <span>01 · Featured Project</span>
                         </span>
                         <span aria-hidden="true" className="text-white/40">
                           ·
                         </span>
-                        <span className="text-[#FFFFFF]/85">
+                        <span className="text-[#FFFFFF]/88">
                           Status:{' '}
                           <strong className="font-bold text-[#C8FF00]">
                             BASIC MODEL – Further Development
@@ -160,11 +160,11 @@ export function ProjectsView({
                         </span>
                       </div>
 
-                      <h2 className="mt-4 font-road-rage text-4xl font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem]">
+                      <h2 className="mt-4 font-road-rage text-[2.6rem] font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.6rem]">
                         Pearl AI
                       </h2>
 
-                      <p className="mt-3 max-w-2xl font-kalam text-[15px] leading-relaxed text-[#FFFFFF]/90 sm:mt-4 sm:text-lg">
+                      <p className="mt-3 max-w-2xl font-kalam text-base leading-relaxed text-[#FFFFFF]/90 sm:mt-4 sm:text-lg">
                         Developed a{' '}
                         <strong className="font-bold text-[#C8FF00]">BASIC MODEL</strong>{' '}
                         AI assistant using existing AI APIs.
@@ -173,20 +173,20 @@ export function ProjectsView({
                       {/* Technology & Project Status Metadata Cards */}
                       <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-white/25 pt-5 sm:grid-cols-2 sm:gap-4">
                         <div className="rounded-xl border border-white/25 bg-[#081C1D]/65 p-3.5 sm:p-4">
-                          <dt className="flex items-center gap-2 font-caveat text-lg font-normal tracking-wide text-[#FEF309]">
+                          <dt className="flex items-center gap-2 font-caveat text-xl font-normal tracking-wide text-[#FEF309] sm:text-[1.35rem]">
                             <CpuIcon surface="dark" tone="pink" className="h-4.5 w-4.5 shrink-0" />
                             <span>Technology</span>
                           </dt>
-                          <dd className="mt-1 font-kalam text-sm font-semibold text-[#FFFFFF] sm:text-[15px]">
+                          <dd className="mt-1 font-kalam text-[15.5px] font-semibold text-[#FFFFFF] sm:text-base">
                             TypeScript, AI API Integration
                           </dd>
                         </div>
 
                         <div className="rounded-xl border border-[#EC4186]/40 bg-[#081C1D]/65 p-3.5 sm:p-4">
-                          <dt className="font-caveat text-lg font-normal tracking-wide text-[#FEF309]">
+                          <dt className="font-caveat text-xl font-normal tracking-wide text-[#FEF309] sm:text-[1.35rem]">
                             Project Status
                           </dt>
-                          <dd className="mt-1 font-kalam text-sm font-bold text-[#C8FF00] sm:text-[15px]">
+                          <dd className="mt-1 font-kalam text-[15.5px] font-bold text-[#C8FF00] sm:text-base">
                             BASIC MODEL – Further Development
                           </dd>
                         </div>
@@ -201,7 +201,7 @@ export function ProjectsView({
                         rel="noopener noreferrer"
                         data-sfx="custom"
                         aria-label="Open PEARL AI in a new tab"
-                        className="group/btn touch-press relative inline-flex min-h-[50px] w-full shrink-0 items-center justify-center gap-2.5 overflow-hidden rounded-xl border border-white/75 bg-[#C8FF00] px-7 py-3 font-kalam text-base font-bold tracking-wider text-[#081C1D] shadow-[0_12px_28px_-6px_rgba(8,28,29,0.72),0_0_24px_-4px_rgba(200,255,0,0.45),inset_0_1.5px_0_rgba(255,255,255,0.8)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:border-white hover:brightness-105 hover:shadow-[0_16px_34px_-6px_rgba(8,28,29,0.8),0_0_32px_-2px_rgba(200,255,0,0.65),inset_0_1.5px_0_rgba(255,255,255,0.92)] active:translate-y-0 active:scale-[0.97] whitespace-nowrap sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                        className="group/btn touch-press relative inline-flex min-h-[50px] w-full shrink-0 items-center justify-center gap-2.5 overflow-hidden rounded-xl border border-white/75 bg-[#C8FF00] px-7 py-3 font-kalam text-base font-bold tracking-wider text-[#081C1D] shadow-[0_12px_28px_-6px_rgba(8,28,29,0.72),0_0_24px_-4px_rgba(200,255,0,0.45),inset_0_1.5px_0_rgba(255,255,255,0.8)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:border-white hover:brightness-105 hover:shadow-[0_16px_34px_-6px_rgba(8,28,29,0.8),0_0_32px_-2px_rgba(200,255,0,0.65),inset_0_1.5px_0_rgba(255,255,255,0.92)] active:translate-y-0 active:scale-[0.97] whitespace-nowrap sm:w-auto sm:text-[17px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                       >
                         <span
                           aria-hidden="true"
@@ -222,11 +222,11 @@ export function ProjectsView({
 
                   {/* Right Column: Project Features */}
                   <div className="min-w-0 rounded-2xl border border-white/25 bg-[#081C1D]/62 p-4 shadow-inner sm:p-6 lg:col-span-5">
-                    <div className="flex items-center justify-between gap-2 border-b border-white/25 pb-3">
-                      <h3 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-[1.7rem]">
+                    <div className="flex items-baseline justify-between gap-2 border-b border-white/25 pb-3">
+                      <h3 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-[1.75rem]">
                         Project Features
                       </h3>
-                      <span className="font-kalam text-xs font-bold text-[#EC4186] tabular-nums">
+                      <span className="font-kalam text-sm font-bold text-[#EC4186] tabular-nums">
                         0{PEARL_AI_FEATURES.length} Modules
                       </span>
                     </div>
@@ -235,7 +235,7 @@ export function ProjectsView({
                       {PEARL_AI_FEATURES.map((feature) => (
                         <li
                           key={feature}
-                          className="flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/[0.06] px-3.5 py-2.5 font-kalam text-sm text-[#FFFFFF] transition-colors duration-200 hover:border-[#EC4186]/55 hover:bg-white/[0.1] sm:text-[15px]"
+                          className="flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/[0.06] px-3.5 py-2.5 font-kalam text-[15px] text-[#FFFFFF] transition-colors duration-200 hover:border-[#EC4186]/55 hover:bg-white/[0.1] sm:text-base"
                         >
                           <CheckVerifiedIcon
                             surface="dark"
@@ -252,13 +252,13 @@ export function ProjectsView({
               ) : (
                 <div className="relative z-20 flex flex-1 flex-col justify-between gap-6">
                   <div>
-                    <p className="font-kalam text-xs font-bold text-[#C8FF00] tabular-nums">
+                    <p className="font-kalam text-sm font-bold text-[#C8FF00] tabular-nums">
                       02 · Upcoming Builds · In Development
                     </p>
-                    <h2 className="mt-3 font-road-rage text-4xl font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl">
+                    <h2 className="mt-3 font-road-rage text-[2.6rem] font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl">
                       Coming Soon
                     </h2>
-                    <p className="mt-4 max-w-2xl font-kalam text-[15px] leading-relaxed text-[#FFFFFF]/90 sm:text-lg">
+                    <p className="mt-4 max-w-2xl font-kalam text-base leading-relaxed text-[#FFFFFF]/90 sm:text-lg">
                       Currently building additional{' '}
                       <strong className="font-bold text-[#C8FF00]">
                         AI &amp; Data Science
@@ -273,7 +273,7 @@ export function ProjectsView({
                       type="button"
                       data-sfx="custom"
                       onClick={(e) => handleSelectProject('pearl-ai', e.currentTarget)}
-                      className="touch-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/65 bg-[#C8FF00] px-5 py-2.5 font-kalam text-sm font-bold text-[#081C1D] shadow-[0_8px_22px_-6px_rgba(8,28,29,0.58)] transition-all hover:brightness-105 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                      className="touch-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/65 bg-[#C8FF00] px-5 py-2.5 font-kalam text-[15px] font-bold text-[#081C1D] shadow-[0_8px_22px_-6px_rgba(8,28,29,0.58)] transition-all hover:brightness-105 whitespace-nowrap sm:text-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                     >
                       <span>View 1. Pearl AI</span>
                       <ArrowRightIcon surface="light" className="h-4 w-4" />
@@ -287,7 +287,7 @@ export function ProjectsView({
 
         {/* Bottom Navigation Action Row */}
         <div className="flex flex-col items-stretch justify-between gap-3 border-t border-white/25 pt-4 sm:flex-row sm:flex-wrap sm:items-center">
-          <p className="font-caveat text-xl font-normal tracking-wide text-[#FEF309] sm:text-2xl">
+          <p className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-[1.65rem]">
             Explore My Showcase
           </p>
           <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -297,7 +297,7 @@ export function ProjectsView({
               onPointerEnter={() => prefetchViewChunk('certifications')}
               onFocus={() => prefetchViewChunk('certifications')}
               onClick={() => onNavigateFeature('certifications')}
-              className="touch-press inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/45 bg-white/14 px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] backdrop-blur-md transition-colors hover:border-[#C8FF00] hover:bg-[#C8FF00]/18 hover:text-[#C8FF00] whitespace-nowrap sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+              className="touch-press inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/45 bg-white/14 px-5 py-2.5 text-[15px] font-semibold text-[#FFFFFF] backdrop-blur-md transition-colors hover:border-[#C8FF00] hover:bg-[#C8FF00]/18 hover:text-[#C8FF00] whitespace-nowrap sm:w-auto sm:text-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
             >
               <span>My Certifications</span>
               <ArrowRightIcon surface="dark" tone="lime" className="h-4 w-4" />
@@ -308,7 +308,7 @@ export function ProjectsView({
               onPointerEnter={() => prefetchViewChunk('achievements')}
               onFocus={() => prefetchViewChunk('achievements')}
               onClick={() => onNavigateFeature('achievements')}
-              className="touch-press inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/45 bg-white/14 px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] backdrop-blur-md transition-colors hover:border-[#EC4186] hover:bg-[#EC4186]/25 whitespace-nowrap sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+              className="touch-press inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/45 bg-white/14 px-5 py-2.5 text-[15px] font-semibold text-[#FFFFFF] backdrop-blur-md transition-colors hover:border-[#EC4186] hover:bg-[#EC4186]/25 whitespace-nowrap sm:w-auto sm:text-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
             >
               <span>My Achievements</span>
             </button>

@@ -155,7 +155,7 @@ export function AboutMeHighlightModal({
             <div className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-4 pt-4 pb-4 sm:px-7 sm:pt-5 sm:pb-6">
               {/* Top Utility Row: Quiet Kicker + Close Button */}
               <div className="flex items-center justify-between gap-4">
-                <p className="font-kalam text-xs font-semibold tracking-[0.14em] text-[#C8FF00] uppercase">
+                <p className="font-kalam text-sm font-semibold tracking-[0.14em] text-[#C8FF00] uppercase">
                   Profile Highlight
                 </p>
 
@@ -176,19 +176,16 @@ export function AboutMeHighlightModal({
 
               {/* Hero Identity Row: Enlarged App Logo Left + SABARIVASAN G Right */}
               <div className="mt-3 flex flex-row items-center gap-3.5 border-b border-white/25 pb-4 sm:mt-4 sm:gap-6 sm:pb-6">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/50 bg-gradient-to-br from-[#EC4186]/16 via-[#081C1D]/92 to-[#081C1D]/96 shadow-[0_0_28px_-6px_rgba(200,255,0,0.22),inset_0_1px_0_rgba(255,255,255,0.55)] sm:h-24 sm:w-24 md:h-28 md:w-28">
-                  <picture className="contents">
-                    <source srcSet="/assets/portal-logo.webp" type="image/webp" />
-                    <img
-                      src="/assets/portal-logo.png"
-                      alt="Sabarivasan G geometric portal emblem"
-                      width={84}
-                      height={84}
-                      decoding="async"
-                      draggable={false}
-                      className="h-11 w-11 object-contain drop-shadow-[0_0_14px_rgba(200,255,0,0.45)] sm:h-16 sm:w-16 md:h-20 md:w-20"
-                    />
-                  </picture>
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/50 bg-gradient-to-br from-[#EC4186]/16 via-[#081C1D]/92 to-[#081C1D]/96 shadow-[0_0_28px_-6px_rgba(200,255,0,0.22),inset_0_1px_0_rgba(255,255,255,0.55)] sm:h-24 sm:w-24 md:h-28 md:w-28">
+                  <img
+                    src="/assets/aistudio/image_f02d2107.png"
+                    alt="Sabarivasan G"
+                    width={112}
+                    height={112}
+                    decoding="async"
+                    draggable={false}
+                    className="h-full w-full select-none object-cover object-center"
+                  />
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -198,10 +195,10 @@ export function AboutMeHighlightModal({
                   >
                     SABARIVASAN G
                   </h2>
-                  <p className="mt-1 font-kalam text-[13px] font-bold leading-snug text-[#FFFFFF] sm:mt-1.5 sm:text-base">
+                  <p className="mt-1 font-kalam text-sm font-bold leading-snug text-[#FFFFFF] sm:mt-1.5 sm:text-[17px]">
                     {PROFILE.degree}
                   </p>
-                  <p className="mt-0.5 font-kalam text-xs leading-snug text-[#FFFFFF]/85 sm:text-sm">
+                  <p className="mt-0.5 font-kalam text-[13.5px] leading-snug text-[#FFFFFF]/85 sm:text-[15px]">
                     {PROFILE.college} · {PROFILE.yearLabel}
                   </p>
                 </div>
@@ -214,11 +211,11 @@ export function AboutMeHighlightModal({
               >
                 <h3
                   id="highlight-about-heading"
-                  className="font-caveat text-lg font-normal tracking-wide text-[#FEF309]"
+                  className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309]"
                 >
                   About Me
                 </h3>
-                <p className="mt-1 font-kalam text-sm leading-relaxed text-[#FFFFFF]/95 sm:text-[15px]">
+                <p className="mt-1 font-kalam text-[15.5px] leading-relaxed text-[#FFFFFF]/95 sm:text-base">
                   Second-year B.Tech AI &amp; Data Science student passionate about programming, data, and innovation.
                 </p>
               </section>
@@ -241,12 +238,12 @@ export function AboutMeHighlightModal({
                       </div>
                       <h3
                         id={`highlight-${card.id}-heading`}
-                        className="mt-2 font-caveat text-base font-normal tracking-wide text-[#FEF309]"
+                        className="mt-2 font-caveat text-xl font-normal tracking-wide text-[#FEF309]"
                       >
                         {card.title}
                       </h3>
                       <p
-                        className={`mt-1 font-kalam text-sm leading-snug ${card.accent}`}
+                        className={`mt-1 font-kalam text-[15px] leading-snug sm:text-[15.5px] ${card.accent}`}
                       >
                         {card.value}
                       </p>

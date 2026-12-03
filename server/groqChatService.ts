@@ -19,7 +19,7 @@ export const MAX_HISTORY_CHARS = 3600;
 export const MAX_MESSAGE_LENGTH = 2000;
 export const MAX_BODY_BYTES = 96 * 1024;
 export const GROQ_REQUEST_TIMEOUT_MS = 22000;
-export const GROQ_MAX_TOKENS = 900;
+export const GROQ_MAX_TOKENS = 480;
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 12;
@@ -208,18 +208,18 @@ export function buildTurnLanguageContext(latestUserMessage: string): string {
   const detected = detectTurnLanguage(latestUserMessage);
 
   if (detected === 'tamil') {
-    return '=== TURN LANGUAGE: TAMIL (தமிழ்) ===\nReply 100% in natural Tamil script (தமிழ்) from first word to last—write every heading, degree, and tech term in Tamil script (e.g., சபரி, பி.டெக் செயற்கை நுண்ணறிவு மற்றும் தரவு அறிவியல், பைதான், சி, எஸ்க்யூஎல், டிபிஎம்எஸ், மாங்கோடிபி, மேட்லேப், மைக்ரோசாஃப்ட் எக்ஸெல், ஸ்ரீ ராமகிருஷ்ணா இன்ஸ்டிடியூட் ஆஃப் டெக்னாலஜி, கோயம்புத்தூர்). Zero English words or parentheticals (except raw email/URLs if asked for links). Always write பி.டெக், never பிஎச்.டி.';
+    return '=== TURN LANGUAGE: TAMIL (தமிழ்) ===\nReply 100% in natural Tamil script (தமிழ்) from first word to last—write every heading, degree, and tech term in Tamil script (e.g., சபரி, பி.டெக் செயற்கை நுண்ணறிவு மற்றும் தரவு அறிவியல், பைதான், சி, எஸ்க்யூஎல், டிபிஎம்எஸ், மாங்கோடிபி, மேட்லேப், மைக்ரோசாஃப்ட் எக்ஸெல், ஸ்ரீ ராமகிருஷ்ணா இன்ஸ்டிடியூட் ஆஃப் டெக்னாலஜி, கோயம்புத்தூர்). Zero English words or parentheticals (except raw email/URLs if asked for links). Always write பி.டெக், never பிஎச்.டி. Keep the answer short, sweet, and friendly as Luna.';
   }
 
   if (detected === 'tanglish') {
-    return '=== TURN LANGUAGE: TANGLISH (Tamil + English) ===\nReply in a natural Tamil + English mix written in English letters from start to finish (e.g., "Sabari ippo 2nd year B.Tech AI & Data Science padikkiraaru..."). Never slip into pure English.';
+    return '=== TURN LANGUAGE: TANGLISH (Tamil + English) ===\nReply in a natural Tamil + English mix written in English letters from start to finish (e.g., "Naan nalla irukken! Unakku enna help venum sollu..."). Never slip into pure English. Keep the answer short, sweet, and friendly as Luna.';
   }
 
   if (detected === 'inherit') {
-    return '=== TURN LANGUAGE: INHERIT ===\nMatch the exact language style (Tamil script, English, or Tanglish) of the immediately preceding turn, or English if starting fresh.';
+    return '=== TURN LANGUAGE: INHERIT ===\nMatch the exact language style (Tamil script, English, or Tanglish) of the immediately preceding turn, or English if starting fresh. Keep the answer short, sweet, and friendly as Luna.';
   }
 
-  return '=== TURN LANGUAGE: ENGLISH ===\nReply 100% in clear, natural English from start to finish. Do not mix Tamil or Tanglish words.';
+  return '=== TURN LANGUAGE: ENGLISH ===\nReply 100% in clear, natural English from start to finish. Do not mix Tamil or Tanglish words. Keep the answer short, sweet, direct, and friendly as Luna.';
 }
 
 export function sanitizeMessages(raw: unknown): IncomingChatMessage[] | null {

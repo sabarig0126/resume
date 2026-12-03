@@ -171,7 +171,7 @@ export function DomainArtwork({
       )}
 
       {/* Corner Index Tag */}
-      <div className="absolute left-5 top-4 font-kalam text-xs font-bold text-[#C8FF00] tabular-nums">
+      <div className="absolute left-5 top-4 font-kalam text-sm font-bold text-[#C8FF00] tabular-nums">
         {indexNumber}
       </div>
     </div>

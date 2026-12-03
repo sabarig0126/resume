@@ -79,13 +79,13 @@ export function CookieConsentBanner({
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           className="fixed bottom-[5.25rem] left-3 right-3 z-30 md:bottom-6 md:left-6 md:right-auto md:max-w-[min(28rem,calc(100vw-20rem))]"
         >
-          <div className="glass-surface-strong glass-accent-pink max-h-[calc(100dvh-6.5rem)] overflow-y-auto rounded-2xl border border-white/38 bg-gradient-to-br from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/16 p-4 text-xs text-white shadow-[0_24px_56px_-14px_rgba(8,28,29,0.82),inset_0_1.5px_0_rgba(255,255,255,0.58)] backdrop-blur-2xl sm:p-5">
+          <div className="glass-surface-strong glass-accent-pink max-h-[calc(100dvh-6.5rem)] overflow-y-auto rounded-2xl border border-white/38 bg-gradient-to-br from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/16 p-4 text-sm text-white shadow-[0_24px_56px_-14px_rgba(8,28,29,0.82),inset_0_1.5px_0_rgba(255,255,255,0.58)] backdrop-blur-2xl sm:p-5">
             <div className="flex items-start justify-between gap-2">
-              <p className="font-caveat text-lg font-normal tracking-wide text-[#FEF309]">
+              <p className="font-caveat text-xl font-normal tracking-wide text-[#FEF309]">
                 Cookie &amp; Privacy Choices
               </p>
             </div>
-            <p className="mt-1.5 font-kalam text-[13px] leading-relaxed text-[#FFFFFF]/88">
+            <p className="mt-1.5 font-kalam text-sm leading-relaxed text-[#FFFFFF]/88 sm:text-[14.5px]">
               Essential browser storage keeps your preferences working. Optional analytics stays disabled unless you choose Accept or enable it in Preferences.{' '}
               <button
                 type="button"
@@ -102,11 +102,11 @@ export function CookieConsentBanner({
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="font-bold text-white">Essential Storage</p>
-                    <p className="text-[11.5px] text-[#FFFFFF]/80">
+                    <p className="text-[13px] text-[#FFFFFF]/80">
                       Always active for consent &amp; session security
                     </p>
                   </div>
-                  <span className="rounded-md border border-[#C8FF00]/45 bg-[#C8FF00]/18 px-2 py-0.5 text-[11px] font-bold text-[#C8FF00]">
+                  <span className="rounded-md border border-[#C8FF00]/45 bg-[#C8FF00]/18 px-2 py-0.5 text-xs font-bold text-[#C8FF00]">
                     Active
                   </span>
                 </div>
@@ -116,7 +116,7 @@ export function CookieConsentBanner({
                     <span className="block font-bold text-white">
                       Optional Analytics
                     </span>
-                    <span className="block text-[11.5px] text-[#FFFFFF]/80">
+                    <span className="block text-[13px] text-[#FFFFFF]/80">
                       {isAnalyticsConfigured()
                         ? 'Privacy-conscious page view metrics'
                         : 'Ready when analytics ID is configured'}
@@ -138,7 +138,7 @@ export function CookieConsentBanner({
                 type="button"
                 data-sfx="custom"
                 onClick={handleAcceptAll}
-                className="touch-press inline-flex min-h-[38px] flex-1 items-center justify-center rounded-xl border border-white/65 bg-[#C8FF00] px-3 py-1.5 font-kalam text-xs font-bold text-[#081C1D] shadow-[0_8px_20px_-6px_rgba(8,28,29,0.65),inset_0_1px_0_rgba(255,255,255,0.65)] hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                className="touch-press inline-flex min-h-[38px] flex-1 items-center justify-center rounded-xl border border-white/65 bg-[#C8FF00] px-3 py-1.5 font-kalam text-sm font-bold text-[#081C1D] shadow-[0_8px_20px_-6px_rgba(8,28,29,0.65),inset_0_1px_0_rgba(255,255,255,0.65)] hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
               >
                 Accept
               </button>
@@ -146,7 +146,7 @@ export function CookieConsentBanner({
                 type="button"
                 data-sfx="custom"
                 onClick={handleRejectNonEssential}
-                className="touch-press inline-flex min-h-[38px] flex-1 items-center justify-center rounded-xl border border-white/35 bg-white/12 px-3 py-1.5 font-kalam text-xs font-semibold text-white hover:border-[#EC4186] hover:bg-[#EC4186]/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                className="touch-press inline-flex min-h-[38px] flex-1 items-center justify-center rounded-xl border border-white/35 bg-white/12 px-3 py-1.5 font-kalam text-sm font-semibold text-white hover:border-[#EC4186] hover:bg-[#EC4186]/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
               >
                 Reject
               </button>
@@ -155,7 +155,7 @@ export function CookieConsentBanner({
                   type="button"
                   data-sfx="custom"
                   onClick={handleSavePreferences}
-                  className="touch-press inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[#EC4186]/50 bg-[#EC4186]/28 px-3 py-1.5 font-kalam text-xs font-bold text-white hover:bg-[#EC4186]/42 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                  className="touch-press inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[#EC4186]/50 bg-[#EC4186]/28 px-3 py-1.5 font-kalam text-sm font-bold text-white hover:bg-[#EC4186]/42 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
                   Save
                 </button>
@@ -163,7 +163,7 @@ export function CookieConsentBanner({
                 <button
                   type="button"
                   onClick={() => setShowPrefs(true)}
-                  className="touch-press inline-flex min-h-[38px] items-center justify-center rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 font-kalam text-xs font-semibold text-[#FFFFFF]/88 hover:border-white/50 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                  className="touch-press inline-flex min-h-[38px] items-center justify-center rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 font-kalam text-sm font-semibold text-[#FFFFFF]/88 hover:border-white/50 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
                   Preferences
                 </button>

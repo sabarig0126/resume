@@ -22,21 +22,21 @@ const ALLOWLISTED_VIEW_FILES = [
   { label: 'Projects Page', relPath: 'src/components/views/ProjectsView.tsx', maxLen: 1200 },
   { label: 'Contact Page', relPath: 'src/components/views/ContactView.tsx', maxLen: 850 },
   { label: 'Education Page', relPath: 'src/components/views/EducationView.tsx', maxLen: 850 },
-  { label: 'Overview Page', relPath: 'src/components/views/OverviewView.tsx', maxLen: 650 },
-  { label: 'About Me Highlight Modal', relPath: 'src/components/AboutMeHighlightModal.tsx', maxLen: 650 },
-  { label: 'Achievements Page', relPath: 'src/components/views/AchievementsView.tsx', maxLen: 450 },
-  { label: 'Skills Page', relPath: 'src/components/views/SkillsView.tsx', maxLen: 350 },
-  { label: 'Certifications Page', relPath: 'src/components/views/CertificationsView.tsx', maxLen: 260 },
-  { label: 'Resume Page', relPath: 'src/components/views/ResumeView.tsx', maxLen: 600 },
-  { label: 'Portfolio Presentation Page', relPath: 'src/components/views/PortfolioPdfView.tsx', maxLen: 350 },
+  { label: 'Overview Page', relPath: 'src/components/views/OverviewView.tsx', maxLen: 900 },
+  { label: 'About Me Highlight Modal', relPath: 'src/components/AboutMeHighlightModal.tsx', maxLen: 700 },
+  { label: 'Achievements Page', relPath: 'src/components/views/AchievementsView.tsx', maxLen: 800 },
+  { label: 'Skills Page', relPath: 'src/components/views/SkillsView.tsx', maxLen: 600 },
+  { label: 'Certifications Page', relPath: 'src/components/views/CertificationsView.tsx', maxLen: 600 },
+  { label: 'Resume Page', relPath: 'src/components/views/ResumeView.tsx', maxLen: 650 },
+  { label: 'Portfolio Presentation Page', relPath: 'src/components/views/PortfolioPdfView.tsx', maxLen: 400 },
   { label: 'Navigation Menu', relPath: 'src/components/Header.tsx', maxLen: 260 },
   { label: 'Footer Links', relPath: 'src/components/SiteFooter.tsx', maxLen: 300 },
   { label: 'Privacy Policy Page', relPath: 'src/components/views/PrivacyPolicyView.tsx', maxLen: 450 },
   { label: 'Terms Page', relPath: 'src/components/views/TermsView.tsx', maxLen: 400 },
 ] as const;
 
-const MAX_CLIENT_FIELD_CHARS = 5600;
-const MAX_TOTAL_SNAPSHOT_CHARS = 12800;
+const MAX_CLIENT_FIELD_CHARS = 6000;
+const MAX_TOTAL_SNAPSHOT_CHARS = 17000;
 
 const TECHNICAL_NOISE_TOKENS = new Set([
   'dark',
@@ -121,8 +121,8 @@ export function sanitizeClientLiveContext(raw: unknown): SanitizedClientLiveCont
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
 
-  const visiblePageText = cleanUntrustedText(obj.visiblePageText, 2400);
-  const openModalText = cleanUntrustedText(obj.openModalText, 1000);
+  const visiblePageText = cleanUntrustedText(obj.visiblePageText, 4000);
+  const openModalText = cleanUntrustedText(obj.openModalText, 1200);
   const liveDataDigest = cleanUntrustedText(obj.liveDataDigest, MAX_CLIENT_FIELD_CHARS);
 
   if (!visiblePageText && !liveDataDigest) {
@@ -309,6 +309,12 @@ function extractLiveDataFilesFromDisk(): string {
     }
 
     // Proof metrics
+    const parsedCertCount = Number(
+      projectsSrc.match(/VERIFIED_CERTIFICATES_COUNT\s*=\s*(\d+)/)?.[1] ?? ''
+    );
+    const parsedIssuerCount = Number(
+      projectsSrc.match(/VERIFIED_ISSUER_COUNT\s*=\s*(\d+)/)?.[1] ?? ''
+    );
     const metricsBlock = projectsSrc.match(/export const PROOF_METRICS[^=]*=\s*\[([\s\S]*?)\n\];/)?.[1];
     if (metricsBlock) {
       const metricItems = metricsBlock.split(/\{(?=\s*value:)/).slice(1);
@@ -317,15 +323,23 @@ function extractLiveDataFilesFromDisk(): string {
         const label = extractConstStringValue(m, 'label');
         const valMatch = m.match(/value:\s*(?:'([^']+)'|String\((\w+)\))/);
         let value = valMatch?.[1] ?? valMatch?.[2] ?? '';
-        if (value === 'VERIFIED_CERTIFICATES_COUNT') {
-          value = projectsSrc.match(/VERIFIED_CERTIFICATES_COUNT\s*=\s*(\d+)/)?.[1] ?? value;
+        if (value === 'VERIFIED_CERTIFICATES_COUNT' && Number.isFinite(parsedCertCount) && parsedCertCount > 0) {
+          value = String(parsedCertCount);
         }
         const ctxMatch = m.match(/context:\s*(?:'((?:\\.|[^'\\])*)'|`([^`]+)`)?/);
         const rawCtx = ctxMatch?.[1] ?? ctxMatch?.[2] ?? '';
+        const courseCountStr =
+          Number.isFinite(parsedCertCount) && parsedCertCount > 2
+            ? String(parsedCertCount - 2)
+            : '';
+        const issuerCountStr =
+          Number.isFinite(parsedIssuerCount) && parsedIssuerCount > 0
+            ? String(parsedIssuerCount)
+            : '';
         const ctx = decodeHtmlEntities(
           rawCtx
-            .replace(/\$\{VERIFIED_CERTIFICATES_COUNT\s*-\s*2\}/g, '34')
-            .replace(/\$\{VERIFIED_ISSUER_COUNT\}/g, '9')
+            .replace(/\$\{VERIFIED_CERTIFICATES_COUNT\s*-\s*2\}/g, courseCountStr)
+            .replace(/\$\{VERIFIED_ISSUER_COUNT\}/g, issuerCountStr)
         );
         if (label) {
           parsedMetrics.push(`${label}: ${value}${ctx ? ` (${ctx})` : ''}`);

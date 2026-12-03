@@ -9,15 +9,15 @@ interface TermsViewProps {
 
 export function TermsView({ onNavigateFeature }: TermsViewProps) {
   return (
-    <section className="mx-auto flex w-full max-w-none flex-1 flex-col overflow-x-clip px-3 py-5 sm:px-4 sm:py-7 md:py-8 lg:max-w-[97%] lg:px-4">
+    <section className="mx-auto flex w-full max-w-[96%] flex-1 flex-col overflow-x-clip px-3 py-5 sm:max-w-[94%] sm:px-5 sm:py-7 lg:max-w-[90%] lg:px-6 lg:py-8 xl:max-w-[min(88%,1520px)]">
       <div className="shrink-0 border-b border-white/25 pb-4 sm:pb-5">
-        <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
+        <p className="font-kalam text-sm text-[#C8FF00] tabular-nums sm:text-[15px]">
           Legal · Terms &amp; Conditions
         </p>
-        <h1 className="mt-1.5 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.2rem]">
+        <h1 className="mt-1.5 font-road-rage text-[2.4rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem]">
           Terms &amp; Conditions
         </h1>
-        <p className="mt-1.5 font-kalam text-sm text-[#FFFFFF]/85 sm:text-base">
+        <p className="mt-1.5 font-kalam text-[15px] text-[#FFFFFF]/85 sm:text-[17px]">
           Effective Date: November 26, 2026 · Portfolio of {PROFILE.name}
         </p>
       </div>
@@ -29,7 +29,7 @@ export function TermsView({ onNavigateFeature }: TermsViewProps) {
         className="mt-6 space-y-6 sm:mt-8"
       >
         <GlassCard strong accent="lime" className="rounded-2xl p-6 sm:p-8 lg:p-10">
-          <div className="space-y-7 font-kalam text-sm leading-relaxed text-[#FFFFFF] sm:text-[15.5px]">
+          <div className="space-y-7 font-kalam text-base leading-relaxed text-[#FFFFFF] sm:text-[17px]">
             <section>
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                 1. Acceptance of Terms
@@ -50,11 +50,11 @@ export function TermsView({ onNavigateFeature }: TermsViewProps) {
 
             <section className="border-t border-white/25 pt-6">
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
-                3. Use of Luna AI Assistant
+                3. Use of Luna🌙 Assistant
               </h2>
               <ul className="mt-2 space-y-2.5 text-[#FFFFFF]/85">
                 <li>
-                  <strong className="text-white">Informational Purpose:</strong> Luna AI is provided to help visitors explore Sabari&apos;s academic profile and ask general technical questions. While answers are grounded in verified portfolio details, AI-generated responses may occasionally be incomplete.
+                  <strong className="text-white">Informational Purpose:</strong> Luna🌙 is provided to help visitors explore Sabari&apos;s academic profile and ask general technical questions. While answers are grounded in verified portfolio details, AI-generated responses may occasionally be incomplete.
                 </li>
                 <li>
                   <strong className="text-white">Acceptable Conduct:</strong> Automated scraping, spam flooding, prompt injection abuse, or attempts to bypass server rate limits on <code className="text-[#C8FF00]">/api/chat</code> are prohibited and may be blocked automatically.

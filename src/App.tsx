@@ -116,24 +116,24 @@ class LazyErrorBoundary extends Component<
       }
       return (
         <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-          <p className="font-kalam text-base text-[#FFFFFF]">
+          <p className="font-kalam text-lg text-[#FFFFFF]">
             This section took a moment to load.
           </p>
-          <p className="mt-2 text-sm text-[#FFFFFF]/85">
+          <p className="mt-2 text-[15px] text-[#FFFFFF]/85">
             Please retry or refresh the page to load the latest view.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => this.setState({ hasError: false })}
-              className="touch-press inline-flex min-h-[42px] items-center justify-center rounded-xl border border-white/45 bg-[#C8FF00] px-5 py-2 text-sm font-bold text-[#081C1D] shadow-[0_10px_24px_-8px_rgba(8,28,29,0.65),inset_0_1px_0_rgba(255,255,255,0.65)] cursor-pointer"
+              className="touch-press inline-flex min-h-[42px] items-center justify-center rounded-xl border border-white/45 bg-[#C8FF00] px-5 py-2 text-[15px] font-bold text-[#081C1D] shadow-[0_10px_24px_-8px_rgba(8,28,29,0.65),inset_0_1px_0_rgba(255,255,255,0.65)] cursor-pointer"
             >
               Retry
             </button>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="touch-press inline-flex min-h-[42px] items-center justify-center rounded-xl border border-white/40 bg-white/18 px-5 py-2 text-sm font-semibold text-[#FFFFFF] backdrop-blur-md hover:bg-white/28 cursor-pointer"
+              className="touch-press inline-flex min-h-[42px] items-center justify-center rounded-xl border border-white/40 bg-white/18 px-5 py-2 text-[15px] font-semibold text-[#FFFFFF] backdrop-blur-md hover:bg-white/28 cursor-pointer"
             >
               Refresh Page
             </button>

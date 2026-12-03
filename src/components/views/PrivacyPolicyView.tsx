@@ -10,15 +10,15 @@ interface PrivacyPolicyViewProps {
 
 export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps) {
   return (
-    <section className="mx-auto flex w-full max-w-none flex-1 flex-col overflow-x-clip px-3 py-5 sm:px-4 sm:py-7 md:py-8 lg:max-w-[97%] lg:px-4">
+    <section className="mx-auto flex w-full max-w-[96%] flex-1 flex-col overflow-x-clip px-3 py-5 sm:max-w-[94%] sm:px-5 sm:py-7 lg:max-w-[90%] lg:px-6 lg:py-8 xl:max-w-[min(88%,1520px)]">
       <div className="shrink-0 border-b border-white/25 pb-4 sm:pb-5">
-        <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
+        <p className="font-kalam text-sm text-[#C8FF00] tabular-nums sm:text-[15px]">
           Legal · Privacy Policy
         </p>
-        <h1 className="mt-1.5 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.2rem]">
+        <h1 className="mt-1.5 font-road-rage text-[2.4rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem]">
           Privacy Policy
         </h1>
-        <p className="mt-1.5 font-kalam text-sm text-[#FFFFFF]/85 sm:text-base">
+        <p className="mt-1.5 font-kalam text-[15px] text-[#FFFFFF]/85 sm:text-[17px]">
           Effective Date: November 26, 2026 · Owner: {PROFILE.name} ({PROFILE.location})
         </p>
       </div>
@@ -30,13 +30,13 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
         className="mt-6 space-y-6 sm:mt-8"
       >
         <GlassCard strong accent="pink" className="rounded-2xl p-6 sm:p-8 lg:p-10">
-          <div className="space-y-7 font-kalam text-sm leading-relaxed text-[#FFFFFF] sm:text-[15.5px]">
+          <div className="space-y-7 font-kalam text-base leading-relaxed text-[#FFFFFF] sm:text-[17px]">
             <section>
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
                 1. Overview &amp; Scope
               </h2>
               <p className="mt-2 text-[#FFFFFF]/85">
-                This Privacy Policy explains how personal and technical data is handled when you browse the portfolio website of {PROFILE.name}, view resume or portfolio documents, use direct contact links, or interact with Luna AI.
+                This Privacy Policy explains how personal and technical data is handled when you browse the portfolio website of {PROFILE.name}, view resume or portfolio documents, use direct contact links, or interact with Luna🌙.
               </p>
             </section>
 
@@ -61,14 +61,14 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
 
             <section className="border-t border-white/25 pt-6">
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
-                3. Luna AI &amp; Groq Data Processing
+                3. Luna🌙 &amp; Groq Data Processing
               </h2>
               <ul className="mt-2 space-y-2.5 text-[#FFFFFF]/85">
                 <li>
                   <strong className="text-white">Dynamic Live Analysis:</strong> Every question—including suggested FAQ prompts and custom messages—analyzes the current live website content via our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>) to generate a real-time reasoned response without relying on cached answers.
                 </li>
                 <li>
-                  <strong className="text-white">Custom Chat Prompts:</strong> When you send a custom message in Luna AI, your active conversation messages are transmitted securely over HTTPS to our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>), which forwards the prompt to the Groq API using server-side credentials.
+                  <strong className="text-white">Custom Chat Prompts:</strong> When you send a custom message in Luna🌙, your active conversation messages are transmitted securely over HTTPS to our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>), which forwards the prompt to the Groq API using server-side credentials.
                 </li>
                 <li>
                   <strong className="text-white">No Persistent Chat Database:</strong> Conversation history stays only in your browser&apos;s temporary memory for the active session and is erased when you click Clear Chat or reload the page. Temporary server IP rate-limit counters are held briefly in memory solely for automated spam and abuse protection.

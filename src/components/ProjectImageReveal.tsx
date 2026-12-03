@@ -77,12 +77,12 @@ export function ProjectImageReveal({
       {(overlayTitle || overlaySubtitle) && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#081C1D]/95 via-[#081C1D]/72 to-transparent px-4 py-3">
           {overlayTitle && (
-            <p className="font-caveat text-sm font-normal tracking-wide text-[#FEF309] truncate">
+            <p className="font-caveat text-base font-normal tracking-wide text-[#FEF309] truncate">
               {overlayTitle}
             </p>
           )}
           {overlaySubtitle && (
-            <p className="font-kalam text-[11px] text-[#FFFFFF]/88 truncate">
+            <p className="font-kalam text-xs text-[#FFFFFF]/88 truncate">
               {overlaySubtitle}
             </p>
           )}

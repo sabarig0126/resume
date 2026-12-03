@@ -55,7 +55,7 @@ interface ChatPosition {
 }
 
 const WELCOME_MESSAGE =
-  "Hey! I'm Luna AI, created by Sabari. Ask me anything about Sabari's live portfolio, projects, skills, certifications, education, or today's date & current time.";
+  "Hey! I'm Luna🌙, Sabari's friend. Ask me anything about this website, tech, or just chat!";
 
 const VIEWPORT_MARGIN = 12;
 
@@ -128,13 +128,13 @@ const ChatLauncher = memo(function ChatLauncher({
     >
       <span className="glass-surface glass-interactive inline-flex max-w-full items-center gap-2 rounded-full border border-white/45 bg-gradient-to-r from-[#081C1D]/95 via-[#081C1D]/90 to-[#EC4186]/16 py-1.5 pl-1.5 pr-3.5 text-left shadow-[0_14px_34px_-8px_rgba(8,28,29,0.58),0_0_24px_-6px_rgba(236,65,134,0.22)] backdrop-blur-xl hover:border-[#C8FF00]/75 sm:gap-3 sm:pl-2 sm:pr-5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/65 bg-[#081C1D]/92 shadow-[0_0_14px_-2px_rgba(200,255,0,0.4)] sm:h-11 sm:w-11">
-          <RobotMascot className="h-full w-full scale-105" />
+          <RobotMascot className="h-full w-full" />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-sm font-bold leading-tight text-[#C8FF00] sm:text-base">
+          <span className="block truncate text-[15px] font-bold leading-tight text-[#C8FF00] sm:text-[17px]">
             Ask Sabari&apos;s Assistant
           </span>
-          <span className="block truncate text-[11px] italic leading-tight text-[#FFFFFF]/88 sm:text-xs">
+          <span className="block truncate text-xs italic leading-tight text-[#FFFFFF]/88 sm:text-[13px]">
             FAQ &amp; AI Chat
           </span>
         </span>
@@ -172,7 +172,7 @@ const FaqSection = memo(function FaqSection({
                   data-sfx="custom"
                   disabled={isBusy}
                   onClick={(e) => onFaqClick(faq, e.currentTarget)}
-                  className="group flex w-full items-center justify-between gap-2.5 rounded-lg border border-white/25 bg-[#081C1D]/62 px-3 py-2 text-left text-[12.5px] font-medium text-white transition-all hover:border-[#C8FF00]/65 hover:bg-[#EC4186]/16 hover:text-white disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                  className="group flex w-full items-center justify-between gap-2.5 rounded-lg border border-white/25 bg-[#081C1D]/62 px-3 py-2 text-left text-sm font-medium text-white transition-all hover:border-[#C8FF00]/65 hover:bg-[#EC4186]/16 hover:text-white disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
                   <span className="min-w-0 flex-1 break-words leading-snug">{faq.question}</span>
                   <ChevronNextIcon surface="dark" tone="silver" className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -223,7 +223,7 @@ const ChatMessageBubble = memo(function ChatMessageBubble({
         transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
         className="flex justify-end"
       >
-        <div className="max-w-[86%] overflow-hidden rounded-2xl rounded-tr-sm border border-[#EC4186]/48 bg-gradient-to-br from-[#081C1D]/95 via-[#081C1D]/90 to-[#EC4186]/38 px-3.5 py-2.5 text-[13px] font-medium text-[#FFFFFF] shadow-[0_6px_18px_-8px_rgba(8,28,29,0.45)]">
+        <div className="max-w-[86%] overflow-hidden rounded-2xl rounded-tr-sm border border-[#EC4186]/48 bg-gradient-to-br from-[#081C1D]/95 via-[#081C1D]/90 to-[#EC4186]/38 px-3.5 py-2.5 text-[14.5px] font-medium text-[#FFFFFF] shadow-[0_6px_18px_-8px_rgba(8,28,29,0.45)]">
           <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed">
             {msg.content}
           </p>
@@ -240,7 +240,7 @@ const ChatMessageBubble = memo(function ChatMessageBubble({
       className="flex items-start gap-2.5 pr-2"
     >
       <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#081C1D]/92 shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
-        <RobotMascot className="h-full w-full scale-105" />
+        <RobotMascot className="h-full w-full" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="overflow-hidden rounded-2xl rounded-tl-sm border border-white/30 bg-[#081C1D]/82 px-3.5 py-2.5 text-[#FFFFFF] shadow-[0_8px_22px_-10px_rgba(8,28,29,0.48),inset_0_1px_0_rgba(255,255,255,0.22)] break-words [overflow-wrap:anywhere]">
@@ -261,7 +261,7 @@ const ChatMessageBubble = memo(function ChatMessageBubble({
                 data-sfx="custom"
                 onClick={handleCopy}
                 aria-label={copied ? 'Response copied' : 'Copy response'}
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[#FFFFFF]/82 transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#FFFFFF]/82 transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
               >
                 {copied ? (
                   <>
@@ -283,7 +283,7 @@ const ChatMessageBubble = memo(function ChatMessageBubble({
                   disabled={isBusy}
                   onClick={() => onRegenerate(msg.id)}
                   aria-label="Regenerate response"
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[#FFFFFF]/82 transition-colors hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#FFFFFF]/82 transition-colors hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
                 >
                   <RefreshLoopIcon surface="dark" tone="silver" className="h-3.5 w-3.5" />
                   <span>Regenerate</span>
@@ -412,12 +412,12 @@ const ChatInputForm = memo(function ChatInputForm({
             syncTextareaHeight();
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Ask Luna AI anything..."
-          aria-label="Ask Luna AI anything"
+          placeholder="Ask Luna🌙 anything..."
+          aria-label="Ask Luna🌙 anything"
           aria-invalid={validationError ? true : undefined}
           aria-describedby={validationError ? 'chat-validation-error' : undefined}
           maxLength={2001}
-          className="no-scrollbar max-h-24 min-h-[36px] w-full min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] leading-[20px] text-white placeholder:text-[#FFFFFF]/65 focus:outline-none sm:text-[13px] sm:leading-[20px]"
+          className="no-scrollbar max-h-24 min-h-[36px] w-full min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] leading-[22px] text-white placeholder:text-[#FFFFFF]/65 focus:outline-none sm:text-[14.5px] sm:leading-[22px]"
         />
 
         {isBusy ? (
@@ -447,12 +447,12 @@ const ChatInputForm = memo(function ChatInputForm({
         <p
           id="chat-validation-error"
           role="alert"
-          className="mt-1.5 px-1 text-[11.5px] font-medium text-[#C8FF00]"
+          className="mt-1.5 px-1 text-xs font-medium text-[#C8FF00]"
         >
           {validationError}
         </p>
       ) : (
-        <p className="mt-1 hidden px-1 text-[10.5px] text-[#FFFFFF]/75 sm:block">
+        <p className="mt-1 hidden px-1 text-xs text-[#FFFFFF]/75 sm:block">
           Enter to send · Shift+Enter for new line
         </p>
       )}
@@ -906,7 +906,7 @@ export function PortfolioChatbot() {
         }
         setErrorInfo({
           message:
-            'Network error while contacting Luna AI. Please check your connection and retry.',
+            'Network error while contacting Luna🌙. Please check your connection and retry.',
           retryPayload: payloadMessages,
           honeypot,
         });
@@ -1146,7 +1146,7 @@ export function PortfolioChatbot() {
             ref={chatboxRef}
             data-pearl-chatbot="true"
             role="complementary"
-            aria-label="Luna AI — Ask Sabari's Assistant"
+            aria-label="Luna🌙 — Ask Sabari's Assistant"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -1175,13 +1175,13 @@ export function PortfolioChatbot() {
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#081C1D]/92 shadow-[0_0_12px_-2px_rgba(200,255,0,0.4)]">
-                    <RobotMascot className="h-full w-full scale-105" />
+                    <RobotMascot className="h-full w-full" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="truncate font-sans text-sm font-bold leading-tight tracking-normal text-[#C8FF00]">
-                      Luna AI
+                    <h2 className="truncate font-sans text-[15.5px] font-bold leading-tight tracking-normal text-[#C8FF00]">
+                      Luna🌙
                     </h2>
-                    <p className="truncate text-[11px] leading-tight text-[#FFFFFF]/85">
+                    <p className="truncate text-xs leading-tight text-[#FFFFFF]/85">
                       Sabari&apos;s Assistant · Drag header to move
                     </p>
                   </div>
@@ -1214,7 +1214,7 @@ export function PortfolioChatbot() {
 
               {/* Top FAQ Section Bar with Rotating Chevron Toggle */}
               <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/25 bg-[#081C1D]/88 px-3.5 py-2">
-                <p className="text-[11.5px] font-bold tracking-wide text-[#C8FF00]">
+                <p className="text-[13px] font-bold tracking-wide text-[#C8FF00]">
                   Frequently Asked Questions
                 </p>
                 <button
@@ -1241,7 +1241,7 @@ export function PortfolioChatbot() {
                 ref={scrollContainerRef}
                 tabIndex={0}
                 aria-label="Chat messages and FAQ"
-                className="no-scrollbar min-h-0 flex-1 space-y-3.5 overflow-x-hidden overflow-y-auto overscroll-contain px-3.5 py-3.5 text-[13px] focus:outline-none"
+                className="no-scrollbar min-h-0 flex-1 space-y-3.5 overflow-x-hidden overflow-y-auto overscroll-contain px-3.5 py-3.5 text-[14.5px] focus:outline-none"
               >
                 {/* Frequently Asked Questions (5 Original Local FAQ Items) */}
                 <FaqSection
@@ -1253,7 +1253,7 @@ export function PortfolioChatbot() {
                 {/* Friendly Welcome Message Bubble */}
                 <div className="flex items-start gap-2.5 pr-2">
                   <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#081C1D]/92 shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
-                    <RobotMascot className="h-full w-full scale-105" />
+                    <RobotMascot className="h-full w-full" />
                   </div>
                   <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-white/30 bg-[#081C1D]/82 px-3.5 py-2.5 text-[#FFFFFF] shadow-[0_8px_22px_-10px_rgba(8,28,29,0.48),inset_0_1px_0_rgba(255,255,255,0.22)]">
                     <p className="break-words leading-relaxed">{WELCOME_MESSAGE}</p>
@@ -1279,7 +1279,7 @@ export function PortfolioChatbot() {
                     className="flex items-start gap-2.5"
                   >
                     <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#081C1D]/92 shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
-                      <RobotMascot className="h-full w-full scale-105" />
+                      <RobotMascot className="h-full w-full" />
                     </div>
                     <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tl-sm border border-white/30 bg-[#081C1D]/82 px-3.5 py-2.5 text-white shadow-sm">
                       <span className="flex items-center gap-1" aria-hidden="true">
@@ -1287,7 +1287,7 @@ export function PortfolioChatbot() {
                         <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#EC4186] [animation-delay:-0.13s]" />
                         <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#FFFFFF]" />
                       </span>
-                      <span className="text-xs font-medium text-[#C8FF00]">
+                      <span className="text-[13.5px] font-medium text-[#C8FF00]">
                         Thinking...
                       </span>
                     </div>
@@ -1298,7 +1298,7 @@ export function PortfolioChatbot() {
                 {errorInfo && !isBusy && (
                   <div
                     role="alert"
-                    className="rounded-xl border border-[#EC4186]/60 bg-[#081C1D]/88 px-3.5 py-2.5 text-xs text-[#C8FF00] shadow-sm"
+                    className="rounded-xl border border-[#EC4186]/60 bg-[#081C1D]/88 px-3.5 py-2.5 text-[13.5px] text-[#C8FF00] shadow-sm"
                   >
                     <div className="flex items-start gap-2">
                       <AlertCircleIcon surface="dark" tone="pink" className="mt-0.5 h-4.5 w-4.5 shrink-0" />
@@ -1309,7 +1309,7 @@ export function PortfolioChatbot() {
                         type="button"
                         data-sfx="custom"
                         onClick={handleRetry}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/55 bg-[#C8FF00] px-2.5 py-1 text-[11.5px] font-semibold text-[#081C1D] transition-all hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/55 bg-[#C8FF00] px-2.5 py-1 text-xs font-semibold text-[#081C1D] transition-all hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                       >
                         <RefreshLoopIcon surface="light" className="h-3.5 w-3.5" />
                         <span>Retry</span>
@@ -1321,7 +1321,7 @@ export function PortfolioChatbot() {
                           soundEffects.playModalClose();
                           setErrorInfo(null);
                         }}
-                        className="inline-flex items-center rounded-lg border border-white/30 bg-white/15 px-2.5 py-1 text-[11.5px] font-medium text-white transition-colors hover:bg-white/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                        className="inline-flex items-center rounded-lg border border-white/30 bg-white/15 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-white/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                       >
                         Dismiss
                       </button>

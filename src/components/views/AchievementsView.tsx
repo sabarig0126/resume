@@ -17,13 +17,13 @@ export function AchievementsView({
   onSelectItem,
 }: AchievementsViewProps) {
   return (
-    <section className="mx-auto flex w-full max-w-none flex-1 flex-col justify-between overflow-x-clip px-3 py-5 sm:px-4 sm:py-7 md:py-8 lg:max-w-[97%] lg:px-4">
+    <section className="mx-auto flex w-full max-w-[96%] flex-1 flex-col justify-between overflow-x-clip px-3 py-5 sm:max-w-[94%] sm:px-5 sm:py-7 lg:max-w-[90%] lg:px-6 lg:py-8 xl:max-w-[min(88%,1520px)]">
       <div className="shrink-0 border-b border-white/25 pb-4 sm:pb-5">
         <div>
-          <p className="font-kalam text-xs text-[#C8FF00] tabular-nums">
+          <p className="font-kalam text-sm text-[#C8FF00] tabular-nums sm:text-[15px]">
             02 · Achievements &amp; Participation
           </p>
-          <h1 className="mt-1.5 font-road-rage text-[2.2rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.2rem] [text-wrap:balance]">
+          <h1 className="mt-1.5 font-road-rage text-[2.4rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem] [text-wrap:balance]">
             Certifications, campus participation, and bootcamp milestones
           </h1>
         </div>
@@ -73,7 +73,7 @@ export function AchievementsView({
                     {/* Left-side Subject-Matched Visual Panel with Top-Left Index Number */}
                     <div className="relative flex w-full shrink-0 flex-col overflow-hidden border-b border-white/25 bg-gradient-to-br from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/14 md:w-88 lg:w-96 xl:w-[26rem] md:border-b-0 md:border-r md:border-white/25">
                       <span
-                        className={`pointer-events-none absolute left-3.5 top-3.5 z-20 inline-flex items-center rounded-md border px-2 py-0.5 font-kalam text-xs tabular-nums tracking-wider ${
+                        className={`pointer-events-none absolute left-3.5 top-3.5 z-20 inline-flex items-center rounded-md border px-2.5 py-0.5 font-kalam text-sm font-bold tabular-nums tracking-wider ${
                           isLead
                             ? 'border-[#C8FF00]/75 bg-[#081C1D]/94 text-[#C8FF00] shadow-[0_0_16px_-4px_rgba(200,255,0,0.45)]'
                             : 'border-[#EC4186]/75 bg-[#081C1D]/94 text-[#FFFFFF] shadow-[0_0_16px_-4px_rgba(236,65,134,0.45)]'
@@ -170,7 +170,7 @@ export function AchievementsView({
                     {/* Right-side Achievement Details */}
                     <div className="flex min-w-0 flex-1 flex-col justify-between p-5 sm:p-7">
                       <div>
-                        <div className="flex flex-wrap items-center gap-2 font-kalam text-xs text-[#FFFFFF]/85 sm:text-[13px]">
+                        <div className="flex flex-wrap items-center gap-2 font-kalam text-sm text-[#FFFFFF]/85 sm:text-[15px]">
                           <span className="text-[#FFFFFF]">{item.organization}</span>
                           <span aria-hidden="true">·</span>
                           <span className="font-kalam text-[#C8FF00] tabular-nums">
@@ -183,7 +183,7 @@ export function AchievementsView({
                         <div className="mt-2.5 flex items-start justify-between gap-3 sm:gap-4">
                           <h2
                             className={`font-road-rage font-normal tracking-wide text-[#FF3B30] ${
-                              isLead ? 'text-3xl sm:text-[2.15rem]' : 'text-2xl sm:text-[1.85rem]'
+                              isLead ? 'text-3xl sm:text-[2.25rem]' : 'text-[1.75rem] sm:text-[2rem]'
                             }`}
                           >
                             {item.title}
@@ -196,12 +196,12 @@ export function AchievementsView({
                           />
                         </div>
 
-                        <p className="mt-3 font-kalam text-sm leading-relaxed text-[#FFFFFF]/88 sm:text-[15.5px]">
+                        <p className="mt-3 font-kalam text-[15.5px] leading-relaxed text-[#FFFFFF]/90 sm:text-[16.5px]">
                           {item.summary}
                         </p>
                       </div>
 
-                      <div className="mt-5 border-t border-white/25 pt-3.5 font-kalam text-xs text-[#C8FF00] sm:text-[13px]">
+                      <div className="mt-5 border-t border-white/25 pt-3.5 font-kalam text-sm text-[#C8FF00] sm:text-[14.5px]">
                         {item.highlights.join(' · ')}
                       </div>
                     </div>
