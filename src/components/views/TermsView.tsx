@@ -50,11 +50,11 @@ export function TermsView({ onNavigateFeature }: TermsViewProps) {
 
             <section className="border-t border-white/25 pt-6">
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
-                3. Use of Luna🌙 Assistant
+                3. Use of Sabari&rsquo;s Luna (Luna🌜)
               </h2>
               <ul className="mt-2 space-y-2.5 text-[#FFFFFF]/85">
                 <li>
-                  <strong className="text-white">Informational Purpose:</strong> Luna🌙 is provided to help visitors explore Sabari&apos;s academic profile and ask general technical questions. While answers are grounded in verified portfolio details, AI-generated responses may occasionally be incomplete.
+                  <strong className="text-white">Informational Purpose:</strong> Luna🌜 is provided to help visitors explore Sabari&apos;s academic profile and ask general technical questions. While answers are grounded in verified portfolio details, generated responses may occasionally be incomplete.
                 </li>
                 <li>
                   <strong className="text-white">Acceptable Conduct:</strong> Automated scraping, spam flooding, prompt injection abuse, or attempts to bypass server rate limits on <code className="text-[#C8FF00]">/api/chat</code> are prohibited and may be blocked automatically.
@@ -67,7 +67,7 @@ export function TermsView({ onNavigateFeature }: TermsViewProps) {
                 4. External Links &amp; Disclaimer
               </h2>
               <p className="mt-2 text-[#FFFFFF]/85">
-                This site is provided on an &ldquo;as is&rdquo; basis without warranties of uninterrupted availability. Outbound links to LinkedIn, WhatsApp, Google Maps, or certificate references open external third-party platforms whose terms apply independently.
+                This site is provided on an &ldquo;as is&rdquo; basis without warranties of uninterrupted availability. Outbound links to LinkedIn, GitHub, Calendly, WhatsApp, Google Maps, or live project demos open external third-party platforms whose terms apply independently.
               </p>
             </section>
 

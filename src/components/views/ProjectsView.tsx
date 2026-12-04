@@ -140,11 +140,11 @@ export function ProjectsView({
               className="glass-surface-strong glass-interactive glass-accent-pink flex flex-1 flex-col justify-between rounded-2xl p-5 sm:p-7 lg:p-8"
             >
               {selectedProject === 'pearl-ai' ? (
-                <div className="relative z-20 grid flex-1 grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-7">
+                <div className="relative z-20 grid flex-1 grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-7">
                   {/* Left Column: Title, Description, Technology, Status & Launch Button */}
-                  <div className="flex min-w-0 flex-col justify-between lg:col-span-7">
+                  <div className="flex h-full min-w-0 flex-col justify-between gap-6 lg:col-span-6 xl:col-span-7">
                     <div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-kalam">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-kalam">
                         <span className="inline-flex items-center gap-1.5 font-bold text-[#C8FF00] tabular-nums">
                           <RocketIcon surface="dark" tone="lime" className="h-4.5 w-4.5 shrink-0" />
                           <span>01 · Featured Project</span>
@@ -152,15 +152,12 @@ export function ProjectsView({
                         <span aria-hidden="true" className="text-white/40">
                           ·
                         </span>
-                        <span className="text-[#FFFFFF]/88">
-                          Status:{' '}
-                          <strong className="font-bold text-[#C8FF00]">
-                            BASIC MODEL – Further Development
-                          </strong>
+                        <span className="font-semibold text-[#FFFFFF]/82">
+                          Live Web App
                         </span>
                       </div>
 
-                      <h2 className="mt-4 font-road-rage text-[2.6rem] font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.6rem]">
+                      <h2 className="mt-3.5 font-road-rage text-[2.6rem] font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.6rem]">
                         Pearl AI
                       </h2>
 
@@ -172,21 +169,21 @@ export function ProjectsView({
 
                       {/* Technology & Project Status Metadata Cards */}
                       <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-white/25 pt-5 sm:grid-cols-2 sm:gap-4">
-                        <div className="rounded-xl border border-white/25 bg-[#081C1D]/65 p-3.5 sm:p-4">
+                        <div className="flex flex-col justify-between rounded-xl border border-white/25 bg-[#081C1D]/65 p-3.5 sm:p-4">
                           <dt className="flex items-center gap-2 font-caveat text-xl font-normal tracking-wide text-[#FEF309] sm:text-[1.35rem]">
                             <CpuIcon surface="dark" tone="pink" className="h-4.5 w-4.5 shrink-0" />
                             <span>Technology</span>
                           </dt>
-                          <dd className="mt-1 font-kalam text-[15.5px] font-semibold text-[#FFFFFF] sm:text-base">
+                          <dd className="mt-1.5 font-kalam text-[15.5px] font-semibold text-[#FFFFFF] sm:text-base">
                             TypeScript, AI API Integration
                           </dd>
                         </div>
 
-                        <div className="rounded-xl border border-[#EC4186]/40 bg-[#081C1D]/65 p-3.5 sm:p-4">
+                        <div className="flex flex-col justify-between rounded-xl border border-[#EC4186]/40 bg-[#081C1D]/65 p-3.5 sm:p-4">
                           <dt className="font-caveat text-xl font-normal tracking-wide text-[#FEF309] sm:text-[1.35rem]">
                             Project Status
                           </dt>
-                          <dd className="mt-1 font-kalam text-[15.5px] font-bold text-[#C8FF00] sm:text-base">
+                          <dd className="mt-1.5 font-kalam text-[15.5px] font-bold text-[#C8FF00] sm:text-base">
                             BASIC MODEL – Further Development
                           </dd>
                         </div>
@@ -194,7 +191,7 @@ export function ProjectsView({
                     </div>
 
                     {/* Primary Liquid Glass Launch CTA */}
-                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-5">
                       <a
                         href={PEARL_AI_URL}
                         target="_blank"
@@ -217,36 +214,45 @@ export function ProjectsView({
                           className="relative z-10 h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
                         />
                       </a>
+                      <span className="font-kalam text-xs text-[#FFFFFF]/72 sm:text-[13.5px]">
+                        Opens deployed web app in a new tab
+                      </span>
                     </div>
                   </div>
 
                   {/* Right Column: Project Features */}
-                  <div className="min-w-0 rounded-2xl border border-white/25 bg-[#081C1D]/62 p-4 shadow-inner sm:p-6 lg:col-span-5">
-                    <div className="flex items-baseline justify-between gap-2 border-b border-white/25 pb-3">
-                      <h3 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-[1.75rem]">
-                        Project Features
-                      </h3>
-                      <span className="font-kalam text-sm font-bold text-[#EC4186] tabular-nums">
-                        0{PEARL_AI_FEATURES.length} Modules
-                      </span>
+                  <div className="flex h-full min-w-0 flex-col justify-between rounded-2xl border border-white/25 bg-[#081C1D]/62 p-4 shadow-inner sm:p-6 lg:col-span-6 xl:col-span-5">
+                    <div>
+                      <div className="flex items-baseline justify-between gap-2 border-b border-white/25 pb-3">
+                        <h3 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-[1.75rem]">
+                          Project Features
+                        </h3>
+                        <span className="font-kalam text-sm font-bold text-[#EC4186] tabular-nums">
+                          0{PEARL_AI_FEATURES.length} Modules
+                        </span>
+                      </div>
+
+                      <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                        {PEARL_AI_FEATURES.map((feature) => (
+                          <li
+                            key={feature}
+                            className="flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/[0.06] px-3.5 py-2.5 font-kalam text-[15px] text-[#FFFFFF] transition-colors duration-200 hover:border-[#EC4186]/55 hover:bg-white/[0.1] sm:text-base"
+                          >
+                            <CheckVerifiedIcon
+                              surface="dark"
+                              tone="lime"
+                              aria-hidden="true"
+                              className="h-4.5 w-4.5 shrink-0"
+                            />
+                            <span className="min-w-0 break-words">{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
 
-                    <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                      {PEARL_AI_FEATURES.map((feature) => (
-                        <li
-                          key={feature}
-                          className="flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/[0.06] px-3.5 py-2.5 font-kalam text-[15px] text-[#FFFFFF] transition-colors duration-200 hover:border-[#EC4186]/55 hover:bg-white/[0.1] sm:text-base"
-                        >
-                          <CheckVerifiedIcon
-                            surface="dark"
-                            tone="lime"
-                            aria-hidden="true"
-                            className="h-4.5 w-4.5 shrink-0"
-                          />
-                          <span className="min-w-0 break-words">{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <p className="mt-4 border-t border-white/20 pt-3 font-kalam text-[13.5px] leading-snug text-[#FFFFFF]/78 sm:text-sm">
+                      All core modules implemented in the current basic model release.
+                    </p>
                   </div>
                 </div>
               ) : (
@@ -255,7 +261,7 @@ export function ProjectsView({
                     <p className="font-kalam text-sm font-bold text-[#C8FF00] tabular-nums">
                       02 · Upcoming Builds · In Development
                     </p>
-                    <h2 className="mt-3 font-road-rage text-[2.6rem] font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl">
+                    <h2 className="mt-3.5 font-road-rage text-[2.6rem] font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem]">
                       Coming Soon
                     </h2>
                     <p className="mt-4 max-w-2xl font-kalam text-base leading-relaxed text-[#FFFFFF]/90 sm:text-lg">
@@ -266,6 +272,25 @@ export function ProjectsView({
                       projects and practical applications alongside continuing further
                       development on Pearl AI.
                     </p>
+
+                    <div className="mt-6 grid grid-cols-1 gap-3 border-t border-white/25 pt-5 sm:grid-cols-2 sm:gap-4">
+                      <div className="rounded-xl border border-white/25 bg-[#081C1D]/65 p-4">
+                        <p className="font-caveat text-xl font-normal tracking-wide text-[#FEF309]">
+                          Active Focus
+                        </p>
+                        <p className="mt-1 font-kalam text-[15px] text-[#FFFFFF]/88 sm:text-base">
+                          AI &amp; Data Science practical applications
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-[#EC4186]/40 bg-[#081C1D]/65 p-4">
+                        <p className="font-caveat text-xl font-normal tracking-wide text-[#FEF309]">
+                          Ongoing Enhancement
+                        </p>
+                        <p className="mt-1 font-kalam text-[15px] font-bold text-[#C8FF00] sm:text-base">
+                          Pearl AI — Further Development
+                        </p>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 border-t border-white/25 pt-5">

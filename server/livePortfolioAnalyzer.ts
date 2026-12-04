@@ -17,26 +17,17 @@ const ALLOWLISTED_DATA_FILES = [
   'src/data/certificates.ts',
 ] as const;
 
-// Ordered by importance so critical portfolio sections (Contact, Projects, Education, Overview, Achievements) always appear cleanly
+// Focus on views containing unique copy not already structured in projects.ts / certificates.ts
 const ALLOWLISTED_VIEW_FILES = [
-  { label: 'Projects Page', relPath: 'src/components/views/ProjectsView.tsx', maxLen: 1200 },
-  { label: 'Contact Page', relPath: 'src/components/views/ContactView.tsx', maxLen: 850 },
-  { label: 'Education Page', relPath: 'src/components/views/EducationView.tsx', maxLen: 850 },
-  { label: 'Overview Page', relPath: 'src/components/views/OverviewView.tsx', maxLen: 900 },
-  { label: 'About Me Highlight Modal', relPath: 'src/components/AboutMeHighlightModal.tsx', maxLen: 700 },
-  { label: 'Achievements Page', relPath: 'src/components/views/AchievementsView.tsx', maxLen: 800 },
-  { label: 'Skills Page', relPath: 'src/components/views/SkillsView.tsx', maxLen: 600 },
-  { label: 'Certifications Page', relPath: 'src/components/views/CertificationsView.tsx', maxLen: 600 },
-  { label: 'Resume Page', relPath: 'src/components/views/ResumeView.tsx', maxLen: 650 },
-  { label: 'Portfolio Presentation Page', relPath: 'src/components/views/PortfolioPdfView.tsx', maxLen: 400 },
-  { label: 'Navigation Menu', relPath: 'src/components/Header.tsx', maxLen: 260 },
-  { label: 'Footer Links', relPath: 'src/components/SiteFooter.tsx', maxLen: 300 },
-  { label: 'Privacy Policy Page', relPath: 'src/components/views/PrivacyPolicyView.tsx', maxLen: 450 },
-  { label: 'Terms Page', relPath: 'src/components/views/TermsView.tsx', maxLen: 400 },
+  { label: 'Projects Page', relPath: 'src/components/views/ProjectsView.tsx', maxLen: 620 },
+  { label: 'Contact Page', relPath: 'src/components/views/ContactView.tsx', maxLen: 480 },
+  { label: 'About Me Highlight Modal', relPath: 'src/components/AboutMeHighlightModal.tsx', maxLen: 220 },
+  { label: 'Education Page', relPath: 'src/components/views/EducationView.tsx', maxLen: 200 },
+  { label: 'Resume Page', relPath: 'src/components/views/ResumeView.tsx', maxLen: 150 },
 ] as const;
 
-const MAX_CLIENT_FIELD_CHARS = 6000;
-const MAX_TOTAL_SNAPSHOT_CHARS = 17000;
+const MAX_CLIENT_FIELD_CHARS = 2000;
+const MAX_TOTAL_SNAPSHOT_CHARS = 8500;
 
 const TECHNICAL_NOISE_TOKENS = new Set([
   'dark',
@@ -72,6 +63,20 @@ const TECHNICAL_NOISE_TOKENS = new Set([
   'exit',
   'center',
   'polite',
+  'assertive',
+  'idle',
+  'success',
+  'error',
+  'hidden',
+  'off',
+  'POST',
+  'Tab',
+  'access_key',
+  'from_name',
+  'company_name',
+  'subject',
+  'email',
+  'message',
   'Escape',
   'Enter',
   'Backspace',
@@ -121,8 +126,8 @@ export function sanitizeClientLiveContext(raw: unknown): SanitizedClientLiveCont
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
 
-  const visiblePageText = cleanUntrustedText(obj.visiblePageText, 4000);
-  const openModalText = cleanUntrustedText(obj.openModalText, 1200);
+  const visiblePageText = cleanUntrustedText(obj.visiblePageText, 1400);
+  const openModalText = cleanUntrustedText(obj.openModalText, 700);
   const liveDataDigest = cleanUntrustedText(obj.liveDataDigest, MAX_CLIENT_FIELD_CHARS);
 
   if (!visiblePageText && !liveDataDigest) {
@@ -188,6 +193,7 @@ function isTechnicalNoise(normalized: string): boolean {
   ) {
     return true;
   }
+  if (/:not\(|\[tabindex|querySelector/.test(normalized)) return true;
   if (/^[a-z0-9_-]+$/.test(normalized) && !normalized.includes(' ') && normalized.length > 16) {
     return true;
   }
@@ -221,7 +227,7 @@ function extractReadableContentFromTsSource(source: string, maxChars: number): s
     .replace(/\{['"]\s+['"]\}/g, ' ')
     .replace(/className\s*=\s*(?:"[^"]*"|'[^']*'|`[^`]*`|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})/g, '')
     .replace(
-      /(?:id|key|alt|imageUrl|badgeLogoUrl|src|srcSet|data-sfx|strokeWidth|surface|tone|accent|glowColor|decoding|loading|fetchPriority|type|accept|target|rel|aria-hidden|role)\s*[:=]\s*['"`][^'"`]*['"`]/g,
+      /(?:id|key|name|htmlFor|alt|imageUrl|badgeLogoUrl|src|srcSet|data-sfx|strokeWidth|surface|tone|accent|glowColor|decoding|loading|fetchPriority|type|method|autoComplete|accept|target|rel|aria-hidden|aria-labelledby|aria-describedby|role)\s*[:=]\s*['"`][^'"`]*['"`]/g,
       ''
     );
 
@@ -495,10 +501,6 @@ export function buildLiveWebsiteSnapshot(
 
     sections.push(`[Visitor Currently Viewing]\n${activePageParts}`);
 
-    if (clientContext.visiblePageText) {
-      sections.push(`[Current Screen Visible DOM Content]\n${clientContext.visiblePageText}`);
-    }
-
     if (clientContext.openModalText) {
       sections.push(`[Currently Open Modal Content]\n${clientContext.openModalText}`);
     }
@@ -507,11 +509,15 @@ export function buildLiveWebsiteSnapshot(
   const diskData = extractLiveDataFilesFromDisk();
   const diskViews = extractLiveViewsFromDisk();
 
+  // Always place canonical structured live data & certificates before verbose DOM/view text
   if (diskData) {
     sections.push(diskData);
   }
   if (diskViews) {
     sections.push(`[Live Website Pages & Components Content]\n${diskViews}`);
+  }
+  if (clientContext?.visiblePageText) {
+    sections.push(`[Current Screen Visible DOM Content]\n${clientContext.visiblePageText}`);
   }
 
   // Only include client liveDataDigest if server disk analysis wasn't available

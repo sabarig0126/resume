@@ -54,13 +54,13 @@ export function EducationView() {
             </div>
             <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-white/25 pt-6 text-[15.5px] sm:text-base">
               <div>
-                <dt className="text-[13.5px] text-[#FFFFFF]/78 sm:text-sm">Current Year</dt>
+                <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">Current Year</dt>
                 <dd className="mt-1 font-bold text-[#C8FF00]">
                   {PROFILE.yearLabel}
                 </dd>
               </div>
               <div>
-                <dt className="text-[13.5px] text-[#FFFFFF]/78 sm:text-sm">Academic Year</dt>
+                <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">Academic Year</dt>
                 <dd className="mt-1 font-kalam font-bold text-[#FFFFFF] tabular-nums">
                   {PROFILE.academicYear}
                 </dd>

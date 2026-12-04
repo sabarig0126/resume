@@ -317,6 +317,9 @@ export default function App() {
     const handleLocationChange = () => {
       if (showIntroRef.current) return;
       setActiveFeature(readFeatureFromLocation());
+      setSelectedItem(null);
+      setAboutCardOpen(false);
+      window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('hashchange', handleLocationChange);
     window.addEventListener('popstate', handleLocationChange);

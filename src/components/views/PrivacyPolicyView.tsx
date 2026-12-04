@@ -36,16 +36,16 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
                 1. Overview &amp; Scope
               </h2>
               <p className="mt-2 text-[#FFFFFF]/85">
-                This Privacy Policy explains how personal and technical data is handled when you browse the portfolio website of {PROFILE.name}, view resume or portfolio documents, use direct contact links, or interact with Luna🌙.
+                This Privacy Policy explains how personal and technical data is handled when you browse the portfolio website of {PROFILE.name}, view resume or portfolio documents, use direct contact links, or interact with Luna🌜.
               </p>
             </section>
 
             <section className="border-t border-white/25 pt-6">
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
-                2. Direct Contact Usage
+                2. Contact Form, Scheduling &amp; Direct Channels
               </h2>
               <p className="mt-2 text-[#FFFFFF]/85">
-                This website does not collect, submit, or store messages through a server-side contact database. The{' '}
+                The{' '}
                 <button
                   type="button"
                   data-sfx="custom"
@@ -55,20 +55,22 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
                   Contact page
                 </button>{' '}
                 provides direct communication channels (Email via{' '}
-                <span className="text-white">{PROFILE.email}</span>, Mobile/WhatsApp, Google Maps location, and LinkedIn). When you click those links, your chosen email client or external platform governs the communication.
+                <span className="text-white">{PROFILE.email}</span>, Mobile/WhatsApp, Google Maps location, LinkedIn, and GitHub), a{' '}
+                <strong className="text-white">Message to Sabari</strong> form (which collects only your Company Name, Email Address, and Message and submits them via Web3Forms to deliver your inquiry to Sabarivasan G), and a{' '}
+                <strong className="text-white">Book a Meeting</strong> option powered by Calendly for scheduling video meetings.
               </p>
             </section>
 
             <section className="border-t border-white/25 pt-6">
               <h2 className="font-caveat text-2xl font-normal tracking-wide text-[#FEF309] sm:text-3xl">
-                3. Luna🌙 &amp; Groq Data Processing
+                3. Luna🌜 &amp; Groq Data Processing
               </h2>
               <ul className="mt-2 space-y-2.5 text-[#FFFFFF]/85">
                 <li>
                   <strong className="text-white">Dynamic Live Analysis:</strong> Every question—including suggested FAQ prompts and custom messages—analyzes the current live website content via our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>) to generate a real-time reasoned response without relying on cached answers.
                 </li>
                 <li>
-                  <strong className="text-white">Custom Chat Prompts:</strong> When you send a custom message in Luna🌙, your active conversation messages are transmitted securely over HTTPS to our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>), which forwards the prompt to the Groq API using server-side credentials.
+                  <strong className="text-white">Custom Chat Prompts:</strong> When you send a custom message in Luna🌜, your active conversation messages are transmitted securely over HTTPS to our backend endpoint (<code className="text-[#C8FF00]">/api/chat</code>), which forwards the prompt to the Groq API using server-side credentials.
                 </li>
                 <li>
                   <strong className="text-white">No Persistent Chat Database:</strong> Conversation history stays only in your browser&apos;s temporary memory for the active session and is erased when you click Clear Chat or reload the page. Temporary server IP rate-limit counters are held briefly in memory solely for automated spam and abuse protection.
@@ -102,7 +104,7 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
                 5. External Services &amp; Typography
               </h2>
               <p className="mt-2 text-[#FFFFFF]/85">
-                Fonts are loaded via Google Fonts, and outbound links may lead to third-party sites such as LinkedIn, WhatsApp Web, or Google Maps. We have no control over third-party privacy practices once you leave this domain.
+                Fonts are loaded via Google Fonts, contact form submissions are delivered through Web3Forms, meeting bookings are scheduled via Calendly, and outbound links may lead to third-party sites such as LinkedIn, GitHub, WhatsApp Web, or Google Maps. We have no control over third-party privacy practices once you submit externally or leave this domain.
               </p>
             </section>
 

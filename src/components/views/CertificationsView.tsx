@@ -333,7 +333,7 @@ const CertificateCard = memo(function CertificateCard({
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/45 bg-[#081C1D]/72 opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100"
+            className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/45 bg-[#081C1D]/78 opacity-80 backdrop-blur-md transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
           >
             <ZoomInLensIcon surface="dark" tone="silver" className="h-4.5 w-4.5" />
           </span>
@@ -379,6 +379,8 @@ export function CertificationsView() {
   const [selectedOrgName, setSelectedOrgName] = useState<string | null>(null);
   const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
   const closeCertButtonRef = useRef<HTMLButtonElement | null>(null);
+  const certDialogRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const organizationGroups = useMemo(
     () => buildOrganizationGroups(CERTIFICATES),
@@ -446,14 +448,51 @@ export function CertificationsView() {
   useEffect(() => {
     if (!selectedCert) return;
 
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.requestAnimationFrame(() => {
+      closeCertButtonRef.current?.focus();
+    });
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         handleCloseCert(closeCertButtonRef.current);
+        return;
+      }
+
+      if (e.key === 'Tab' && certDialogRef.current) {
+        const focusables = Array.from(
+          certDialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not(:disabled), [href], input:not(:disabled), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      previousFocusRef.current?.focus?.();
+    };
   }, [selectedCert, handleCloseCert]);
 
   useEffect(() => {
@@ -511,7 +550,7 @@ export function CertificationsView() {
     e.preventDefault();
     const trimmed = courseQuery.trim();
     if (!trimmed) {
-      setFilterError('Enter a keyword such as Python, MongoDB, MATLAB, or IBM to filter.');
+      setFilterError(null);
       return;
     }
     if (INVALID_FILTER_PATTERN.test(trimmed)) {
@@ -749,6 +788,7 @@ export function CertificationsView() {
             className="fixed inset-0 z-[120] flex items-center justify-center bg-[#081C1D]/72 p-3 backdrop-blur-xl sm:p-6"
           >
             <motion.div
+              ref={certDialogRef}
               initial={{ opacity: 0, scale: 0.97, y: 6 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 4 }}

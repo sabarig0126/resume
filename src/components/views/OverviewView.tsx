@@ -83,14 +83,14 @@ export function OverviewView(_props: OverviewViewProps) {
 
                 <dl className="mt-4 space-y-3 border-t border-white/25 pt-4 text-[15.5px] sm:mt-5 sm:space-y-3.5 sm:pt-4 sm:text-base lg:mt-[clamp(0.7rem,1.5dvh,1.25rem)] lg:space-y-[clamp(0.45rem,1dvh,0.85rem)] lg:pt-[clamp(0.7rem,1.4dvh,1.15rem)]">
                   <div>
-                    <dt className="text-[13.5px] text-[#FFFFFF]/78 sm:text-sm">Department</dt>
+                    <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">Department</dt>
                     <dd className="mt-0.5 font-medium text-[#FFFFFF]">
                       Artificial Intelligence &amp; Data Science
                     </dd>
                   </div>
 
                   <div>
-                    <dt className="text-[13.5px] text-[#FFFFFF]/78 sm:text-sm">College</dt>
+                    <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">College</dt>
                     <dd className="mt-0.5 font-medium text-[#FFFFFF]">
                       {PROFILE.college}
                     </dd>
@@ -98,13 +98,13 @@ export function OverviewView(_props: OverviewViewProps) {
 
                   <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     <div className="min-w-0">
-                      <dt className="text-[13.5px] text-[#FFFFFF]/78 sm:text-sm">Year</dt>
+                      <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">Year</dt>
                       <dd className="mt-0.5 flex min-h-[28px] items-center font-semibold text-[#C8FF00]">
                         {PROFILE.yearLabel}
                       </dd>
                     </div>
                     <div className="min-w-0">
-                      <dt className="text-[13.5px] text-[#FFFFFF]/78 sm:text-sm">Location</dt>
+                      <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">Location</dt>
                       <dd className="mt-0.5 flex min-h-[28px] items-center gap-1.5 font-medium text-[#FFFFFF]">
                         <Reference3DIcon name="map-pin" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
                         <span className="truncate">{PROFILE.location}</span>

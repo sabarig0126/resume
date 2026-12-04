@@ -1,5 +1,15 @@
 import OpenAI from 'openai';
+import type {
+  ChatCompletionMessageParam,
+  ChatCompletionTool,
+} from 'openai/resources/chat/completions';
 import { DYNAMIC_ASSISTANT_INSTRUCTIONS } from '../src/data/portfolioContext.ts';
+import {
+  evaluateMathExpression,
+  fetchCurrencyConversion,
+  fetchLiveWeather,
+  searchLiveInternet,
+} from './liveInternetSearch.ts';
 import {
   buildLiveWebsiteSnapshot,
   sanitizeClientLiveContext,
@@ -10,7 +20,6 @@ export const GROQ_MODELS = [
   'llama-3.3-70b-versatile',
   'openai/gpt-oss-120b',
   'openai/gpt-oss-20b',
-  'qwen/qwen3.8-27b',
   'llama-3.1-8b-instant',
 ] as const;
 
@@ -20,6 +29,113 @@ export const MAX_MESSAGE_LENGTH = 2000;
 export const MAX_BODY_BYTES = 96 * 1024;
 export const GROQ_REQUEST_TIMEOUT_MS = 22000;
 export const GROQ_MAX_TOKENS = 480;
+const MAX_TOOL_ROUNDS = 2;
+
+const LUNA_TOOLS: ChatCompletionTool[] = [
+  {
+    type: 'function',
+    function: {
+      name: 'calculate_expression',
+      description: 'Level 2: Evaluate exact numeric math (+ - * / % ^ ()).',
+      parameters: {
+        type: 'object',
+        properties: {
+          expression: { type: 'string', description: 'Arithmetic expression.' },
+        },
+        required: ['expression'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'search_live_web',
+      description: 'Level 3: Live internet search for current/external facts not in website or math.',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Search query.' },
+        },
+        required: ['query'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_live_weather',
+      description: 'Level 3: Live weather lookup for any city.',
+      parameters: {
+        type: 'object',
+        properties: {
+          location: { type: 'string', description: 'City or place name.' },
+        },
+        required: ['location'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_currency_rate',
+      description: 'Level 3: Live currency conversion between 3-letter ISO codes.',
+      parameters: {
+        type: 'object',
+        properties: {
+          amount: { type: 'number', description: 'Amount.' },
+          from: { type: 'string', description: 'Source code (e.g. USD).' },
+          to: { type: 'string', description: 'Target code (e.g. INR).' },
+        },
+        required: ['amount', 'from', 'to'],
+        additionalProperties: false,
+      },
+    },
+  },
+];
+
+async function executeLunaToolCall(name: string, rawArgs: string): Promise<string> {
+  let args: Record<string, unknown> = {};
+  try {
+    const parsed = JSON.parse(rawArgs || '{}');
+    if (parsed && typeof parsed === 'object') {
+      args = parsed as Record<string, unknown>;
+    }
+  } catch {
+    return JSON.stringify({ error: 'Invalid tool arguments JSON.' });
+  }
+
+  try {
+    switch (name) {
+      case 'calculate_expression': {
+        const expr = typeof args.expression === 'string' ? args.expression : '';
+        return JSON.stringify(evaluateMathExpression(expr));
+      }
+      case 'search_live_web': {
+        const query = typeof args.query === 'string' ? args.query : '';
+        return JSON.stringify(await searchLiveInternet(query));
+      }
+      case 'get_live_weather': {
+        const location = typeof args.location === 'string' ? args.location : '';
+        return JSON.stringify(await fetchLiveWeather(location));
+      }
+      case 'get_currency_rate': {
+        const amount = typeof args.amount === 'number' ? args.amount : Number(args.amount) || 1;
+        const from = typeof args.from === 'string' ? args.from : '';
+        const to = typeof args.to === 'string' ? args.to : '';
+        return JSON.stringify(await fetchCurrencyConversion(amount, from, to));
+      }
+      default:
+        return JSON.stringify({ error: `Unknown tool "${name}".` });
+    }
+  } catch (err: unknown) {
+    return JSON.stringify({
+      error: err instanceof Error ? err.message : 'Tool execution failed.',
+    });
+  }
+}
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 12;
@@ -208,18 +324,18 @@ export function buildTurnLanguageContext(latestUserMessage: string): string {
   const detected = detectTurnLanguage(latestUserMessage);
 
   if (detected === 'tamil') {
-    return '=== TURN LANGUAGE: TAMIL (தமிழ்) ===\nReply 100% in natural Tamil script (தமிழ்) from first word to last—write every heading, degree, and tech term in Tamil script (e.g., சபரி, பி.டெக் செயற்கை நுண்ணறிவு மற்றும் தரவு அறிவியல், பைதான், சி, எஸ்க்யூஎல், டிபிஎம்எஸ், மாங்கோடிபி, மேட்லேப், மைக்ரோசாஃப்ட் எக்ஸெல், ஸ்ரீ ராமகிருஷ்ணா இன்ஸ்டிடியூட் ஆஃப் டெக்னாலஜி, கோயம்புத்தூர்). Zero English words or parentheticals (except raw email/URLs if asked for links). Always write பி.டெக், never பிஎச்.டி. Keep the answer short, sweet, and friendly as Luna.';
+    return '=== TURN LANGUAGE: TAMIL (தமிழ்) ===\nReply 100% in natural Tamil script (தமிழ்) from first word to last—write every heading, degree, and tech term in Tamil script (e.g., சபரி, பி.டெக் செயற்கை நுண்ணறிவு மற்றும் தரவு அறிவியல், பைதான், சி, எஸ்க்யூஎல், டிபிஎம்எஸ், மாங்கோடிபி, மேட்லேப், மைக்ரோசாஃப்ட் எக்ஸெல், ஸ்ரீ ராமகிருஷ்ணா இன்ஸ்டிடியூட் ஆஃப் டெக்னாலஜி, கோயம்புத்தூர்). Zero English words or parentheticals (except raw email/URLs if asked for links). Always write பி.டெக், never பிஎச்.டி. Answer only what was asked—keep it short, sweet, caring, and natural as Luna🌜 (never call Sabari friend or yourself partner/AI).';
   }
 
   if (detected === 'tanglish') {
-    return '=== TURN LANGUAGE: TANGLISH (Tamil + English) ===\nReply in a natural Tamil + English mix written in English letters from start to finish (e.g., "Naan nalla irukken! Unakku enna help venum sollu..."). Never slip into pure English. Keep the answer short, sweet, and friendly as Luna.';
+    return '=== TURN LANGUAGE: TANGLISH (Tamil + English) ===\nReply in a natural Tamil + English mix written in English letters from start to finish (e.g., "Naan nalla irukken! Unakku enna venum sollu..."). Never slip into pure English. Answer only what was asked—keep it short, sweet, caring, and natural as Luna🌜 (never call Sabari friend or yourself partner/AI).';
   }
 
   if (detected === 'inherit') {
-    return '=== TURN LANGUAGE: INHERIT ===\nMatch the exact language style (Tamil script, English, or Tanglish) of the immediately preceding turn, or English if starting fresh. Keep the answer short, sweet, and friendly as Luna.';
+    return '=== TURN LANGUAGE: INHERIT ===\nMatch the exact language style (Tamil script, English, or Tanglish) of the immediately preceding turn, or English if starting fresh. Answer only what was asked—keep it short, sweet, caring, and natural as Luna🌜 (never call Sabari friend or yourself partner/AI).';
   }
 
-  return '=== TURN LANGUAGE: ENGLISH ===\nReply 100% in clear, natural English from start to finish. Do not mix Tamil or Tanglish words. Keep the answer short, sweet, direct, and friendly as Luna.';
+  return '=== TURN LANGUAGE: ENGLISH ===\nReply 100% in clear, natural English from start to finish. Do not mix Tamil or Tanglish words. Answer only what was asked—keep it short, sweet, caring, and natural as Luna🌜 (never call Sabari friend or yourself partner/AI).';
 }
 
 export function sanitizeMessages(raw: unknown): IncomingChatMessage[] | null {
@@ -453,26 +569,65 @@ export async function processGroqChat(
     for (let idx = 0; idx < candidateModels.length; idx += 1) {
       const modelId = candidateModels[idx];
       let retriedShortWait = false;
+      let toolsEnabled = true;
 
       while (true) {
         try {
-          const completion = await client.chat.completions.create({
-            model: modelId,
-            messages: [
-              { role: 'system', content: runtimeSystemPrompt },
-              ...messages,
-            ],
-            temperature: 0.6,
-            max_tokens: GROQ_MAX_TOKENS,
-          });
+          const conversationMessages: ChatCompletionMessageParam[] = [
+            { role: 'system', content: runtimeSystemPrompt },
+            ...messages,
+          ];
 
-          const rawContent = completion.choices[0]?.message?.content;
-          const candidateReply =
-            typeof rawContent === 'string' ? rawContent.trim() : '';
+          let modelReply = '';
+          for (let round = 0; round <= MAX_TOOL_ROUNDS; round += 1) {
+            const allowToolsThisRound = toolsEnabled && round < MAX_TOOL_ROUNDS;
+            const completion = await client.chat.completions.create({
+              model: modelId,
+              messages: conversationMessages,
+              ...(allowToolsThisRound
+                ? { tools: LUNA_TOOLS, tool_choice: 'auto' as const }
+                : {}),
+              temperature: 0.68,
+              max_tokens: GROQ_MAX_TOKENS,
+            });
 
-          if (candidateReply) {
+            const choiceMsg = completion.choices[0]?.message;
+            const toolCalls = choiceMsg?.tool_calls;
+
+            if (allowToolsThisRound && toolCalls && toolCalls.length > 0) {
+              conversationMessages.push({
+                role: 'assistant',
+                content: choiceMsg.content ?? null,
+                tool_calls: toolCalls,
+              });
+
+              const toolResults = await Promise.all(
+                toolCalls.map(async (tc) => {
+                  const fnCall =
+                    tc.type === 'function' ? tc.function : undefined;
+                  const resultJson = fnCall
+                    ? await executeLunaToolCall(fnCall.name, fnCall.arguments)
+                    : JSON.stringify({ error: 'Unsupported tool call type.' });
+                  return {
+                    role: 'tool' as const,
+                    tool_call_id: tc.id,
+                    content: resultJson,
+                  };
+                })
+              );
+
+              conversationMessages.push(...toolResults);
+              continue;
+            }
+
+            const rawContent = choiceMsg?.content;
+            modelReply = typeof rawContent === 'string' ? rawContent.trim() : '';
+            break;
+          }
+
+          if (modelReply) {
             modelCooldownUntil.delete(modelId);
-            reply = candidateReply;
+            reply = modelReply;
             break;
           }
 
@@ -481,6 +636,12 @@ export async function processGroqChat(
         } catch (modelErr: unknown) {
           const errInfo = modelErr as { status?: number; message?: string };
           const status = errInfo?.status;
+
+          // Fallback cleanly without tools if a model rejects tool-call formatting
+          if (status === 400 && toolsEnabled) {
+            toolsEnabled = false;
+            continue;
+          }
 
           if (status === 429) {
             const retryDelayMs = parseRetryDelayMs(modelErr);
@@ -515,10 +676,13 @@ export async function processGroqChat(
             break;
           }
 
-          if (status === 400 || status === 503) {
+          if (status === 400 || status === 413 || status === 422 || status === 503) {
             attemptNotes.push(
               `${modelId} (${status}): ${sanitizeSecretStrings(errInfo?.message || 'Model error')}`
             );
+            if (status === 413) {
+              modelCooldownUntil.set(modelId, Date.now() + 15_000);
+            }
             lastModelError = modelErr;
             break;
           }
@@ -549,7 +713,7 @@ export async function processGroqChat(
       return {
         status: 502,
         body: {
-          error: 'The AI assistant returned an empty response. Please try again.',
+          error: 'Luna🌜 returned an empty response. Please try again.',
           code: 'EMPTY_RESPONSE',
         },
       };
@@ -600,7 +764,7 @@ export async function processGroqChat(
         status: 504,
         body: {
           error:
-            'The AI assistant took too long to respond. Please try again in a moment.',
+            'Luna🌜 took too long to respond. Please try again in a moment.',
           code: 'UPSTREAM_TIMEOUT',
         },
       };
@@ -612,7 +776,7 @@ export async function processGroqChat(
     return {
       status: 502,
       body: {
-        error: 'Unable to reach the AI assistant right now. Please try again in a moment.',
+        error: 'Unable to reach Luna🌜 right now. Please try again in a moment.',
         code: 'UPSTREAM_ERROR',
       },
     };

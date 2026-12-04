@@ -2,7 +2,6 @@ import {
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
-  type PointerEvent as ReactPointerEvent,
   type RefObject,
   memo,
   useCallback,
@@ -49,61 +48,14 @@ interface ActiveChatAnimState {
   phase: 'thinking' | 'typing';
 }
 
-interface ChatPosition {
-  x: number;
-  y: number;
-}
-
 const WELCOME_MESSAGE =
-  "Hey! I'm Luna🌙, Sabari's friend. Ask me anything about this website, tech, or just chat!";
-
-const VIEWPORT_MARGIN = 12;
+  "Hey! I'm Luna🌜. Ask me anything about my Sabari's website, tech, or just chat!";
 
 function createId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-function getBoxDimensions(): { width: number; height: number } {
-  if (typeof window === 'undefined') {
-    return { width: 404, height: 580 };
-  }
-  const width = Math.min(404, Math.max(280, window.innerWidth - VIEWPORT_MARGIN * 2));
-  const height = Math.min(590, Math.max(240, window.innerHeight - VIEWPORT_MARGIN * 2));
-  return { width, height };
-}
-
-function clampPosition(
-  x: number,
-  y: number,
-  boxWidth: number,
-  boxHeight: number
-): ChatPosition {
-  if (typeof window === 'undefined') {
-    return { x, y };
-  }
-  const maxX = Math.max(VIEWPORT_MARGIN, window.innerWidth - boxWidth - VIEWPORT_MARGIN);
-  const maxY = Math.max(VIEWPORT_MARGIN, window.innerHeight - boxHeight - VIEWPORT_MARGIN);
-  return {
-    x: Math.min(Math.max(VIEWPORT_MARGIN, x), maxX),
-    y: Math.min(Math.max(VIEWPORT_MARGIN, y), maxY),
-  };
-}
-
-function getInitialPosition(boxWidth: number, boxHeight: number): ChatPosition {
-  if (typeof window === 'undefined') {
-    return { x: 24, y: 24 };
-  }
-  const defaultRightOffset = window.innerWidth >= 640 ? 24 : 12;
-  const defaultBottomOffset = window.innerWidth >= 640 ? 88 : 76;
-  return clampPosition(
-    window.innerWidth - boxWidth - defaultRightOffset,
-    window.innerHeight - boxHeight - defaultBottomOffset,
-    boxWidth,
-    boxHeight
-  );
 }
 
 const ChatLauncher = memo(function ChatLauncher({
@@ -119,23 +71,24 @@ const ChatLauncher = memo(function ChatLauncher({
     <button
       ref={launcherRef}
       type="button"
+      draggable={false}
       data-sfx="custom"
       onClick={onToggle}
       aria-expanded={isOpen}
-      aria-label={isOpen ? "Close Ask Sabari's Assistant" : "Open Ask Sabari's Assistant"}
-      title="Ask Sabari's Assistant"
-      className="touch-press fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] rounded-full transition-transform duration-200 hover:scale-[1.02] sm:bottom-6 sm:right-6 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+      aria-label={isOpen ? 'Close Sabari’s Luna' : 'Open Sabari’s Luna'}
+      title="Sabari’s Luna"
+      className="touch-press fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] select-none rounded-full transition-transform duration-200 hover:scale-[1.02] sm:bottom-6 sm:right-6 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
     >
       <span className="glass-surface glass-interactive inline-flex max-w-full items-center gap-2 rounded-full border border-white/45 bg-gradient-to-r from-[#081C1D]/95 via-[#081C1D]/90 to-[#EC4186]/16 py-1.5 pl-1.5 pr-3.5 text-left shadow-[0_14px_34px_-8px_rgba(8,28,29,0.58),0_0_24px_-6px_rgba(236,65,134,0.22)] backdrop-blur-xl hover:border-[#C8FF00]/75 sm:gap-3 sm:pl-2 sm:pr-5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/65 bg-[#081C1D]/92 shadow-[0_0_14px_-2px_rgba(200,255,0,0.4)] sm:h-11 sm:w-11">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/65 bg-transparent shadow-[0_0_14px_-2px_rgba(200,255,0,0.4)] sm:h-11 sm:w-11">
           <RobotMascot className="h-full w-full" />
         </span>
         <span className="min-w-0">
           <span className="block truncate text-[15px] font-bold leading-tight text-[#C8FF00] sm:text-[17px]">
-            Ask Sabari&apos;s Assistant
+            Sabari’s Luna
           </span>
           <span className="block truncate text-xs italic leading-tight text-[#FFFFFF]/88 sm:text-[13px]">
-            FAQ &amp; AI Chat
+            FAQ &amp; Ask Luna🌜
           </span>
         </span>
       </span>
@@ -172,7 +125,7 @@ const FaqSection = memo(function FaqSection({
                   data-sfx="custom"
                   disabled={isBusy}
                   onClick={(e) => onFaqClick(faq, e.currentTarget)}
-                  className="group flex w-full items-center justify-between gap-2.5 rounded-lg border border-white/25 bg-[#081C1D]/62 px-3 py-2 text-left text-sm font-medium text-white transition-all hover:border-[#C8FF00]/65 hover:bg-[#EC4186]/16 hover:text-white disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                  className="group flex min-h-[42px] w-full items-center justify-between gap-2.5 rounded-lg border border-white/25 bg-[#081C1D]/62 px-3 py-2 text-left text-sm font-medium text-white transition-all hover:border-[#C8FF00]/65 hover:bg-[#EC4186]/16 hover:text-white disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
                   <span className="min-w-0 flex-1 break-words leading-snug">{faq.question}</span>
                   <ChevronNextIcon surface="dark" tone="silver" className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -239,7 +192,7 @@ const ChatMessageBubble = memo(function ChatMessageBubble({
       transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
       className="flex items-start gap-2.5 pr-2"
     >
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#081C1D]/92 shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-transparent shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
         <RobotMascot className="h-full w-full" />
       </div>
       <div className="min-w-0 flex-1">
@@ -412,8 +365,8 @@ const ChatInputForm = memo(function ChatInputForm({
             syncTextareaHeight();
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Ask Luna🌙 anything..."
-          aria-label="Ask Luna🌙 anything"
+          placeholder="Ask Luna🌜 anything..."
+          aria-label="Ask Luna🌜 anything"
           aria-invalid={validationError ? true : undefined}
           aria-describedby={validationError ? 'chat-validation-error' : undefined}
           maxLength={2001}
@@ -474,9 +427,6 @@ export function PortfolioChatbot() {
     honeypot: string;
   } | null>(null);
 
-  const [position, setPosition] = useState<ChatPosition | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const chatboxRef = useRef<HTMLDivElement | null>(null);
@@ -484,25 +434,10 @@ export function PortfolioChatbot() {
   const scrollRafRef = useRef<number>(0);
   const messagesRef = useRef<ChatMessage[]>(messages);
   messagesRef.current = messages;
-  const positionRef = useRef<ChatPosition | null>(position);
-  positionRef.current = position;
   const inFlightRef = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const activeAnimRef = useRef<ActiveChatAnimState | null>(null);
-
-  const dragStateRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    originX: number;
-    originY: number;
-    nextX: number;
-    nextY: number;
-    width: number;
-    height: number;
-    rafId: number;
-  } | null>(null);
 
   const isBusy = isLoading || isThinking || typingMsgId !== null;
 
@@ -544,33 +479,6 @@ export function PortfolioChatbot() {
     };
   }, [isOpen]);
 
-  // Ensure opened position exists and remains clamped inside viewport on resize
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const syncBounds = () => {
-      const rect = chatboxRef.current?.getBoundingClientRect();
-      const fallback = getBoxDimensions();
-      const boxW = rect?.width && rect.width > 0 ? rect.width : fallback.width;
-      const boxH = rect?.height && rect.height > 0 ? rect.height : fallback.height;
-
-      setPosition((prev) => {
-        if (!prev) {
-          return getInitialPosition(boxW, boxH);
-        }
-        return clampPosition(prev.x, prev.y, boxW, boxH);
-      });
-    };
-
-    syncBounds();
-    window.addEventListener('resize', syncBounds, { passive: true });
-    window.addEventListener('orientationchange', syncBounds, { passive: true });
-    return () => {
-      window.removeEventListener('resize', syncBounds);
-      window.removeEventListener('orientationchange', syncBounds);
-    };
-  }, [isOpen]);
-
   // Cleanup active requests, rAF, and timers on unmount
   useEffect(() => {
     return () => {
@@ -596,10 +504,6 @@ export function PortfolioChatbot() {
       const next = !prev;
       if (next) {
         soundEffects.playModalOpen();
-        if (!positionRef.current) {
-          const { width, height } = getBoxDimensions();
-          setPosition(getInitialPosition(width, height));
-        }
       } else {
         soundEffects.playModalClose();
       }
@@ -614,11 +518,6 @@ export function PortfolioChatbot() {
       triggerCrystalBurst(origin, 'dissolve');
     }
     setIsOpen(false);
-    setIsDragging(false);
-    if (dragStateRef.current?.rafId) {
-      window.cancelAnimationFrame(dragStateRef.current.rafId);
-    }
-    dragStateRef.current = null;
   }, []);
 
   // Auto-close chatbox on outside click or Escape key
@@ -627,7 +526,7 @@ export function PortfolioChatbot() {
 
     const handleOutsidePointerDown = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (dragStateRef.current) return;
+      if (document.querySelector('[role="dialog"]')) return;
 
       const target = e.target;
       if (!(target instanceof Node)) return;
@@ -639,6 +538,7 @@ export function PortfolioChatbot() {
 
     const handleEscapeKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (document.querySelector('[role="dialog"]')) return;
         handleClose(closeButtonRef.current);
       }
     };
@@ -848,7 +748,7 @@ export function PortfolioChatbot() {
         if (!contentType.includes('application/json')) {
           setErrorInfo({
             message:
-              'The AI chat service (/api/chat) returned an unexpected response. Please retry in a moment.',
+              'Luna🌜 ran into an unexpected response. Please retry in a moment.',
             retryPayload: payloadMessages,
             honeypot,
           });
@@ -882,7 +782,7 @@ export function PortfolioChatbot() {
         const replyText = data.reply?.trim();
         if (!replyText) {
           setErrorInfo({
-            message: 'Received an empty reply from the assistant. Please retry.',
+            message: 'Luna🌜 returned an empty reply. Please retry.',
             retryPayload: payloadMessages,
             honeypot,
           });
@@ -897,7 +797,7 @@ export function PortfolioChatbot() {
         if ((err as { name?: string })?.name === 'AbortError') {
           if (timedOut) {
             setErrorInfo({
-              message: 'The assistant request timed out. Please retry.',
+              message: 'Luna🌜 took a little too long to respond. Please retry.',
               retryPayload: payloadMessages,
               honeypot,
             });
@@ -906,7 +806,7 @@ export function PortfolioChatbot() {
         }
         setErrorInfo({
           message:
-            'Network error while contacting Luna🌙. Please check your connection and retry.',
+            'Network error while contacting Luna🌜. Please check your connection and retry.',
           retryPayload: payloadMessages,
           honeypot,
         });
@@ -1005,114 +905,12 @@ export function PortfolioChatbot() {
     void sendToGroq(errorInfo.retryPayload, errorInfo.honeypot);
   }, [errorInfo, isBusy, sendToGroq]);
 
-  // Hardware-accelerated GPU header dragging (zero React re-renders while moving)
-  const handleHeaderPointerDown = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      const target = e.target as HTMLElement | null;
-      if (target?.closest('button')) return;
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-
-      const boxEl = chatboxRef.current;
-      if (!boxEl) return;
-
-      const rect = boxEl.getBoundingClientRect();
-      const currentPos = positionRef.current ?? { x: rect.left, y: rect.top };
-
-      dragStateRef.current = {
-        pointerId: e.pointerId,
-        startX: e.clientX,
-        startY: e.clientY,
-        originX: currentPos.x,
-        originY: currentPos.y,
-        nextX: currentPos.x,
-        nextY: currentPos.y,
-        width: rect.width,
-        height: rect.height,
-        rafId: 0,
-      };
-
-      boxEl.style.willChange = 'transform';
-      setIsDragging(true);
-      e.preventDefault();
-    },
-    []
-  );
-
-  useEffect(() => {
-    if (!isDragging) return;
-
-    const applyDragTransform = () => {
-      const drag = dragStateRef.current;
-      const boxEl = chatboxRef.current;
-      if (!drag) return;
-      drag.rafId = 0;
-      if (boxEl) {
-        const tx = drag.nextX - drag.originX;
-        const ty = drag.nextY - drag.originY;
-        boxEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-      }
-    };
-
-    const handlePointerMove = (e: PointerEvent) => {
-      const drag = dragStateRef.current;
-      if (!drag || e.pointerId !== drag.pointerId) return;
-
-      const dx = e.clientX - drag.startX;
-      const dy = e.clientY - drag.startY;
-      const clamped = clampPosition(
-        drag.originX + dx,
-        drag.originY + dy,
-        drag.width,
-        drag.height
-      );
-      drag.nextX = clamped.x;
-      drag.nextY = clamped.y;
-
-      if (!drag.rafId) {
-        drag.rafId = window.requestAnimationFrame(applyDragTransform);
-      }
-    };
-
-    const handlePointerEnd = (e: PointerEvent) => {
-      const drag = dragStateRef.current;
-      if (!drag || e.pointerId !== drag.pointerId) return;
-      if (drag.rafId) {
-        window.cancelAnimationFrame(drag.rafId);
-      }
-      const boxEl = chatboxRef.current;
-      if (boxEl) {
-        boxEl.style.transform = '';
-        boxEl.style.willChange = '';
-      }
-      const finalPos = { x: drag.nextX, y: drag.nextY };
-      dragStateRef.current = null;
-      setPosition(finalPos);
-      setIsDragging(false);
-    };
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('pointerup', handlePointerEnd);
-    window.addEventListener('pointercancel', handlePointerEnd);
-
-    return () => {
-      if (dragStateRef.current?.rafId) {
-        window.cancelAnimationFrame(dragStateRef.current.rafId);
-      }
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerEnd);
-      window.removeEventListener('pointercancel', handlePointerEnd);
-    };
-  }, [isDragging]);
-
   const latestAssistantId = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i--) {
       if (messages[i].role === 'assistant') return messages[i].id;
     }
     return null;
   }, [messages]);
-
-  const dims = getBoxDimensions();
-  const resolvedPos = position ?? getInitialPosition(dims.width, dims.height);
 
   return (
     <>
@@ -1138,7 +936,7 @@ export function PortfolioChatbot() {
         onToggle={handleOpenToggle}
       />
 
-      {/* Opened Draggable Liquid Glass Chatbox with Smooth Open/Close Motion */}
+      {/* Opened Fixed Liquid Glass Chatbox Locked Above Footer Button */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -1146,18 +944,12 @@ export function PortfolioChatbot() {
             ref={chatboxRef}
             data-pearl-chatbot="true"
             role="complementary"
-            aria-label="Luna🌙 — Ask Sabari's Assistant"
+            aria-label="Sabari’s Luna — Luna🌜"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
-            style={{
-              left: `${resolvedPos.x}px`,
-              top: `${resolvedPos.y}px`,
-              width: `min(404px, calc(100vw - ${VIEWPORT_MARGIN * 2}px))`,
-              height: `min(590px, calc(100dvh - ${VIEWPORT_MARGIN * 2}px))`,
-            }}
-            className="fixed z-40"
+            className="fixed right-3 bottom-[76px] z-40 w-[min(404px,calc(100vw-24px))] h-[min(580px,calc(100dvh-140px))] sm:right-6 sm:bottom-[88px] sm:h-[min(590px,calc(100dvh-156px))]"
           >
             <motion.div
               key="pearl-chatbox-surface"
@@ -1167,22 +959,18 @@ export function PortfolioChatbot() {
               transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
               className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/40 bg-gradient-to-b from-[#081C1D]/96 via-[#081C1D]/94 to-[#EC4186]/16 text-white shadow-[0_28px_72px_-14px_rgba(8,28,29,0.72),0_0_38px_-12px_rgba(236,65,134,0.2),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-2xl"
             >
-              {/* Draggable Header */}
-              <div
-                onPointerDown={handleHeaderPointerDown}
-                style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
-                className="flex shrink-0 touch-none select-none items-center justify-between gap-2.5 border-b border-white/25 bg-gradient-to-r from-[#081C1D]/96 via-[#081C1D]/92 to-[#EC4186]/18 px-3.5 py-3"
-              >
+              {/* Fixed Chatbox Header */}
+              <div className="flex shrink-0 select-none items-center justify-between gap-2.5 border-b border-white/25 bg-gradient-to-r from-[#081C1D]/96 via-[#081C1D]/92 to-[#EC4186]/18 px-3.5 py-3">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#081C1D]/92 shadow-[0_0_12px_-2px_rgba(200,255,0,0.4)]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-transparent shadow-[0_0_12px_-2px_rgba(200,255,0,0.4)]">
                     <RobotMascot className="h-full w-full" />
                   </div>
                   <div className="min-w-0">
                     <h2 className="truncate font-sans text-[15.5px] font-bold leading-tight tracking-normal text-[#C8FF00]">
-                      Luna🌙
+                      Luna🌜
                     </h2>
                     <p className="truncate text-xs leading-tight text-[#FFFFFF]/85">
-                      Sabari&apos;s Assistant · Drag header to move
+                      Here for my Sabari&rsquo;s website
                     </p>
                   </div>
                 </div>
@@ -1252,7 +1040,7 @@ export function PortfolioChatbot() {
 
                 {/* Friendly Welcome Message Bubble */}
                 <div className="flex items-start gap-2.5 pr-2">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#081C1D]/92 shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-transparent shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
                     <RobotMascot className="h-full w-full" />
                   </div>
                   <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-white/30 bg-[#081C1D]/82 px-3.5 py-2.5 text-[#FFFFFF] shadow-[0_8px_22px_-10px_rgba(8,28,29,0.48),inset_0_1px_0_rgba(255,255,255,0.22)]">
@@ -1278,7 +1066,7 @@ export function PortfolioChatbot() {
                     aria-live="polite"
                     className="flex items-start gap-2.5"
                   >
-                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-[#081C1D]/92 shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-transparent shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
                       <RobotMascot className="h-full w-full" />
                     </div>
                     <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tl-sm border border-white/30 bg-[#081C1D]/82 px-3.5 py-2.5 text-white shadow-sm">
