@@ -62,6 +62,7 @@ async function startServer() {
 
     if (
       isProduction &&
+      (req.method === 'GET' || req.method === 'HEAD') &&
       host &&
       !isLocalHostname(host) &&
       forwardedProto &&
@@ -137,7 +138,15 @@ async function startServer() {
     if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
       res.setHeader('Retry-After', String(result.retryAfterSeconds));
     }
-    res.status(result.status).json(result.body);
+    // Reverse proxies (including Cloud Run/nginx) intercept 502/503/504 with HTML warmup pages.
+    // Remap those to 500/408 so structured JSON error payloads always reach the browser client.
+    const safeStatus =
+      result.status === 504
+        ? 408
+        : result.status === 502 || result.status === 503
+          ? 500
+          : result.status;
+    res.status(safeStatus).json(result.body);
   });
 
   app.use('/api', (_req, res) => {

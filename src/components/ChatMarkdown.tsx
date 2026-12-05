@@ -125,14 +125,90 @@ function isTableStart(lines: string[], index: number): boolean {
 }
 
 function renderPlainTextWithLinks(text: string, keyPrefix: string): ReactNode[] {
-  return [
-    <Fragment key={`${keyPrefix}-plain`}>{unescapeMarkdownChars(text)}</Fragment>,
-  ];
+  const unescaped = unescapeMarkdownChars(text);
+  const urlPattern = /(https?:\/\/[^\s<>'"]+)/gi;
+  const nodes: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let idx = 0;
+
+  while ((match = urlPattern.exec(unescaped)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(
+        <Fragment key={`${keyPrefix}-t-${idx}`}>
+          {unescaped.slice(lastIndex, match.index)}
+        </Fragment>
+      );
+    }
+
+    let rawUrl = match[0];
+    let trailing = '';
+    while (/[.,;:!?)]$/.test(rawUrl) && (rawUrl.match(/\(/g)?.length ?? 0) <= (rawUrl.match(/\)/g)?.length ?? 0)) {
+      trailing = rawUrl.slice(-1) + trailing;
+      rawUrl = rawUrl.slice(0, -1);
+    }
+
+    const safeLink = getSafeMarkdownHref(rawUrl);
+    if (safeLink) {
+      nodes.push(
+        <a
+          key={`${keyPrefix}-u-${idx}`}
+          href={safeLink.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="break-all font-medium text-[#C8FF00] underline decoration-[#EC4186]/80 underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
+        >
+          {rawUrl}
+        </a>
+      );
+      if (trailing) {
+        nodes.push(<Fragment key={`${keyPrefix}-tr-${idx}`}>{trailing}</Fragment>);
+      }
+    } else {
+      nodes.push(
+        <Fragment key={`${keyPrefix}-fb-${idx}`}>{match[0]}</Fragment>
+      );
+    }
+
+    lastIndex = urlPattern.lastIndex;
+    idx += 1;
+  }
+
+  if (lastIndex < unescaped.length) {
+    nodes.push(
+      <Fragment key={`${keyPrefix}-plain`}>
+        {unescaped.slice(lastIndex)}
+      </Fragment>
+    );
+  }
+
+  return nodes.length > 0
+    ? nodes
+    : [<Fragment key={`${keyPrefix}-empty`}>{unescaped}</Fragment>];
+}
+
+function getSafeMarkdownHref(rawHref: string): { href: string; external: boolean } | null {
+  const trimmed = rawHref.trim();
+  if (!trimmed || !/^(?:https?:\/\/|mailto:)/i.test(trimmed)) {
+    return null;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return { href: parsed.toString(), external: true };
+    }
+    if (parsed.protocol === 'mailto:') {
+      return { href: parsed.toString(), external: false };
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
   const inlinePattern =
-    /(`[^`\n]+`|\[[^\]\n]+\]\([^)\n]+\)|\*\*\*[^*\n]+?\*\*\*|___[^_\n]+?___|\*\*[^*\n]+?\*\*|__[^_\n]+?__|(?<!\\)\*[^*\n]+?(?<!\\)\*|\b_[^_\n]+?_\b)/g;
+    /(\\[\\`*_{}[\]()#+\-.!|>~&'"]|`[^`\n]+`|\[[^\]\n]+\]\([^)\n]+\)|<(?:https?:\/\/|mailto:)[^>\s]+>|\*\*\*[^*\n]+?\*\*\*|___[^_\n]+?___|\*\*[^*\n]+?\*\*|__[^_\n]+?__|\*[^\s*\n][^*\n]*[^\s*\n]\*|\*[^\s*\n]\*|\b_[^_\n]+?_\b)/g;
 
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
@@ -152,7 +228,27 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
     const token = match[0];
     const tokenKey = `${keyPrefix}-tok-${tokenIdx}`;
 
-    if (token.startsWith('`') && token.endsWith('`') && token.length >= 2) {
+    if (token.startsWith('\\') && token.length === 2) {
+      nodes.push(<Fragment key={tokenKey}>{token.slice(1)}</Fragment>);
+    } else if (token.startsWith('<') && token.endsWith('>') && token.length > 2) {
+      const innerUrl = token.slice(1, -1);
+      const safeLink = getSafeMarkdownHref(innerUrl);
+      if (safeLink) {
+        nodes.push(
+          <a
+            key={tokenKey}
+            href={safeLink.href}
+            target={safeLink.external ? '_blank' : undefined}
+            rel={safeLink.external ? 'noopener noreferrer' : undefined}
+            className="break-all font-medium text-[#C8FF00] underline decoration-[#EC4186]/80 underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
+          >
+            {innerUrl.replace(/^mailto:/i, '')}
+          </a>
+        );
+      } else {
+        nodes.push(...renderPlainTextWithLinks(token, `${tokenKey}-autofb`));
+      }
+    } else if (token.startsWith('`') && token.endsWith('`') && token.length >= 2) {
       nodes.push(
         <code
           key={tokenKey}
@@ -165,11 +261,26 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
       const linkMatch = /^\[([^\]\n]+)\]\(([^)\n]+)\)$/.exec(token);
       if (linkMatch) {
         const label = linkMatch[1];
-        nodes.push(
-          <Fragment key={tokenKey}>
-            {renderInlineMarkdown(label, `${tokenKey}-lbl`)}
-          </Fragment>
-        );
+        const safeLink = getSafeMarkdownHref(linkMatch[2]);
+        if (safeLink) {
+          nodes.push(
+            <a
+              key={tokenKey}
+              href={safeLink.href}
+              target={safeLink.external ? '_blank' : undefined}
+              rel={safeLink.external ? 'noopener noreferrer' : undefined}
+              className="font-medium text-[#C8FF00] underline decoration-[#EC4186]/80 underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
+            >
+              {renderInlineMarkdown(label, `${tokenKey}-lbl`)}
+            </a>
+          );
+        } else {
+          nodes.push(
+            <Fragment key={tokenKey}>
+              {renderInlineMarkdown(label, `${tokenKey}-lbl`)}
+            </Fragment>
+          );
+        }
       } else {
         nodes.push(...renderPlainTextWithLinks(token, `${tokenKey}-linkfb`));
       }

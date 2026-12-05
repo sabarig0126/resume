@@ -1,5 +1,6 @@
 import OpenAI from 'openai';
 import type {
+  ChatCompletionCreateParamsNonStreaming,
   ChatCompletionMessageParam,
   ChatCompletionTool,
 } from 'openai/resources/chat/completions';
@@ -23,78 +24,148 @@ export const GROQ_MODELS = [
   'llama-3.1-8b-instant',
 ] as const;
 
-export const MAX_HISTORY_MESSAGES = 10;
-export const MAX_HISTORY_CHARS = 3600;
+export const MAX_HISTORY_MESSAGES = 8;
+export const MAX_HISTORY_CHARS = 2200;
 export const MAX_MESSAGE_LENGTH = 2000;
 export const MAX_BODY_BYTES = 96 * 1024;
 export const GROQ_REQUEST_TIMEOUT_MS = 22000;
 export const GROQ_MAX_TOKENS = 480;
+export const GROQ_REASONING_MAX_TOKENS = 1024;
 const MAX_TOOL_ROUNDS = 2;
 
-const LUNA_TOOLS: ChatCompletionTool[] = [
-  {
-    type: 'function',
-    function: {
-      name: 'calculate_expression',
-      description: 'Level 2: Evaluate exact numeric math (+ - * / % ^ ()).',
-      parameters: {
-        type: 'object',
-        properties: {
-          expression: { type: 'string', description: 'Arithmetic expression.' },
-        },
-        required: ['expression'],
-        additionalProperties: false,
+const CALCULATE_TOOL: ChatCompletionTool = {
+  type: 'function',
+  function: {
+    name: 'calculate_expression',
+    description: 'Evaluate exact arithmetic expressions (+ - * / % ^ ()).',
+    parameters: {
+      type: 'object',
+      properties: {
+        expression: { type: 'string', description: 'Arithmetic expression.' },
       },
+      required: ['expression'],
+      additionalProperties: false,
     },
   },
-  {
-    type: 'function',
-    function: {
-      name: 'search_live_web',
-      description: 'Level 3: Live internet search for current/external facts not in website or math.',
-      parameters: {
-        type: 'object',
-        properties: {
-          query: { type: 'string', description: 'Search query.' },
-        },
-        required: ['query'],
-        additionalProperties: false,
+};
+
+const SEARCH_WEB_TOOL: ChatCompletionTool = {
+  type: 'function',
+  function: {
+    name: 'search_live_web',
+    description:
+      'Live internet & GitHub search for current/external facts, repos, or verified online profiles not in website or math.',
+    parameters: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Search query.' },
       },
+      required: ['query'],
+      additionalProperties: false,
     },
   },
-  {
-    type: 'function',
-    function: {
-      name: 'get_live_weather',
-      description: 'Level 3: Live weather lookup for any city.',
-      parameters: {
-        type: 'object',
-        properties: {
-          location: { type: 'string', description: 'City or place name.' },
-        },
-        required: ['location'],
-        additionalProperties: false,
+};
+
+const WEATHER_TOOL: ChatCompletionTool = {
+  type: 'function',
+  function: {
+    name: 'get_live_weather',
+    description: 'Live current weather lookup for any city.',
+    parameters: {
+      type: 'object',
+      properties: {
+        location: { type: 'string', description: 'City or place name.' },
       },
+      required: ['location'],
+      additionalProperties: false,
     },
   },
-  {
-    type: 'function',
-    function: {
-      name: 'get_currency_rate',
-      description: 'Level 3: Live currency conversion between 3-letter ISO codes.',
-      parameters: {
-        type: 'object',
-        properties: {
-          amount: { type: 'number', description: 'Amount.' },
-          from: { type: 'string', description: 'Source code (e.g. USD).' },
-          to: { type: 'string', description: 'Target code (e.g. INR).' },
-        },
-        required: ['amount', 'from', 'to'],
-        additionalProperties: false,
+};
+
+const CURRENCY_TOOL: ChatCompletionTool = {
+  type: 'function',
+  function: {
+    name: 'get_currency_rate',
+    description: 'Live currency conversion between 3-letter ISO codes.',
+    parameters: {
+      type: 'object',
+      properties: {
+        amount: { type: 'number', description: 'Amount.' },
+        from: { type: 'string', description: 'Source code (e.g. USD).' },
+        to: { type: 'string', description: 'Target code (e.g. INR).' },
       },
+      required: ['amount', 'from', 'to'],
+      additionalProperties: false,
     },
   },
-];
+};
+
+function isSabariAgePrivacyQuery(
+  latestUserMessage: string,
+  messages: IncomingChatMessage[] = []
+): boolean {
+  const msg = latestUserMessage.trim();
+  const asksAgeOrBirth =
+    /\b(?:age|how\s+old|old\s+is|date\s+of\s+birth|dob|birth\s*(?:day|date|year)|born\b|when\s+was\s+\w+\s+born|vayasu|pirantha)\b|வயசு|வயது|பிறந்த/i.test(
+      msg
+    );
+  if (!asksAgeOrBirth) return false;
+
+  const mentionsSabariDirectly =
+    /\b(?:sabari|sabarivasan(?:\s+g)?|sabari\s+g)\b|சபரி/i.test(msg);
+  if (mentionsSabariDirectly) return true;
+
+  // Indirect follow-up like "How old is he?" or "What is his birthday?" in a Sabari conversation
+  const usesThirdPersonPronoun = /\b(?:he|his|him)\b|அவர்|அவருடைய|அவனோட|அவன்/i.test(msg);
+  if (usesThirdPersonPronoun) {
+    const priorHistory = messages.slice(0, -1).map((m) => m.content).join(' ');
+    if (/\b(?:sabari|sabarivasan(?:\s+g)?|sabari\s+g)\b|சபரி/i.test(priorHistory)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function selectLunaToolsForMessage(latestUserMessage: string): ChatCompletionTool[] {
+  const msg = latestUserMessage.trim();
+  const needsMath =
+    /\d\s*[+\-*/%^=×÷]\s*\d|\b(?:solve|calculate|compute|math|sum|total|average|percent|percentage|multiply|divide|subtract|add|sqrt|power|modulo|how\s+many|how\s+much|count)\b/i.test(
+      msg
+    );
+  const needsWeather =
+    /\b(?:weather|temperature|temp|forecast|rain|climate|humidity|wind|sunny|cloudy|mazhai|veyil)\b|வானிலை|மழை/i.test(
+      msg
+    );
+  const needsCurrency =
+    /\b(?:currency|exchange\s*rate|convert|forex|usd|inr|eur|gbp|jpy|aud|cad|aed|sgd|dollar|rupee|euro|pound|yen)\b/i.test(
+      msg
+    );
+  const needsExplicitWeb =
+    /\b(?:search|google|internet|web|online|look\s*up|find\b.*\bonline|github|repo|repository|repositories|news|latest|current|today|price|version|release|president|prime\s*minister|capital|who\s+won|score|stock)\b/i.test(
+      msg
+    );
+  const isPurePortfolioOrGreeting =
+    /^(?:hi+|hey+|hello+|vanakkam|namaskaram|good\s+(?:morning|afternoon|evening)|who\s+(?:are|r)\s+(?:you|u)|who\s+is\s+luna|what\s+is\s+your\s+name|how\s+are\s+you|epdi\s+iruk|reply\s+briefly)/i.test(
+      msg
+    ) ||
+    /\b(?:sabari|sabarivasan(?:\s+g)?|sabari\s+g|his|friend|best\s*friend|close\s+to|always\s+with|portfolio|skills?|projects?|pearl\s*ai|resume|cv|contact|email|phone|mobile|linkedin|calendly|certif|courses?|achiev|educat|college|school|srit|nptel|matlab|mathworks|mongodb|infosys|ibm|simplilearn|tech\s*mahindra|tedx|illuminate|sih|hackathon|hobbies?|strengths?|objective|goals?|privacy|terms|this\s+page|current\s+page)\b|சபரி|திறன்|திட்டம்/i.test(
+      msg
+    );
+
+  const selected: ChatCompletionTool[] = [];
+  if (needsMath) selected.push(CALCULATE_TOOL);
+  if (needsWeather) selected.push(WEATHER_TOOL);
+  if (needsCurrency) selected.push(CURRENCY_TOOL);
+
+  // Include live web search for explicit external/online/GitHub lookups or non-portfolio questions
+  if (needsExplicitWeb || (!isPurePortfolioOrGreeting && !needsWeather && !needsCurrency && !needsMath)) {
+    selected.push(SEARCH_WEB_TOOL);
+    if (!needsMath) selected.push(CALCULATE_TOOL);
+  }
+
+  return selected;
+}
 
 async function executeLunaToolCall(name: string, rawArgs: string): Promise<string> {
   let args: Record<string, unknown> = {};
@@ -322,20 +393,22 @@ export function detectTurnLanguage(latestUserMessage: string): DetectedChatLangu
 
 export function buildTurnLanguageContext(latestUserMessage: string): string {
   const detected = detectTurnLanguage(latestUserMessage);
+  const personaReminder =
+    'Privacy rule first: NEVER reveal/estimate/calculate/search Sabari\'s age or DOB (if asked, reply exact: "I keep Sabari\'s personal details private. 😊"). If asked "Who are you?" or "Who is Luna?", reply exact: "I\'m Luna🌜, here for Sabari." If asked "Who is Sabari\'s friend?", reply exact: "I\'m Luna🌜, Sabari\'s special partner. ❤️". For best friend / close to / always with Sabari, answer warmly that you (Luna🌜) are Sabari\'s special partner—never say friend info is unavailable or invent friends. Recognize "Sabari", "Sabarivasan", "Sabari G", "Sabarivasan G" as the same person and ALWAYS write ONLY "Sabari" (never echo "Sabarivasan", "Sabarivasan G", or "Sabari G", even if the question asks "Who is Sabarivasan?"). Keep replies short, sweet, warm—never AI/chatbot/assistant/companion or Sabari as creator/developer; answer general questions directly.';
 
   if (detected === 'tamil') {
-    return '=== TURN LANGUAGE: TAMIL (தமிழ்) ===\nReply 100% in natural Tamil script (தமிழ்) from first word to last—write every heading, degree, and tech term in Tamil script (e.g., சபரி, பி.டெக் செயற்கை நுண்ணறிவு மற்றும் தரவு அறிவியல், பைதான், சி, எஸ்க்யூஎல், டிபிஎம்எஸ், மாங்கோடிபி, மேட்லேப், மைக்ரோசாஃப்ட் எக்ஸெல், ஸ்ரீ ராமகிருஷ்ணா இன்ஸ்டிடியூட் ஆஃப் டெக்னாலஜி, கோயம்புத்தூர்). Zero English words or parentheticals (except raw email/URLs if asked for links). Always write பி.டெக், never பிஎச்.டி. Answer only what was asked—keep it short, sweet, caring, and natural as Luna🌜 (never call Sabari friend or yourself partner/AI).';
+    return `=== TURN LANGUAGE: TAMIL (தமிழ்) ===\nReply 100% in natural Tamil script (தமிழ்) from first word to last—always write சபரி (never சபரிவாசன்), and write every heading, degree, and tech term in Tamil script (e.g., சபரி, பி.டெக் செயற்கை நுண்ணறிவு மற்றும் தரவு அறிவியல், பைதான், சி, எஸ்க்யூஎல், டிபிஎம்எஸ், மாங்கோடிபி, மேட்லேப், மைக்ரோசாஃப்ட் எக்ஸெல், ஸ்ரீ ராமகிருஷ்ணா இன்ஸ்டிடியூட் ஆஃப் டெக்னாலஜி, கோயம்புத்தூர்). Zero English words or parentheticals (except raw email/URLs if asked for links). Always write பி.டெக், never பிஎச்.டி. Answer only what was asked—${personaReminder}`;
   }
 
   if (detected === 'tanglish') {
-    return '=== TURN LANGUAGE: TANGLISH (Tamil + English) ===\nReply in a natural Tamil + English mix written in English letters from start to finish (e.g., "Naan nalla irukken! Unakku enna venum sollu..."). Never slip into pure English. Answer only what was asked—keep it short, sweet, caring, and natural as Luna🌜 (never call Sabari friend or yourself partner/AI).';
+    return `=== TURN LANGUAGE: TANGLISH (Tamil + English) ===\nReply in a natural Tamil + English mix written in English letters from start to finish (e.g., "Naan nalla irukken! Unakku enna venum sollu..."). Never slip into pure English. Answer only what was asked—${personaReminder}`;
   }
 
   if (detected === 'inherit') {
-    return '=== TURN LANGUAGE: INHERIT ===\nMatch the exact language style (Tamil script, English, or Tanglish) of the immediately preceding turn, or English if starting fresh. Answer only what was asked—keep it short, sweet, caring, and natural as Luna🌜 (never call Sabari friend or yourself partner/AI).';
+    return `=== TURN LANGUAGE: INHERIT ===\nMatch the exact language style (Tamil script, English, or Tanglish) of the immediately preceding turn, or English if starting fresh. Answer only what was asked—${personaReminder}`;
   }
 
-  return '=== TURN LANGUAGE: ENGLISH ===\nReply 100% in clear, natural English from start to finish. Do not mix Tamil or Tanglish words. Answer only what was asked—keep it short, sweet, caring, and natural as Luna🌜 (never call Sabari friend or yourself partner/AI).';
+  return `=== TURN LANGUAGE: ENGLISH ===\nReply 100% in clear, natural English from start to finish. Do not mix Tamil or Tanglish words. Answer only what was asked—${personaReminder}`;
 }
 
 export function sanitizeMessages(raw: unknown): IncomingChatMessage[] | null {
@@ -526,6 +599,16 @@ export async function processGroqChat(
     };
   }
 
+  // Priority 1 Privacy Guard: never calculate, estimate, or search online for Sabari's age/DOB
+  if (isSabariAgePrivacyQuery(latestUserMessage, messages)) {
+    return {
+      status: 200,
+      body: {
+        reply: "I keep Sabari's personal details private. 😊",
+      },
+    };
+  }
+
   const startedAt = Date.now();
 
   try {
@@ -553,7 +636,12 @@ export async function processGroqChat(
 
     const requestNow = new Date();
     const clientLiveContext = sanitizeClientLiveContext(bodyObj?.liveContext);
-    const freshWebsiteContext = buildLiveWebsiteSnapshot(clientLiveContext, requestNow);
+    const freshWebsiteContext = buildLiveWebsiteSnapshot(
+      clientLiveContext,
+      requestNow,
+      latestUserMessage
+    );
+    const activeTools = selectLunaToolsForMessage(latestUserMessage);
 
     const runtimeSystemPrompt = [
       DYNAMIC_ASSISTANT_INSTRUCTIONS,
@@ -564,12 +652,16 @@ export async function processGroqChat(
 
     let reply = '';
     let lastModelError: unknown = null;
+    let firstRateLimitError: unknown = null;
     const attemptNotes: string[] = [];
+    let sleptForRateLimit = false;
 
     for (let idx = 0; idx < candidateModels.length; idx += 1) {
       const modelId = candidateModels[idx];
+      const isReasoningModel = modelId.startsWith('openai/gpt-oss-');
       let retriedShortWait = false;
-      let toolsEnabled = true;
+      let toolsEnabled = activeTools.length > 0;
+      let reasoningEffortEnabled = isReasoningModel;
 
       while (true) {
         try {
@@ -581,15 +673,18 @@ export async function processGroqChat(
           let modelReply = '';
           for (let round = 0; round <= MAX_TOOL_ROUNDS; round += 1) {
             const allowToolsThisRound = toolsEnabled && round < MAX_TOOL_ROUNDS;
-            const completion = await client.chat.completions.create({
+            const requestPayload = {
               model: modelId,
               messages: conversationMessages,
               ...(allowToolsThisRound
-                ? { tools: LUNA_TOOLS, tool_choice: 'auto' as const }
+                ? { tools: activeTools, tool_choice: 'auto' as const }
                 : {}),
               temperature: 0.68,
-              max_tokens: GROQ_MAX_TOKENS,
-            });
+              max_tokens: isReasoningModel ? GROQ_REASONING_MAX_TOKENS : GROQ_MAX_TOKENS,
+              ...(reasoningEffortEnabled ? { reasoning_effort: 'low' as const } : {}),
+            } as ChatCompletionCreateParamsNonStreaming;
+
+            const completion = await client.chat.completions.create(requestPayload);
 
             const choiceMsg = completion.choices[0]?.message;
             const toolCalls = choiceMsg?.tool_calls;
@@ -637,8 +732,21 @@ export async function processGroqChat(
           const errInfo = modelErr as { status?: number; message?: string };
           const status = errInfo?.status;
 
-          // Fallback cleanly without tools if a model rejects tool-call formatting
+          if (status === 400 && reasoningEffortEnabled) {
+            reasoningEffortEnabled = false;
+            continue;
+          }
+
+          // On tool formatting 400 from one model, try next model with tools intact unless this is the last model
+          const hasNextModel = idx + 1 < candidateModels.length;
           if (status === 400 && toolsEnabled) {
+            if (hasNextModel) {
+              attemptNotes.push(
+                `${modelId} (400 tool error): ${sanitizeSecretStrings(errInfo?.message || 'Tool call error')}`
+              );
+              lastModelError = modelErr;
+              break;
+            }
             toolsEnabled = false;
             continue;
           }
@@ -649,20 +757,28 @@ export async function processGroqChat(
               .slice(idx + 1)
               .some((nextId) => (modelCooldownUntil.get(nextId) ?? 0) <= Date.now());
 
-            // If retry wait is tiny (e.g. 285ms) and no other un-cooled model is immediately ready, wait & retry once
-            if (!retriedShortWait && !hasMoreReadyModels && retryDelayMs > 0 && retryDelayMs <= 1100) {
+            // Honor brief TPM resets once per request before switching or bailing
+            const shouldWaitAndRetry =
+              !retriedShortWait &&
+              !sleptForRateLimit &&
+              retryDelayMs > 0 &&
+              ((retryDelayMs <= 700) || (!hasMoreReadyModels && retryDelayMs <= 1600));
+
+            if (shouldWaitAndRetry) {
               retriedShortWait = true;
-              await sleep(retryDelayMs + 60);
+              sleptForRateLimit = true;
+              await sleep(retryDelayMs + 75);
               continue;
             }
 
-            modelCooldownUntil.set(
-              modelId,
-              Date.now() + Math.max(retryDelayMs + 250, 5000)
-            );
+            const cooldownMs = Math.min(Math.max(retryDelayMs + 150, 900), 15_000);
+            modelCooldownUntil.set(modelId, Date.now() + cooldownMs);
             attemptNotes.push(
               `${modelId} (429): ${sanitizeSecretStrings(errInfo?.message || 'Rate limited')}`
             );
+            if (!firstRateLimitError) {
+              firstRateLimitError = modelErr;
+            }
             lastModelError = modelErr;
             break;
           }
@@ -676,12 +792,18 @@ export async function processGroqChat(
             break;
           }
 
-          if (status === 400 || status === 413 || status === 422 || status === 503) {
+          if (
+            status === 400 ||
+            status === 413 ||
+            status === 422 ||
+            (typeof status === 'number' && status >= 500) ||
+            isTimeoutError(modelErr)
+          ) {
             attemptNotes.push(
-              `${modelId} (${status}): ${sanitizeSecretStrings(errInfo?.message || 'Model error')}`
+              `${modelId} (${status ?? 'timeout'}): ${sanitizeSecretStrings(errInfo?.message || 'Model error')}`
             );
             if (status === 413) {
-              modelCooldownUntil.set(modelId, Date.now() + 15_000);
+              modelCooldownUntil.set(modelId, Date.now() + 10_000);
             }
             lastModelError = modelErr;
             break;
@@ -702,6 +824,9 @@ export async function processGroqChat(
           `[api/chat][${requestId}] All candidate models failed: ${attemptNotes.join(' | ')}`
         );
       }
+      if (firstRateLimitError && ((lastModelError as { status?: number })?.status === 413 || !lastModelError)) {
+        throw firstRateLimitError;
+      }
       if (lastModelError) {
         throw lastModelError;
       }
@@ -719,9 +844,14 @@ export async function processGroqChat(
       };
     }
 
+    // Normalize non-breaking hyphens (\u2011) or spaces inside URLs if emitted by reasoning models
+    const normalizedReply = reply.replace(/https?:\/\/[^\s<>'"]+/gi, (url) =>
+      url.replace(/[\u2010\u2011]/g, '-')
+    );
+
     return {
       status: 200,
-      body: { reply },
+      body: { reply: normalizedReply },
     };
   } catch (err: unknown) {
     const apiErr = err as { status?: number; name?: string; code?: string; message?: string };

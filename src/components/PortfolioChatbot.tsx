@@ -41,6 +41,7 @@ interface ChatMessage {
 interface ActiveChatAnimState {
   thinkingTimerId: number | null;
   typingRafId: number | null;
+  typingSafetyTimerId: number | null;
   assistantMsgId: string;
   fullAnswer: string;
   isFaq: boolean;
@@ -413,6 +414,33 @@ const ChatInputForm = memo(function ChatInputForm({
   );
 });
 
+function resolveChatEndpoint(): string {
+  const rawBase = (import.meta.env.VITE_API_BASE_URL || '').trim();
+  if (!rawBase || rawBase.includes('*')) {
+    return '/api/chat';
+  }
+  if (/^https?:\/\//i.test(rawBase)) {
+    try {
+      const parsed = new URL(rawBase);
+      const cleanPath = parsed.pathname.replace(/\/+$/, '').replace(/\/api$/i, '');
+      return `${parsed.origin}${cleanPath}/api/chat`;
+    } catch {
+      return '/api/chat';
+    }
+  }
+  return '/api/chat';
+}
+
+function isWarmupHtmlResponse(status: number, contentType: string, rawText: string): boolean {
+  if (status === 502 || status === 503 || status === 504) {
+    return true;
+  }
+  if (!contentType.includes('text/html')) {
+    return false;
+  }
+  return /warmup|warming up|starting.*server|_aistudio-iframe/i.test(rawText) && !/<div id="root"/i.test(rawText);
+}
+
 export function PortfolioChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [isFaqSectionOpen, setIsFaqSectionOpen] = useState(true);
@@ -431,7 +459,9 @@ export function PortfolioChatbot() {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const chatboxRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const scrollContentRef = useRef<HTMLDivElement | null>(null);
   const scrollRafRef = useRef<number>(0);
+  const userScrolledUpRef = useRef(false);
   const messagesRef = useRef<ChatMessage[]>(messages);
   messagesRef.current = messages;
   const inFlightRef = useRef(false);
@@ -441,25 +471,58 @@ export function PortfolioChatbot() {
 
   const isBusy = isLoading || isThinking || typingMsgId !== null;
 
-  const scrollToBottom = useCallback((smooth = true) => {
-    if (scrollRafRef.current) {
-      window.cancelAnimationFrame(scrollRafRef.current);
-    }
-    scrollRafRef.current = window.requestAnimationFrame(() => {
-      scrollRafRef.current = 0;
-      const container = scrollContainerRef.current;
-      if (!container) return;
-      container.scrollTo({
-        top: container.scrollHeight,
-        behavior: smooth ? 'smooth' : 'auto',
-      });
-    });
+  const pinScrollToBottom = useCallback(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    container.scrollTop = container.scrollHeight;
   }, []);
+
+  const scrollToBottom = useCallback(
+    (force = false) => {
+      if (!force && userScrolledUpRef.current) return;
+      if (scrollRafRef.current) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+      pinScrollToBottom();
+      scrollRafRef.current = window.requestAnimationFrame(() => {
+        scrollRafRef.current = 0;
+        pinScrollToBottom();
+      });
+    },
+    [pinScrollToBottom]
+  );
 
   useEffect(() => {
     if (!isOpen) return;
-    scrollToBottom(typingMsgId === null);
+    scrollToBottom(false);
   }, [isOpen, messages, isLoading, isThinking, typingMsgId, errorInfo, scrollToBottom]);
+
+  // Keep scroll anchored cleanly when markdown expands or mobile keyboard resizes visualViewport
+  useEffect(() => {
+    if (!isOpen) return;
+    const contentEl = scrollContentRef.current;
+    let observer: ResizeObserver | null = null;
+    if (contentEl && typeof ResizeObserver === 'function') {
+      observer = new ResizeObserver(() => {
+        if (!userScrolledUpRef.current) {
+          pinScrollToBottom();
+        }
+      });
+      observer.observe(contentEl);
+    }
+
+    const handleViewportResize = () => {
+      if (!userScrolledUpRef.current) {
+        scrollToBottom(true);
+      }
+    };
+    window.visualViewport?.addEventListener('resize', handleViewportResize);
+
+    return () => {
+      observer?.disconnect();
+      window.visualViewport?.removeEventListener('resize', handleViewportResize);
+    };
+  }, [isOpen, pinScrollToBottom, scrollToBottom]);
 
   // Pause background 3D canvas while full-screen backdrop blur overlay is visible
   useEffect(() => {
@@ -494,6 +557,9 @@ export function PortfolioChatbot() {
         if (active.typingRafId !== null) {
           window.cancelAnimationFrame(active.typingRafId);
         }
+        if (active.typingSafetyTimerId !== null) {
+          window.clearTimeout(active.typingSafetyTimerId);
+        }
         activeAnimRef.current = null;
       }
     };
@@ -503,6 +569,7 @@ export function PortfolioChatbot() {
     setIsOpen((prev) => {
       const next = !prev;
       if (next) {
+        userScrolledUpRef.current = false;
         soundEffects.playModalOpen();
       } else {
         soundEffects.playModalClose();
@@ -561,6 +628,9 @@ export function PortfolioChatbot() {
     if (active.typingRafId !== null) {
       window.cancelAnimationFrame(active.typingRafId);
     }
+    if (active.typingSafetyTimerId !== null) {
+      window.clearTimeout(active.typingSafetyTimerId);
+    }
     activeAnimRef.current = null;
     setIsThinking(false);
     setTypingMsgId(null);
@@ -594,9 +664,33 @@ export function PortfolioChatbot() {
       stopTypingAnimation('commit-full');
 
       const assistantMsgId = createId();
+      const chars = Array.from(fullText);
+      const totalChars = chars.length;
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (prefersReducedMotion || totalChars <= 1) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: assistantMsgId,
+            role: 'assistant',
+            content: fullText,
+            isFaq: options?.isFaq,
+            faqId: options?.faqId,
+          },
+        ]);
+        activeAnimRef.current = null;
+        setTypingMsgId(null);
+        return;
+      }
+
       const animState: ActiveChatAnimState = {
         thinkingTimerId: null,
         typingRafId: null,
+        typingSafetyTimerId: null,
         assistantMsgId,
         fullAnswer: fullText,
         isFaq: Boolean(options?.isFaq),
@@ -605,9 +699,6 @@ export function PortfolioChatbot() {
       };
       activeAnimRef.current = animState;
       setTypingMsgId(assistantMsgId);
-
-      const chars = Array.from(fullText);
-      const totalChars = chars.length;
 
       setMessages((prev) => [
         ...prev,
@@ -620,16 +711,30 @@ export function PortfolioChatbot() {
         },
       ]);
 
-      if (totalChars <= 1) {
-        activeAnimRef.current = null;
-        setTypingMsgId(null);
-        return;
-      }
-
       const startTime = performance.now();
-      const totalDurationMs = Math.min(2200, Math.max(380, totalChars * 10));
+      const totalDurationMs = Math.min(2000, Math.max(360, totalChars * 9));
       let lastShownLength = 1;
       let lastCommitTime = startTime;
+
+      const finishReveal = () => {
+        if (activeAnimRef.current !== animState) return;
+        if (animState.typingRafId !== null) {
+          window.cancelAnimationFrame(animState.typingRafId);
+          animState.typingRafId = null;
+        }
+        if (animState.typingSafetyTimerId !== null) {
+          window.clearTimeout(animState.typingSafetyTimerId);
+          animState.typingSafetyTimerId = null;
+        }
+        activeAnimRef.current = null;
+        setMessages((prev) =>
+          prev.map((m) => (m.id === assistantMsgId ? { ...m, content: fullText } : m))
+        );
+        setTypingMsgId(null);
+      };
+
+      // Guarantee full message renders even if requestAnimationFrame is throttled
+      animState.typingSafetyTimerId = window.setTimeout(finishReveal, totalDurationMs + 180);
 
       const step = (now: number) => {
         if (activeAnimRef.current !== animState) return;
@@ -642,20 +747,18 @@ export function PortfolioChatbot() {
             : Math.max(lastShownLength, Math.floor(progress * totalChars));
 
         const isDone = nextLength >= totalChars;
-        if (nextLength > lastShownLength && (isDone || now - lastCommitTime >= 24)) {
+        if (isDone) {
+          finishReveal();
+          return;
+        }
+
+        if (nextLength > lastShownLength && now - lastCommitTime >= 24) {
           lastShownLength = nextLength;
           lastCommitTime = now;
           const partial = chars.slice(0, nextLength).join('');
           setMessages((prev) =>
             prev.map((m) => (m.id === assistantMsgId ? { ...m, content: partial } : m))
           );
-        }
-
-        if (isDone) {
-          animState.typingRafId = null;
-          activeAnimRef.current = null;
-          setTypingMsgId(null);
-          return;
         }
 
         animState.typingRafId = window.requestAnimationFrame(step);
@@ -725,27 +828,53 @@ export function PortfolioChatbot() {
       const timeoutId = window.setTimeout(() => {
         timedOut = true;
         controller.abort();
-      }, 28000);
+      }, 30000);
 
-      const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
-      const chatEndpoint = `${apiBase}/api/chat`;
+      const chatEndpoint = resolveChatEndpoint();
 
       try {
         const liveContext = captureLiveWebsiteContext();
-        const response = await fetch(chatEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          cache: 'no-store',
-          body: JSON.stringify({
-            messages: payloadMessages,
-            liveContext,
-            website: honeypot,
-          }),
-          signal: controller.signal,
+        const requestBody = JSON.stringify({
+          messages: payloadMessages,
+          liveContext,
+          website: honeypot,
         });
 
-        const contentType = response.headers.get('content-type') || '';
-        if (!contentType.includes('application/json')) {
+        const executeFetch = () =>
+          fetch(chatEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            cache: 'no-store',
+            body: requestBody,
+            signal: controller.signal,
+          });
+
+        let response = await executeFetch();
+        let contentType = (response.headers.get('content-type') || '').toLowerCase();
+        let rawText = await response.text();
+
+        // Retry once cleanly if the reverse proxy served a transient warmup page
+        if (!contentType.includes('json') && isWarmupHtmlResponse(response.status, contentType, rawText)) {
+          await new Promise((resolve) => window.setTimeout(resolve, 1400));
+          if (controller.signal.aborted) return;
+          response = await executeFetch();
+          contentType = (response.headers.get('content-type') || '').toLowerCase();
+          rawText = await response.text();
+        }
+
+        const trimmedText = rawText.trim();
+        const looksLikeJson =
+          contentType.includes('json') ||
+          trimmedText.startsWith('{') ||
+          trimmedText.startsWith('[');
+
+        if (!looksLikeJson) {
+          console.error('[Luna Chat] Unexpected non-JSON response from chat API:', {
+            endpoint: chatEndpoint,
+            status: response.status,
+            contentType,
+            bodyPreview: trimmedText.slice(0, 240),
+          });
           setErrorInfo({
             message:
               'Luna🌜 ran into an unexpected response. Please retry in a moment.',
@@ -757,8 +886,17 @@ export function PortfolioChatbot() {
 
         let data: { reply?: string; error?: string } = {};
         try {
-          data = (await response.json()) as { reply?: string; error?: string };
+          data = (trimmedText ? JSON.parse(trimmedText) : {}) as {
+            reply?: string;
+            error?: string;
+          };
         } catch {
+          console.error('[Luna Chat] Invalid JSON body from chat API:', {
+            endpoint: chatEndpoint,
+            status: response.status,
+            contentType,
+            bodyPreview: trimmedText.slice(0, 240),
+          });
           setErrorInfo({
             message: 'Failed to parse response from /api/chat. Please retry.',
             retryPayload: payloadMessages,
@@ -825,6 +963,7 @@ export function PortfolioChatbot() {
   const handleFaqClick = useCallback(
     (faq: FaqItem, originEl?: HTMLElement) => {
       if (inFlightRef.current || isBusy) return;
+      userScrolledUpRef.current = false;
       soundEffects.playSparkle();
       if (originEl) {
         triggerCrystalBurst(originEl, 'sparkle');
@@ -855,6 +994,7 @@ export function PortfolioChatbot() {
   const handleSendMessage = useCallback(
     (trimmed: string, honeypot = ''): boolean => {
       if (inFlightRef.current || isBusy) return false;
+      userScrolledUpRef.current = false;
 
       const userMsg: ChatMessage = {
         id: createId(),
@@ -885,8 +1025,17 @@ export function PortfolioChatbot() {
       const targetIndex = currentMessages.findIndex((m) => m.id === assistantMsgId);
       if (targetIndex === -1) return;
 
-      soundEffects.playSend();
       const precedingMessages = currentMessages.slice(0, targetIndex);
+      while (
+        precedingMessages.length > 0 &&
+        precedingMessages[precedingMessages.length - 1].role !== 'user'
+      ) {
+        precedingMessages.pop();
+      }
+      if (precedingMessages.length === 0) return;
+
+      userScrolledUpRef.current = false;
+      soundEffects.playSend();
       setMessages(precedingMessages);
       setErrorInfo(null);
 
@@ -901,6 +1050,7 @@ export function PortfolioChatbot() {
 
   const handleRetry = useCallback(() => {
     if (inFlightRef.current || isBusy || !errorInfo) return;
+    userScrolledUpRef.current = false;
     soundEffects.playSend();
     void sendToGroq(errorInfo.retryPayload, errorInfo.honeypot);
   }, [errorInfo, isBusy, sendToGroq]);
@@ -1028,94 +1178,103 @@ export function PortfolioChatbot() {
               <div
                 ref={scrollContainerRef}
                 tabIndex={0}
+                onScroll={() => {
+                  const container = scrollContainerRef.current;
+                  if (!container) return;
+                  const distanceFromBottom =
+                    container.scrollHeight - container.scrollTop - container.clientHeight;
+                  userScrolledUpRef.current = distanceFromBottom > 72;
+                }}
                 aria-label="Chat messages and FAQ"
-                className="no-scrollbar min-h-0 flex-1 space-y-3.5 overflow-x-hidden overflow-y-auto overscroll-contain px-3.5 py-3.5 text-[14.5px] focus:outline-none"
+                className="no-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3.5 py-3.5 text-[14.5px] focus:outline-none"
               >
-                {/* Frequently Asked Questions (5 Original Local FAQ Items) */}
-                <FaqSection
-                  isFaqSectionOpen={isFaqSectionOpen}
-                  isBusy={isBusy}
-                  onFaqClick={handleFaqClick}
-                />
-
-                {/* Friendly Welcome Message Bubble */}
-                <div className="flex items-start gap-2.5 pr-2">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-transparent shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
-                    <RobotMascot className="h-full w-full" />
-                  </div>
-                  <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-white/30 bg-[#081C1D]/82 px-3.5 py-2.5 text-[#FFFFFF] shadow-[0_8px_22px_-10px_rgba(8,28,29,0.48),inset_0_1px_0_rgba(255,255,255,0.22)]">
-                    <p className="break-words leading-relaxed">{WELCOME_MESSAGE}</p>
-                  </div>
-                </div>
-
-                {/* Conversation History Bubbles */}
-                {messages.map((msg) => (
-                  <ChatMessageBubble
-                    key={msg.id}
-                    msg={msg}
-                    isTypingThis={typingMsgId === msg.id}
-                    isLatestAssistant={msg.id === latestAssistantId}
+                <div ref={scrollContentRef} className="space-y-3.5">
+                  {/* Frequently Asked Questions (5 Original Local FAQ Items) */}
+                  <FaqSection
+                    isFaqSectionOpen={isFaqSectionOpen}
                     isBusy={isBusy}
-                    onRegenerate={handleRegenerate}
+                    onFaqClick={handleFaqClick}
                   />
-                ))}
 
-                {/* Animated Thinking... Indicator (AI & FAQ) */}
-                {(isLoading || isThinking) && (
-                  <div
-                    aria-live="polite"
-                    className="flex items-start gap-2.5"
-                  >
+                  {/* Friendly Welcome Message Bubble */}
+                  <div className="flex items-start gap-2.5 pr-2">
                     <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-transparent shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
                       <RobotMascot className="h-full w-full" />
                     </div>
-                    <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tl-sm border border-white/30 bg-[#081C1D]/82 px-3.5 py-2.5 text-white shadow-sm">
-                      <span className="flex items-center gap-1" aria-hidden="true">
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#C8FF00] [animation-delay:-0.26s]" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#EC4186] [animation-delay:-0.13s]" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#FFFFFF]" />
-                      </span>
-                      <span className="text-[13.5px] font-medium text-[#C8FF00]">
-                        Thinking...
-                      </span>
+                    <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-white/30 bg-[#081C1D]/82 px-3.5 py-2.5 text-[#FFFFFF] shadow-[0_8px_22px_-10px_rgba(8,28,29,0.48),inset_0_1px_0_rgba(255,255,255,0.22)]">
+                      <p className="break-words leading-relaxed">{WELCOME_MESSAGE}</p>
                     </div>
                   </div>
-                )}
 
-                {/* Error Notice + Retry */}
-                {errorInfo && !isBusy && (
-                  <div
-                    role="alert"
-                    className="rounded-xl border border-[#EC4186]/60 bg-[#081C1D]/88 px-3.5 py-2.5 text-[13.5px] text-[#C8FF00] shadow-sm"
-                  >
-                    <div className="flex items-start gap-2">
-                      <AlertCircleIcon surface="dark" tone="pink" className="mt-0.5 h-4.5 w-4.5 shrink-0" />
-                      <p className="min-w-0 flex-1 leading-relaxed">{errorInfo.message}</p>
+                  {/* Conversation History Bubbles */}
+                  {messages.map((msg) => (
+                    <ChatMessageBubble
+                      key={msg.id}
+                      msg={msg}
+                      isTypingThis={typingMsgId === msg.id}
+                      isLatestAssistant={msg.id === latestAssistantId}
+                      isBusy={isBusy}
+                      onRegenerate={handleRegenerate}
+                    />
+                  ))}
+
+                  {/* Animated Thinking... Indicator (AI & FAQ) */}
+                  {(isLoading || isThinking) && (
+                    <div
+                      aria-live="polite"
+                      className="flex items-start gap-2.5"
+                    >
+                      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/55 bg-transparent shadow-[0_0_10px_-3px_rgba(200,255,0,0.4)]">
+                        <RobotMascot className="h-full w-full" />
+                      </div>
+                      <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tl-sm border border-white/30 bg-[#081C1D]/82 px-3.5 py-2.5 text-white shadow-sm">
+                        <span className="flex items-center gap-1" aria-hidden="true">
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#C8FF00] [animation-delay:-0.26s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#EC4186] [animation-delay:-0.13s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#FFFFFF]" />
+                        </span>
+                        <span className="text-[13.5px] font-medium text-[#C8FF00]">
+                          Thinking...
+                        </span>
+                      </div>
                     </div>
-                    <div className="mt-2.5 flex items-center gap-2 pl-6">
-                      <button
-                        type="button"
-                        data-sfx="custom"
-                        onClick={handleRetry}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/55 bg-[#C8FF00] px-2.5 py-1 text-xs font-semibold text-[#081C1D] transition-all hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-                      >
-                        <RefreshLoopIcon surface="light" className="h-3.5 w-3.5" />
-                        <span>Retry</span>
-                      </button>
-                      <button
-                        type="button"
-                        data-sfx="custom"
-                        onClick={() => {
-                          soundEffects.playModalClose();
-                          setErrorInfo(null);
-                        }}
-                        className="inline-flex items-center rounded-lg border border-white/30 bg-white/15 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-white/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-                      >
-                        Dismiss
-                      </button>
+                  )}
+
+                  {/* Error Notice + Retry */}
+                  {errorInfo && !isBusy && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-[#EC4186]/60 bg-[#081C1D]/88 px-3.5 py-2.5 text-[13.5px] text-[#C8FF00] shadow-sm"
+                    >
+                      <div className="flex items-start gap-2">
+                        <AlertCircleIcon surface="dark" tone="pink" className="mt-0.5 h-4.5 w-4.5 shrink-0" />
+                        <p className="min-w-0 flex-1 leading-relaxed">{errorInfo.message}</p>
+                      </div>
+                      <div className="mt-2.5 flex items-center gap-2 pl-6">
+                        <button
+                          type="button"
+                          data-sfx="custom"
+                          onClick={handleRetry}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-white/55 bg-[#C8FF00] px-2.5 py-1 text-xs font-semibold text-[#081C1D] transition-all hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                        >
+                          <RefreshLoopIcon surface="light" className="h-3.5 w-3.5" />
+                          <span>Retry</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-sfx="custom"
+                          onClick={() => {
+                            soundEffects.playModalClose();
+                            setErrorInfo(null);
+                          }}
+                          className="inline-flex items-center rounded-lg border border-white/30 bg-white/15 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-white/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
               {/* Input Composer + Send / Stop Button */}

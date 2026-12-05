@@ -17,17 +17,17 @@ const ALLOWLISTED_DATA_FILES = [
   'src/data/certificates.ts',
 ] as const;
 
-// Focus on views containing unique copy not already structured in projects.ts / certificates.ts
+// Focus only on modal copy not structured elsewhere
 const ALLOWLISTED_VIEW_FILES = [
-  { label: 'Projects Page', relPath: 'src/components/views/ProjectsView.tsx', maxLen: 620 },
-  { label: 'Contact Page', relPath: 'src/components/views/ContactView.tsx', maxLen: 480 },
-  { label: 'About Me Highlight Modal', relPath: 'src/components/AboutMeHighlightModal.tsx', maxLen: 220 },
-  { label: 'Education Page', relPath: 'src/components/views/EducationView.tsx', maxLen: 200 },
-  { label: 'Resume Page', relPath: 'src/components/views/ResumeView.tsx', maxLen: 150 },
+  { label: 'About Me Highlight Modal', relPath: 'src/components/AboutMeHighlightModal.tsx', maxLen: 200 },
 ] as const;
 
-const MAX_CLIENT_FIELD_CHARS = 2000;
-const MAX_TOTAL_SNAPSHOT_CHARS = 8500;
+const DETAILED_CERT_QUERY_RE =
+  /\b(?:certif|certificates?|courses?|badges?|issu(?:er|ed)|dates?|list|all|every|total|count|nptel|matlab|mathworks|mongodb|infosys|springboard|ibm|simplilearn|tech\s*mahindra|cybersecurity|tedx|illuminate|bootcamp|excel|vba|sql|mysql|linux|unix|ethical|vector|rag|agent|symbolic|coder|statistic|probabilit|linear|grouped|subsets|tables|36)\b/i;
+
+const MAX_CLIENT_FIELD_CHARS = 1200;
+const MAX_DEFAULT_SNAPSHOT_CHARS = 4400;
+const MAX_DETAILED_SNAPSHOT_CHARS = 6800;
 
 const TECHNICAL_NOISE_TOKENS = new Set([
   'dark',
@@ -272,7 +272,7 @@ function extractStringArray(src: string, exportName: string): string[] {
  * Extracts compact, complete structured data directly from the latest `src/data/projects.ts`
  * and `src/data/certificates.ts` files on disk without redundant prose.
  */
-function extractLiveDataFilesFromDisk(): string {
+function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
   const parts: string[] = [];
 
   const projectsSrc = readWorkspaceFileFresh(ALLOWLISTED_DATA_FILES[0]);
@@ -306,6 +306,20 @@ function extractLiveDataFilesFromDisk(): string {
       if (goal) structuredLines.push(`Learning Goal: ${goal}`);
     }
 
+    const contactSrc = readWorkspaceFileFresh('src/components/views/ContactView.tsx');
+    if (contactSrc) {
+      const calendlyUrl = contactSrc.match(/CALENDLY_BOOKING_URL\s*=\s*'([^']+)'/)?.[1];
+      const githubUrl = contactSrc.match(/href="(https:\/\/github\.com\/[^"]+)"/)?.[1];
+      const extraContacts = [
+        githubUrl ? `GitHub: ${githubUrl}` : '',
+        calendlyUrl ? `Meeting Booking (Calendly): ${calendlyUrl}` : '',
+        'Contact Form: "Message to Sabari" modal available on Contact page',
+      ].filter(Boolean);
+      if (extraContacts.length > 0) {
+        structuredLines.push(`Additional Contact Channels: ${extraContacts.join(' | ')}`);
+      }
+    }
+
     const resumePdf = projectsSrc.match(/export const RESUME_PDF_PATH\s*=\s*'([^']+)'/)?.[1];
     const portfolioPdf = projectsSrc.match(/export const PORTFOLIO_PDF_PATH\s*=\s*'([^']+)'/)?.[1];
     if (resumePdf || portfolioPdf) {
@@ -314,7 +328,40 @@ function extractLiveDataFilesFromDisk(): string {
       );
     }
 
-    // Proof metrics
+    // Projects (extracted fresh from ProjectsView.tsx)
+    const projectsViewSrc = readWorkspaceFileFresh('src/components/views/ProjectsView.tsx');
+    if (projectsViewSrc) {
+      const pearlUrl = projectsViewSrc.match(/PEARL_AI_URL\s*=\s*'([^']+)'/)?.[1];
+      const featuresBlock = projectsViewSrc.match(/PEARL_AI_FEATURES[^=]*=\s*\[([\s\S]*?)\];/)?.[1];
+      const features = featuresBlock
+        ? Array.from(featuresBlock.matchAll(/'((?:\\.|[^'\\])*)'/g)).map((m) =>
+            decodeHtmlEntities(m[1])
+          )
+        : [];
+      structuredLines.push(
+        `Projects: 1. Pearl AI (Featured Project · Live Web App · BASIC MODEL AI assistant developed using TypeScript & AI API Integration${
+          features.length ? `; Features: ${features.join(', ')}` : ''
+        }${pearlUrl ? `; Live URL: ${pearlUrl}` : ''}). More projects coming soon.`
+      );
+    }
+
+    // Technical skills (placed immediately after Profile & Projects so never clipped)
+    const techBlock = projectsSrc.match(/export const TECHNICAL_SKILLS\s*=\s*\[([\s\S]*?)\n\];/)?.[1];
+    if (techBlock) {
+      const catMatches = techBlock.matchAll(/category:\s*'([^']+)'[\s\S]*?items:\s*\[([\s\S]*?)\]/g);
+      const groups: string[] = [];
+      for (const gm of catMatches) {
+        const items = Array.from(gm[2].matchAll(/'((?:\\.|[^'\\])*)'/g)).map((x) =>
+          decodeHtmlEntities(x[1])
+        );
+        groups.push(`${gm[1]}: ${items.join(', ')}`);
+      }
+      if (groups.length > 0) {
+        structuredLines.push(`Technical Skills: ${groups.join(' | ')}`);
+      }
+    }
+
+    // Proof metrics (compact single line)
     const parsedCertCount = Number(
       projectsSrc.match(/VERIFIED_CERTIFICATES_COUNT\s*=\s*(\d+)/)?.[1] ?? ''
     );
@@ -332,31 +379,20 @@ function extractLiveDataFilesFromDisk(): string {
         if (value === 'VERIFIED_CERTIFICATES_COUNT' && Number.isFinite(parsedCertCount) && parsedCertCount > 0) {
           value = String(parsedCertCount);
         }
-        const ctxMatch = m.match(/context:\s*(?:'((?:\\.|[^'\\])*)'|`([^`]+)`)?/);
-        const rawCtx = ctxMatch?.[1] ?? ctxMatch?.[2] ?? '';
-        const courseCountStr =
-          Number.isFinite(parsedCertCount) && parsedCertCount > 2
-            ? String(parsedCertCount - 2)
-            : '';
-        const issuerCountStr =
-          Number.isFinite(parsedIssuerCount) && parsedIssuerCount > 0
-            ? String(parsedIssuerCount)
-            : '';
-        const ctx = decodeHtmlEntities(
-          rawCtx
-            .replace(/\$\{VERIFIED_CERTIFICATES_COUNT\s*-\s*2\}/g, courseCountStr)
-            .replace(/\$\{VERIFIED_ISSUER_COUNT\}/g, issuerCountStr)
-        );
         if (label) {
-          parsedMetrics.push(`${label}: ${value}${ctx ? ` (${ctx})` : ''}`);
+          parsedMetrics.push(`${label}: ${value}`);
         }
       }
       if (parsedMetrics.length > 0) {
-        structuredLines.push(`Metrics & Qualifications: ${parsedMetrics.join(' ; ')}`);
+        const issuerNote =
+          Number.isFinite(parsedIssuerCount) && parsedIssuerCount > 0
+            ? ` across ${parsedIssuerCount} issuers (MathWorks, Infosys, MongoDB, IBM, NPTEL, Skill India, Simplilearn, Tech Mahindra)`
+            : '';
+        structuredLines.push(`Key Metrics: ${parsedMetrics.join(' | ')}${issuerNote}`);
       }
     }
 
-    // Achievements & Non-redundant Portfolio Items
+    // Achievements & Academic Records (compact non-redundant lines)
     const portfolioItemsBlock = projectsSrc.match(
       /export const INITIAL_PORTFOLIO_ITEMS[^=]*=\s*\[([\s\S]*?)\n\];/
     )?.[1];
@@ -365,36 +401,18 @@ function extractLiveDataFilesFromDisk(): string {
       const achievementLines: string[] = [];
       for (const block of itemBlocks) {
         const category = extractConstStringValue(block, 'category');
-        if (category === 'Certifications') continue; // Full certificate list extracted below
+        if (category === 'Certifications') continue;
         const title = extractConstStringValue(block, 'title');
         const org = extractConstStringValue(block, 'organization');
         const timeframe = extractConstStringValue(block, 'timeframe');
-        const location = extractConstStringValue(block, 'location');
-        const details = extractConstStringValue(block, 'details');
         if (title) {
           achievementLines.push(
-            `- [${category ?? 'Item'}] ${title} (${org ?? ''}${timeframe ? `, ${timeframe}` : ''}${location ? `, ${location}` : ''}): ${details ?? ''}`
+            `${title} (${org ?? ''}${timeframe ? `, ${timeframe}` : ''})`
           );
         }
       }
       if (achievementLines.length > 0) {
-        structuredLines.push(`Achievements & Academic Records:\n${achievementLines.join('\n')}`);
-      }
-    }
-
-    // Technical skills
-    const techBlock = projectsSrc.match(/export const TECHNICAL_SKILLS\s*=\s*\[([\s\S]*?)\n\];/)?.[1];
-    if (techBlock) {
-      const catMatches = techBlock.matchAll(/category:\s*'([^']+)'[\s\S]*?items:\s*\[([\s\S]*?)\]/g);
-      const groups: string[] = [];
-      for (const gm of catMatches) {
-        const items = Array.from(gm[2].matchAll(/'((?:\\.|[^'\\])*)'/g)).map((x) =>
-          decodeHtmlEntities(x[1])
-        );
-        groups.push(`${gm[1]}: ${items.join(', ')}`);
-      }
-      if (groups.length > 0) {
-        structuredLines.push(`Technical Skills: ${groups.join(' | ')}`);
+        structuredLines.push(`Achievements & Education: ${achievementLines.join(' ; ')}`);
       }
     }
 
@@ -418,7 +436,7 @@ function extractLiveDataFilesFromDisk(): string {
     }
 
     if (structuredLines.length > 0) {
-      parts.push(`[Live Portfolio Data: projects.ts]\n${structuredLines.join('\n')}`);
+      parts.push(`[Live Portfolio Data: projects.ts & ProjectsView.tsx]\n${structuredLines.join('\n')}`);
     } else {
       const fallbackText = extractReadableContentFromTsSource(projectsSrc, 3200);
       if (fallbackText) parts.push(`[Live Portfolio Data: projects.ts]\n${fallbackText}`);
@@ -443,18 +461,27 @@ function extractLiveDataFilesFromDisk(): string {
         const title = decodeHtmlEntities(titleMatch[1]);
         const date = dateMatch?.[1]?.trim();
         const arr = certsByIssuer.get(issuer) ?? [];
-        arr.push(date ? `${title} (${date})` : title);
+        arr.push(includeDetailedCerts && date ? `${title} (${date})` : title);
         certsByIssuer.set(issuer, arr);
       }
     }
 
     if (totalCerts > 0) {
-      const groupedLines = Array.from(certsByIssuer.entries()).map(
-        ([issuer, list]) => `- ${issuer} (${list.length}): ${list.join('; ')}`
-      );
-      parts.push(
-        `[Live Certificates: ${totalCerts} total across ${certsByIssuer.size} organizations]\n${groupedLines.join('\n')}`
-      );
+      if (includeDetailedCerts) {
+        const groupedLines = Array.from(certsByIssuer.entries()).map(
+          ([issuer, list]) => `- ${issuer} (${list.length}): ${list.join('; ')}`
+        );
+        parts.push(
+          `[Live Certificates: ${totalCerts} total across ${certsByIssuer.size} organizations]\n${groupedLines.join('\n')}`
+        );
+      } else {
+        const compactCounts = Array.from(certsByIssuer.entries())
+          .map(([issuer, list]) => `${issuer} (${list.length})`)
+          .join(', ');
+        parts.push(
+          `[Live Certificates: ${totalCerts} verified across ${certsByIssuer.size} organizations] ${compactCounts}`
+        );
+      }
     }
   }
 
@@ -482,8 +509,13 @@ function extractLiveViewsFromDisk(): string {
  */
 export function buildLiveWebsiteSnapshot(
   clientContext: SanitizedClientLiveContext | null,
-  analyzedAt: Date = new Date()
+  analyzedAt: Date = new Date(),
+  userQuery = ''
 ): string {
+  const includeDetailedCerts =
+    Boolean(userQuery && DETAILED_CERT_QUERY_RE.test(userQuery)) ||
+    Boolean(clientContext?.currentPath?.includes('certifications'));
+
   const sections: string[] = [
     `[LIVE WEBSITE CONTENT SNAPSHOT — ANALYZED FRESH AT ${analyzedAt.toISOString()}]`,
   ];
@@ -502,11 +534,13 @@ export function buildLiveWebsiteSnapshot(
     sections.push(`[Visitor Currently Viewing]\n${activePageParts}`);
 
     if (clientContext.openModalText) {
-      sections.push(`[Currently Open Modal Content]\n${clientContext.openModalText}`);
+      sections.push(
+        `[Currently Open Modal Content]\n${cleanUntrustedText(clientContext.openModalText, 450)}`
+      );
     }
   }
 
-  const diskData = extractLiveDataFilesFromDisk();
+  const diskData = extractLiveDataFilesFromDisk(includeDetailedCerts);
   const diskViews = extractLiveViewsFromDisk();
 
   // Always place canonical structured live data & certificates before verbose DOM/view text
@@ -517,7 +551,9 @@ export function buildLiveWebsiteSnapshot(
     sections.push(`[Live Website Pages & Components Content]\n${diskViews}`);
   }
   if (clientContext?.visiblePageText) {
-    sections.push(`[Current Screen Visible DOM Content]\n${clientContext.visiblePageText}`);
+    sections.push(
+      `[Current Screen Visible DOM Content]\n${cleanUntrustedText(clientContext.visiblePageText, 480)}`
+    );
   }
 
   // Only include client liveDataDigest if server disk analysis wasn't available
@@ -527,9 +563,12 @@ export function buildLiveWebsiteSnapshot(
 
   sections.push('[/LIVE WEBSITE CONTENT SNAPSHOT]');
 
+  const maxChars = includeDetailedCerts
+    ? MAX_DETAILED_SNAPSHOT_CHARS
+    : MAX_DEFAULT_SNAPSHOT_CHARS;
   const combined = sections.join('\n\n');
-  if (combined.length <= MAX_TOTAL_SNAPSHOT_CHARS) {
+  if (combined.length <= maxChars) {
     return combined;
   }
-  return `${combined.slice(0, MAX_TOTAL_SNAPSHOT_CHARS - 42).trimEnd()}\n[/LIVE WEBSITE CONTENT SNAPSHOT]`;
+  return `${combined.slice(0, maxChars - 42).trimEnd()}\n[/LIVE WEBSITE CONTENT SNAPSHOT]`;
 }

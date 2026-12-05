@@ -229,6 +229,104 @@ async function searchSoftwareRegistry(query: string): Promise<LiveSearchSourceIt
   return items;
 }
 
+const SABARI_QUERY_RE =
+  /\b(?:sabari|sabarivasan(?:\s+g)?|sabari\s+g|sabarig0126|pearl[\s-]*ai)\b|சபரி/i;
+
+const SABARI_IDENTITY_MATCH_RE =
+  /sabarig0126|sabarivasan-g-774ba6375|pearl[\s-]*ai|sri\s*ramakrishna\s+institute|coimbatore|gsabarivasan007/i;
+
+async function searchSabariVerifiedGitHub(): Promise<LiveSearchSourceItem[]> {
+  const [profile, repos] = await Promise.all([
+    fetchJsonSafe<{
+      login?: string;
+      name?: string;
+      bio?: string | null;
+      public_repos?: number;
+      html_url?: string;
+      blog?: string | null;
+      location?: string | null;
+    }>('https://api.github.com/users/sabarig0126'),
+    fetchJsonSafe<
+      Array<{
+        name?: string;
+        description?: string | null;
+        language?: string | null;
+        html_url?: string;
+        homepage?: string | null;
+        updated_at?: string;
+      }>
+    >('https://api.github.com/users/sabarig0126/repos?sort=updated&per_page=5'),
+  ]);
+
+  const items: LiveSearchSourceItem[] = [];
+  if (profile?.html_url && profile.login) {
+    items.push({
+      source: 'GitHub (Verified Profile for Sabari)',
+      title: `GitHub @${profile.login} (${typeof profile.public_repos === 'number' ? `${profile.public_repos} public repositories` : 'public profile'})`,
+      snippet: [
+        profile.bio ? `Bio: ${profile.bio}` : null,
+        profile.location ? `Location: ${profile.location}` : null,
+        profile.blog ? `Website: ${profile.blog}` : null,
+        'Verified match for Sabari via portfolio GitHub handle sabarig0126.',
+      ]
+        .filter(Boolean)
+        .join(' | '),
+      url: profile.html_url,
+    });
+  }
+
+  if (Array.isArray(repos)) {
+    for (const repo of repos) {
+      if (!repo.name || !repo.html_url) continue;
+      const updated = repo.updated_at ? repo.updated_at.slice(0, 10) : '';
+      const details = [
+        repo.description || null,
+        repo.language ? `Language: ${repo.language}` : null,
+        updated ? `Updated: ${updated}` : null,
+        repo.homepage ? `Live site: ${repo.homepage}` : null,
+      ]
+        .filter(Boolean)
+        .join(' | ');
+      items.push({
+        source: 'GitHub Repository (Verified Sabari Repo)',
+        title: repo.name,
+        snippet: details || `Public repository ${repo.name} under @sabarig0126.`,
+        url: repo.html_url,
+      });
+    }
+  }
+
+  return items;
+}
+
+async function searchGitHubRepositories(query: string): Promise<LiveSearchSourceItem[]> {
+  if (!/\b(?:github|repo|repository|repositories|open\s*source|library)\b/i.test(query)) {
+    return [];
+  }
+  const encoded = encodeURIComponent(query.trim().slice(0, 120));
+  const data = await fetchJsonSafe<{
+    items?: Array<{
+      full_name?: string;
+      description?: string | null;
+      language?: string | null;
+      stargazers_count?: number;
+      html_url?: string;
+    }>;
+  }>(`https://api.github.com/search/repositories?q=${encoded}&sort=stars&order=desc&per_page=3`);
+
+  const items: LiveSearchSourceItem[] = [];
+  for (const repo of data?.items ?? []) {
+    if (!repo.full_name || !repo.html_url) continue;
+    items.push({
+      source: 'GitHub Search',
+      title: repo.full_name,
+      snippet: `${repo.description ? `${repo.description} ` : ''}(${repo.language || 'Code'}, ${repo.stargazers_count ?? 0} stars)`.slice(0, 260),
+      url: repo.html_url,
+    });
+  }
+  return items;
+}
+
 export async function searchLiveInternet(rawQuery: string): Promise<LiveSearchResponse> {
   const query = rawQuery.trim().slice(0, 240);
   const searchedAtIso = new Date().toISOString();
@@ -237,19 +335,49 @@ export async function searchLiveInternet(rawQuery: string): Promise<LiveSearchRe
     return { query: '', searchedAtIso, results: [] };
   }
 
+  const isSabariQuery = SABARI_QUERY_RE.test(query);
+  if (
+    isSabariQuery &&
+    /\b(?:age|old|born|birth|dob|birthday|vayasu|pirantha)\b|வயசு|வயது|பிறந்த/i.test(query)
+  ) {
+    return { query, searchedAtIso, results: [] };
+  }
+
   const shouldCheckTech =
     /\b(latest|version|release|news|update|framework|library|sdk|model|ai|tech|programming|python|react|node|typescript|npm|pypi|api|today|202\d)\b/i.test(
       query
     );
 
-  const [wikiResults, ddgResults, techResults, pkgResults] = await Promise.all([
-    searchWikipediaAndSummaries(query),
-    searchDuckDuckGoInstant(query),
-    shouldCheckTech ? searchTechAndNews(query) : Promise.resolve([]),
-    shouldCheckTech ? searchSoftwareRegistry(query) : Promise.resolve([]),
-  ]);
+  const [sabariGitHubResults, ghSearchResults, wikiResults, ddgResults, techResults, pkgResults] =
+    await Promise.all([
+      isSabariQuery ? searchSabariVerifiedGitHub() : Promise.resolve([]),
+      !isSabariQuery ? searchGitHubRepositories(query) : Promise.resolve([]),
+      searchWikipediaAndSummaries(query),
+      searchDuckDuckGoInstant(query),
+      shouldCheckTech && !isSabariQuery ? searchTechAndNews(query) : Promise.resolve([]),
+      shouldCheckTech && !isSabariQuery ? searchSoftwareRegistry(query) : Promise.resolve([]),
+    ]);
 
-  const combined = [...pkgResults, ...ddgResults, ...wikiResults, ...techResults];
+  // For Sabari queries, exclude unrelated Wikipedia/DDG/news namesakes that do not verify against Sabari's identity
+  const filteredExternal = isSabariQuery
+    ? [...wikiResults, ...ddgResults].filter((item) =>
+        SABARI_IDENTITY_MATCH_RE.test(`${item.title} ${item.snippet} ${item.url || ''}`)
+      )
+    : [...pkgResults, ...ghSearchResults, ...ddgResults, ...wikiResults, ...techResults];
+
+  const sabariProfileAnchors: LiveSearchSourceItem[] = isSabariQuery
+    ? [
+        {
+          source: 'Verified Sabari Public Profiles',
+          title: 'Verified LinkedIn & Live Project URLs',
+          snippet:
+            'Matched profiles for Sabari: GitHub (https://github.com/sabarig0126), LinkedIn (https://www.linkedin.com/in/sabarivasan-g-774ba6375), Pearl AI (https://pearl-ai-op97.onrender.com/). Always refer to him solely as "Sabari" in your response and cite the source URLs used.',
+          url: 'https://www.linkedin.com/in/sabarivasan-g-774ba6375',
+        },
+      ]
+    : [];
+
+  const combined = [...sabariGitHubResults, ...sabariProfileAnchors, ...filteredExternal];
   const deduped: LiveSearchSourceItem[] = [];
   const seenKeys = new Set<string>();
 

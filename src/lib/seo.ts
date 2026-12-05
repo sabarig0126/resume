@@ -112,7 +112,13 @@ const JSONLD_SCRIPT_ID = 'feature-jsonld';
 
 function resolveOrigin(): string {
   const configured = (import.meta.env.VITE_SITE_URL || '').trim().replace(/\/+$/, '');
-  if (configured) return configured;
+  if (configured && /^https?:\/\//i.test(configured) && !configured.includes('*')) {
+    try {
+      return new URL(configured).origin;
+    } catch {
+      // Fall back to window.location.origin
+    }
+  }
   if (typeof window !== 'undefined') return window.location.origin;
   return '';
 }
@@ -405,7 +411,7 @@ export function updateFeatureSeo(activeFeature: FeatureId): void {
   const origin = resolveOrigin();
   const ogImageUrl = origin ? `${origin}/assets/og-preview.jpg` : '/assets/og-preview.jpg';
 
-  document.title = "Sabari's Resume";
+  document.title = meta.title;
   upsertCanonicalLink(pageUrl);
   upsertMetaTag('name', 'description', meta.description);
   upsertMetaTag('name', 'robots', meta.robots ?? 'index, follow');

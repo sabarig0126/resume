@@ -105,8 +105,8 @@ class LazyErrorBoundary extends Component<
     }
   }
 
-  componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // Handled via fallback UI
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[LazyErrorBoundary]', error, info.componentStack);
   }
 
   render() {
@@ -862,10 +862,16 @@ export default function App() {
                 onClose={closeAboutCard}
               />
             )}
-
-            {!showIntro && <PortfolioChatbot />}
           </Suspense>
         </LazyErrorBoundary>
+
+        {!showIntro && (
+          <LazyErrorBoundary silentFallback>
+            <Suspense fallback={null}>
+              <PortfolioChatbot />
+            </Suspense>
+          </LazyErrorBoundary>
+        )}
 
         {!showIntro && (
           <CookieConsentBanner

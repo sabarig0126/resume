@@ -183,6 +183,13 @@ export function ContactView() {
     const trimmedEmail = email.trim();
     const trimmedMessage = message.trim();
 
+    const controller = new AbortController();
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 15000);
+
     try {
       const formData = new FormData();
       formData.append('access_key', WEB3FORMS_ACCESS_KEY);
@@ -191,10 +198,12 @@ export function ContactView() {
       formData.append('Company Name', trimmedCompany);
       formData.append('email', trimmedEmail);
       formData.append('message', trimmedMessage);
+      formData.append('botcheck', '');
 
       const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
         body: formData,
+        signal: controller.signal,
       });
 
       const rawText = await response.text();
@@ -226,9 +235,12 @@ export function ContactView() {
     } catch {
       setSubmitState({
         status: 'error',
-        message: `Network error while sending your message. Please check your connection and try again, or email ${PROFILE.email}.`,
+        message: timedOut
+          ? `Request timed out while sending your message. Please try again or email ${PROFILE.email}.`
+          : `Network error while sending your message. Please check your connection and try again, or email ${PROFILE.email}.`,
       });
     } finally {
+      window.clearTimeout(timeoutId);
       submittingRef.current = false;
       setIsSubmitting(false);
     }
