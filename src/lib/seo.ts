@@ -2,9 +2,7 @@ import {
   ACADEMIC_SUBJECTS,
   CERTIFICATION_TRACKS,
   INITIAL_PORTFOLIO_ITEMS,
-  PORTFOLIO_PDF_PATH,
   PROFILE,
-  RESUME_PDF_PATH,
   TECHNICAL_SKILLS,
   VERIFIED_CERTIFICATES_COUNT,
   VERIFIED_ISSUER_COUNT,
@@ -67,13 +65,13 @@ export const FEATURE_SEO_META: Record<FeatureId, FeatureSeoMeta> = {
   projects: {
     title: 'Projects — Sabarivasan G | AI & Data Science',
     description:
-      'Explore Pearl AI (Personal AI assistant built with Python Flask, JavaScript, SQLAlchemy, and AI API integration) and Sabarivasan G Full-Stack AI & Data Science Portfolio with Luna🌜.',
+      'Explore Pearl AI (Personal AI assistant built with Python Flask, JavaScript, SQLAlchemy, and AI API integration) on Sabarivasan G AI & Data Science Portfolio.',
     path: '/projects',
   },
   resume: {
     title: 'Resume — Sabarivasan G | AI & Data Science',
     description:
-      'View the single-page resume of Sabarivasan G, 2nd-year B.Tech AI & Data Science student skilled in Python, C, SQL, MongoDB, and MATLAB.',
+      'Single-page resume of Sabarivasan G, 2nd-year B.Tech AI & Data Science student skilled in Python, C, SQL, MongoDB, and MATLAB.',
     path: '/resume',
   },
   portfolioPdf: {
@@ -97,7 +95,7 @@ export const FEATURE_SEO_META: Record<FeatureId, FeatureSeoMeta> = {
   terms: {
     title: 'Terms & Conditions — Sabarivasan G | AI & Data Science Portfolio',
     description:
-      'Terms and Conditions governing use of Sabarivasan G portfolio website, downloadable documents, intellectual property, and Sabari’s Luna (Luna🌜).',
+      'Terms and Conditions governing use of Sabarivasan G portfolio website, portfolio materials, intellectual property, and Sabari’s Luna (Luna🌜).',
     path: '/terms',
   },
   notFound: {
@@ -299,14 +297,7 @@ export function buildFeatureJsonLd(
         name: meta.title,
         description: meta.description,
         url: pageUrl,
-        mainEntity: {
-          '@type': 'DigitalDocument',
-          name: `${PROFILE.name} — Resume`,
-          description: meta.description,
-          encodingFormat: 'application/pdf',
-          contentUrl: `${origin}${RESUME_PDF_PATH}`,
-          author,
-        },
+        about: author,
       };
     }
 
@@ -317,15 +308,7 @@ export function buildFeatureJsonLd(
         name: meta.title,
         description: meta.description,
         url: pageUrl,
-        mainEntity: {
-          '@type': 'DigitalDocument',
-          name: `${PROFILE.name} — 13-Page Portfolio`,
-          description: meta.description,
-          encodingFormat: 'application/pdf',
-          numberOfPages: 13,
-          contentUrl: `${origin}${PORTFOLIO_PDF_PATH}`,
-          author,
-        },
+        about: author,
       };
     }
 

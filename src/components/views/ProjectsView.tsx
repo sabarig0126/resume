@@ -20,7 +20,7 @@ interface ProjectsViewProps {
   onNavigateFeature: (feature: FeatureId) => void;
 }
 
-type ProjectSelectionId = 'pearl-ai' | 'portfolio-website' | 'coming-soon';
+type ProjectSelectionId = 'pearl-ai' | 'coming-soon';
 
 export function ProjectsView({
   onNavigateFeature,
@@ -71,7 +71,7 @@ export function ProjectsView({
                 Project List
               </p>
 
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+              <div className="mt-3 grid grid-cols-1 gap-2.5">
                 {VERIFIED_PROJECTS.map((project) => {
                   const isActive = selectedProject === project.id;
                   return (
@@ -270,7 +270,7 @@ export function ProjectsView({
                 <div className="relative z-20 flex flex-1 flex-col justify-between gap-6">
                   <div>
                     <p className="font-kalam text-sm font-bold text-[#C8FF00] tabular-nums">
-                      03 · Upcoming Builds · In Development
+                      02 · Upcoming Builds · In Development
                     </p>
                     <h2 className="mt-3.5 font-road-rage text-[2.6rem] font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem]">
                       Coming Soon
@@ -313,17 +313,6 @@ export function ProjectsView({
                     >
                       <span>View 1. Pearl AI</span>
                       <ArrowRightIcon surface="light" className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      data-sfx="custom"
-                      onClick={(e) =>
-                        handleSelectProject('portfolio-website', e.currentTarget)
-                      }
-                      className="touch-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-5 py-2.5 font-kalam text-[15px] font-bold text-[#FFFFFF] transition-all hover:border-[#EC4186] hover:bg-[#EC4186]/20 whitespace-nowrap sm:text-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-                    >
-                      <span>View 2. Portfolio Website</span>
-                      <ArrowRightIcon surface="dark" tone="pink" className="h-4 w-4" />
                     </button>
                   </div>
                 </div>

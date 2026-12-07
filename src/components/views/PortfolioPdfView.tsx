@@ -1282,7 +1282,7 @@ function renderSlideContent(index: number) {
                   </li>
                   <li>• Unix Linux OS – Unix Fundamentals</li>
                   <li>• Ethical AI (Infosys Springboard)</li>
-                  <li>• Simplilearn: Excel Macros &amp; VBA, Database SQL &amp; Business Analytics</li>
+                  <li>• Simplilearn: Excel Macros &amp; VBA, Database SQL, Business Analytics &amp; ML Using Python</li>
                 </ul>
               </div>
 
@@ -1340,7 +1340,7 @@ function renderSlideContent(index: number) {
                 • Technical Learning
               </h2>
               <p className="mt-1 text-[#FFFFFF]/88">
-                Completed 34 technical courses across MathWorks, Infosys Springboard, MongoDB, IBM, Simplilearn &amp; Tech Mahindra Foundation.
+                Completed 35 technical courses across MathWorks, Infosys Springboard, MongoDB, IBM, Simplilearn &amp; Tech Mahindra Foundation.
               </p>
             </li>
 

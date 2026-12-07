@@ -1,7 +1,6 @@
 import { type FormEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  ArrowRightIcon,
   CheckVerifiedIcon,
   ChevronPrevIcon,
   CloseIcon,
@@ -204,7 +203,7 @@ const OrganizationCard = memo(function OrganizationCard({
         onPointerDown={handleWarmOrgCertificates}
         onFocus={handleWarmOrgCertificates}
         onClick={() => onSelect(group.name)}
-        aria-label={`View ${totalCount} ${totalCount === 1 ? 'certificate' : 'certificates'} from ${group.name}`}
+        aria-label={`${group.name} — ${totalCount} ${totalCount === 1 ? 'Certificate' : 'Certificates'}`}
         className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
       >
         <div
@@ -259,19 +258,6 @@ const OrganizationCard = memo(function OrganizationCard({
             <h2 className="mt-1 font-caveat text-2xl leading-snug font-normal tracking-wide text-[#FEF309] transition-colors group-hover:text-white sm:text-[1.65rem]">
               {group.name}
             </h2>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 border-t border-white/25 pt-2.5">
-            <span className="flex items-center gap-2 font-kalam text-[13.5px] text-[#FFFFFF]/88 sm:text-sm">
-              <Reference3DIcon name="shield" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
-              <span>View Certificates</span>
-            </span>
-            <ArrowRightIcon
-              surface="dark"
-              tone="lime"
-              aria-hidden="true"
-              className="h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
-            />
           </div>
         </div>
       </button>
@@ -403,7 +389,8 @@ export function CertificationsView() {
         cert.issuer.toLowerCase().includes(normalizedQuery) ||
         cert.issuerShort.toLowerCase().includes(normalizedQuery) ||
         normalizedOrg.toLowerCase().includes(normalizedQuery) ||
-        (cert.issuedDate?.toLowerCase().includes(normalizedQuery) ?? false)
+        (cert.issuedDate?.toLowerCase().includes(normalizedQuery) ?? false) ||
+        (cert.certificateCode?.toLowerCase().includes(normalizedQuery) ?? false)
       );
     },
     [normalizedQuery]
@@ -573,8 +560,8 @@ export function CertificationsView() {
           </h1>
           <p className="mt-2 font-kalam text-sm text-[#FFFFFF]/88 sm:text-[15.5px]">
             {selectedOrgGroup
-              ? `Viewing ${selectedOrgGroup.name} · Select any certificate card to inspect full details`
-              : `${PROFILE.learningGoal} · Select an issuing organization to view its certificates`}
+              ? `${selectedOrgGroup.name} · Select any certificate card to inspect full details`
+              : `${PROFILE.learningGoal} · Select an issuing organization`}
           </p>
         </div>
 
@@ -805,6 +792,11 @@ export function CertificationsView() {
                     {selectedCert.issuedDate && (
                       <span className="font-kalam text-sm text-[#FFFFFF]/85 tabular-nums">
                         · {selectedCert.issuedDate}
+                      </span>
+                    )}
+                    {selectedCert.certificateCode && (
+                      <span className="font-kalam text-sm text-[#C8FF00] tabular-nums">
+                        · Code: {selectedCert.certificateCode}
                       </span>
                     )}
                   </div>

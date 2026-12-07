@@ -5,6 +5,7 @@ export interface CertificateItem {
   issuer: string;
   issuerShort: string;
   issuedDate?: string;
+  certificateCode?: string;
   imageUrl: string;
   alt: string;
 }
@@ -368,5 +369,16 @@ export const CERTIFICATES: CertificateItem[] = [
     issuedDate: 'September 13, 2026',
     imageUrl: '/assets/certificates/36-simplilearn-business-analytics-with-excel.webp',
     alt: 'Simplilearn SkillUP Declaration of Completion awarded to Sabarivasan G for Business Analytics with Excel',
+  },
+  {
+    id: 'cert-37',
+    number: '37',
+    title: 'Machine Learning Using Python',
+    issuer: 'Simplilearn | SkillUP',
+    issuerShort: 'Simplilearn SkillUP',
+    issuedDate: 'December 7, 2026',
+    certificateCode: '11133234',
+    imageUrl: '/assets/certificates/37-simplilearn-machine-learning-using-python.webp',
+    alt: 'Simplilearn SkillUP Certificate of Completion awarded to Sabarivasan G for Machine Learning Using Python',
   },
 ];

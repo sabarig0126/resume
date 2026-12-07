@@ -36,7 +36,7 @@ export function PrivacyPolicyView({ onNavigateFeature }: PrivacyPolicyViewProps)
                 1. Overview &amp; Scope
               </h2>
               <p className="mt-2 text-[#FFFFFF]/85">
-                This Privacy Policy explains how personal and technical data is handled when you browse the portfolio website of {PROFILE.name}, view resume or portfolio documents, use direct contact links, or interact with Luna🌜.
+                This Privacy Policy explains how personal and technical data is handled when you browse the portfolio website of {PROFILE.name}, explore the Resume or Portfolio sections, use direct contact links, or interact with Luna🌜.
               </p>
             </section>
 

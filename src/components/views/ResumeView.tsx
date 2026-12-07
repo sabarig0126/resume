@@ -96,7 +96,7 @@ const PROJECT_HIGHLIGHTS = [
   {
     label: 'AI Portfolio & Luna🌜:',
     detail:
-      'Full-stack portfolio (React, TypeScript, Express, Groq API) with live search & 36 verified certificates',
+      `Full-stack portfolio (React, TypeScript, Express, Groq API) with live search & ${VERIFIED_CERTIFICATES_COUNT} verified certificates`,
   },
 ] as const;
 
@@ -138,7 +138,7 @@ const CERTIFICATION_ITEMS = [
   {
     label: 'Systems, AI & Security:',
     detail:
-      'Unix Fundamentals, Ethical AI (Infosys), Excel Macros/VBA, SQL & Business Analytics (Simplilearn), Cybersecurity (Tech Mahindra, 10 hrs)',
+      'Unix Fundamentals, Ethical AI (Infosys), Excel Macros/VBA, SQL, Business Analytics & ML Using Python (Simplilearn), Cybersecurity (Tech Mahindra, 10 hrs)',
   },
 ] as const;
 

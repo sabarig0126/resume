@@ -23,11 +23,11 @@ const ALLOWLISTED_VIEW_FILES = [
 ] as const;
 
 const DETAILED_CERT_QUERY_RE =
-  /\b(?:certif|certificates?|courses?|badges?|issu(?:er|ed)|dates?|list|all|every|total|count|nptel|matlab|mathworks|mongodb|infosys|springboard|ibm|simplilearn|tech\s*mahindra|cybersecurity|tedx|illuminate|bootcamp|excel|vba|sql|mysql|linux|unix|ethical|vector|rag|agent|symbolic|coder|statistic|probabilit|linear|grouped|subsets|tables|36)\b/i;
+  /\b(?:certif|certificates?|courses?|badges?|issu(?:er|ed)|dates?|codes?|list|all|every|total|count|nptel|matlab|mathworks|mongodb|infosys|springboard|ibm|simplilearn|tech\s*mahindra|cybersecurity|tedx|illuminate|bootcamp|excel|vba|sql|mysql|linux|unix|ethical|vector|rag|agent|symbolic|coder|statistic|probabilit|linear|grouped|subsets|tables|machine\s*learning|\bml\b|11133234|37)\b/i;
 
 const MAX_CLIENT_FIELD_CHARS = 1200;
 const MAX_DEFAULT_SNAPSHOT_CHARS = 4400;
-const MAX_DETAILED_SNAPSHOT_CHARS = 6800;
+const MAX_DETAILED_SNAPSHOT_CHARS = 7400;
 
 const TECHNICAL_NOISE_TOKENS = new Set([
   'dark',
@@ -321,13 +321,9 @@ function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
       }
     }
 
-    const resumePdf = projectsSrc.match(/export const RESUME_PDF_PATH\s*=\s*'([^']+)'/)?.[1];
-    const portfolioPdf = projectsSrc.match(/export const PORTFOLIO_PDF_PATH\s*=\s*'([^']+)'/)?.[1];
-    if (resumePdf || portfolioPdf) {
-      structuredLines.push(
-        `Documents: Resume PDF (${resumePdf ?? 'N/A'}) | Portfolio Deck PDF (${portfolioPdf ?? 'N/A'})`
-      );
-    }
+    structuredLines.push(
+      'Sections: Resume (/resume) | Portfolio Presentation (/portfolio-deck, 13 slides)'
+    );
 
     // Projects (extracted fresh from VERIFIED_PROJECTS in projects.ts)
     const verifiedProjectsBlock = projectsSrc.match(
@@ -474,13 +470,20 @@ function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
         block.match(/issuerShort:\s*'((?:\\.|[^'\\])*)'/) ||
         block.match(/issuer:\s*'((?:\\.|[^'\\])*)'/);
       const dateMatch = block.match(/issuedDate:\s*'((?:\\.|[^'\\])*)'/);
+      const codeMatch = block.match(/certificateCode:\s*'((?:\\.|[^'\\])*)'/);
       if (titleMatch) {
         totalCerts += 1;
         const issuer = (issuerMatch?.[1] ?? 'Other').trim();
         const title = decodeHtmlEntities(titleMatch[1]);
         const date = dateMatch?.[1]?.trim();
+        const code = codeMatch?.[1]?.trim();
         const arr = certsByIssuer.get(issuer) ?? [];
-        arr.push(includeDetailedCerts && date ? `${title} (${date})` : title);
+        if (includeDetailedCerts) {
+          const metaParts = [date, code ? `Code: ${code}` : ''].filter(Boolean);
+          arr.push(metaParts.length > 0 ? `${title} (${metaParts.join(', ')})` : title);
+        } else {
+          arr.push(title);
+        }
         certsByIssuer.set(issuer, arr);
       }
     }

@@ -10,11 +10,11 @@ Built with **React**, **TypeScript**, **Vite**, **Tailwind CSS**, **Motion**, an
 - **Overview & Profile**: Academic summary, career objective, key metrics, and interactive **About Me Highlight Card**
 - **Achievements**: NPTEL IIT Madras Design Thinking Elite (63%), Smart India Hackathon (SIH), E-Cell IIT Bombay Illuminate Bootcamp, and TEDxSRIT records
 - **Technical Skills**: Categorized programming, database, tool, soft skill, and strength cards
-- **Certifications**: Filterable explorer across **36 verified certificates** and **9 issuing organizations** (MathWorks, Infosys Springboard, MongoDB, IBM Career Education, NPTEL IIT Madras, E-Cell IIT Bombay, TEDxSRIT, Simplilearn SkillUP, and Tech Mahindra Foundation / Skill India Digital Hub)
+- **Certifications**: Filterable explorer across **37 verified certificates** and **9 issuing organizations** (MathWorks, Infosys Springboard, MongoDB, IBM Career Education, NPTEL IIT Madras, E-Cell IIT Bombay, TEDxSRIT, Simplilearn SkillUP, and Tech Mahindra Foundation / Skill India Digital Hub)
 - **Education**: Degree progress, Higher Secondary (85.5%), SSLC (81%), areas of interest, and core subjects
-- **Projects**: Showcases **Pearl AI** (Personal AI Assistant in Python/Flask, JavaScript, SQLAlchemy & AI APIs) and the **Portfolio Website & Luna🌜** with live URLs and GitHub repositories
-- **Official Newspaper Resume**: Single-screen broadsheet resume view with **View PDF** and **Download Resume** actions (`public/assets/aistudio/sabarivasan_resume.pdf`)
-- **Portfolio Presentation Deck**: 13-slide interactive Smart TV presentation with **View PDF** and **Download Portfolio** actions (`public/assets/aistudio/sabarivasan_portfolio.pdf`)
+- **Projects**: Showcases **Pearl AI** (Personal AI Assistant in Python/Flask, JavaScript, SQLAlchemy & AI APIs) with live URL and GitHub repository
+- **Official Newspaper Resume**: Single-screen broadsheet resume view (`public/assets/aistudio/sabarivasan_resume.pdf`)
+- **Portfolio Presentation Deck**: 13-slide interactive Smart TV presentation (`public/assets/aistudio/sabarivasan_portfolio.pdf`)
 - **Contact & Networking**: Direct channels (Email, Mobile/WhatsApp, Location, LinkedIn, GitHub), **Message to Sabari** modal (Web3Forms), and **Book a Meeting** (Calendly)
 - **Luna🌜 Assistant**: Warm conversational guide with live portfolio inspection (`/api/chat`), safe arithmetic evaluation, weather & currency lookup, and Wikipedia/GitHub web search
 
