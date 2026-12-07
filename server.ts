@@ -125,6 +125,16 @@ async function startServer() {
     });
   });
 
+  app.all('/api/health', (_req, res) => {
+    res.setHeader('Allow', 'GET, HEAD');
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(405).json({
+      ok: false,
+      error: 'Method not allowed. Use GET /api/health.',
+      code: 'METHOD_NOT_ALLOWED',
+    });
+  });
+
   app.post('/api/chat', async (req, res) => {
     if (!process.env.GROQ_API_KEY?.trim()) {
       dotenv.config({ override: true });
@@ -147,6 +157,19 @@ async function startServer() {
           ? 500
           : result.status;
     res.status(safeStatus).json(result.body);
+  });
+
+  app.all('/api/chat', (req, res) => {
+    res.setHeader('Allow', 'POST, OPTIONS');
+    res.setHeader('Cache-Control', 'no-store');
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    res.status(405).json({
+      error: 'Method not allowed. Use POST /api/chat.',
+      code: 'METHOD_NOT_ALLOWED',
+    });
   });
 
   app.use('/api', (_req, res) => {

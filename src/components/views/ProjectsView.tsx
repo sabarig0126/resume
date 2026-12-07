@@ -6,8 +6,10 @@ import {
   CheckVerifiedIcon,
   CpuIcon,
   ExternalPortalIcon,
+  GitHubOctoIcon,
   RocketIcon,
 } from '../NextGenIcons';
+import { VERIFIED_PROJECTS } from '../../data/projects';
 import { prefetchViewChunk } from '../../lib/assetPreloader';
 import { triggerCrystalBurst } from '../../lib/glassEffects';
 import { soundEffects } from '../../lib/soundEffects';
@@ -18,24 +20,17 @@ interface ProjectsViewProps {
   onNavigateFeature: (feature: FeatureId) => void;
 }
 
-type ProjectSelectionId = 'pearl-ai' | 'coming-soon';
-
-const PEARL_AI_URL = 'https://pearl-ai-op97.onrender.com/';
-
-const PEARL_AI_FEATURES: readonly string[] = [
-  'AI chat',
-  'AI image generation',
-  'Login & Registration',
-  'Chat history',
-  'File upload',
-  'User settings',
-];
+type ProjectSelectionId = 'pearl-ai' | 'portfolio-website' | 'coming-soon';
 
 export function ProjectsView({
   onNavigateFeature,
 }: ProjectsViewProps) {
   const [selectedProject, setSelectedProject] =
     useState<ProjectSelectionId>('pearl-ai');
+
+  const activeVerifiedProject = VERIFIED_PROJECTS.find(
+    (project) => project.id === selectedProject
+  );
 
   const handleSelectProject = (
     id: ProjectSelectionId,
@@ -77,35 +72,41 @@ export function ProjectsView({
               </p>
 
               <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
-                <button
-                  type="button"
-                  data-sfx="custom"
-                  aria-pressed={selectedProject === 'pearl-ai'}
-                  onClick={(e) => handleSelectProject('pearl-ai', e.currentTarget)}
-                  className={`touch-press group flex min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186] ${
-                    selectedProject === 'pearl-ai'
-                      ? 'border-[#C8FF00] bg-[#C8FF00]/16 text-[#FFFFFF] shadow-[0_0_20px_-6px_rgba(200,255,0,0.42),inset_0_1px_0_rgba(255,255,255,0.4)]'
-                      : 'border-white/25 bg-[#081C1D]/60 text-[#FFFFFF]/88 hover:border-[#EC4186]/70 hover:bg-white/10'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <span className="block font-kalam text-[17px] font-bold leading-snug tracking-wide text-[#FFFFFF] tabular-nums">
-                      1. Pearl AI
-                    </span>
-                    <span className="mt-0.5 block font-kalam text-[13.5px] text-[#C8FF00] sm:text-sm">
-                      AI Assistant · Basic Model
-                    </span>
-                  </div>
-                  <ArrowRightIcon
-                    surface="dark"
-                    tone={selectedProject === 'pearl-ai' ? 'lime' : 'silver'}
-                    className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
-                      selectedProject === 'pearl-ai'
-                        ? 'translate-x-0.5'
-                        : 'group-hover:translate-x-0.5'
-                    }`}
-                  />
-                </button>
+                {VERIFIED_PROJECTS.map((project) => {
+                  const isActive = selectedProject === project.id;
+                  return (
+                    <button
+                      key={project.id}
+                      type="button"
+                      data-sfx="custom"
+                      aria-pressed={isActive}
+                      onClick={(e) => handleSelectProject(project.id, e.currentTarget)}
+                      className={`touch-press group flex min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186] ${
+                        isActive
+                          ? 'border-[#C8FF00] bg-[#C8FF00]/16 text-[#FFFFFF] shadow-[0_0_20px_-6px_rgba(200,255,0,0.42),inset_0_1px_0_rgba(255,255,255,0.4)]'
+                          : 'border-white/25 bg-[#081C1D]/60 text-[#FFFFFF]/88 hover:border-[#EC4186]/70 hover:bg-white/10'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <span className="block font-kalam text-[17px] font-bold leading-snug tracking-wide text-[#FFFFFF] tabular-nums">
+                          {project.navTitle}
+                        </span>
+                        <span className="mt-0.5 block font-kalam text-[13.5px] text-[#C8FF00] sm:text-sm">
+                          {project.subtitle}
+                        </span>
+                      </div>
+                      <ArrowRightIcon
+                        surface="dark"
+                        tone={isActive ? 'lime' : 'silver'}
+                        className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
+                          isActive
+                            ? 'translate-x-0.5'
+                            : 'group-hover:translate-x-0.5'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -139,15 +140,15 @@ export function ProjectsView({
               scaleOnHover={1.005}
               className="glass-surface-strong glass-interactive glass-accent-pink flex flex-1 flex-col justify-between rounded-2xl p-5 sm:p-7 lg:p-8"
             >
-              {selectedProject === 'pearl-ai' ? (
+              {activeVerifiedProject ? (
                 <div className="relative z-20 grid flex-1 grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-7">
-                  {/* Left Column: Title, Description, Technology, Status & Launch Button */}
+                  {/* Left Column: Title, Description, Technology, Status & Launch Buttons */}
                   <div className="flex h-full min-w-0 flex-col justify-between gap-6 lg:col-span-6 xl:col-span-7">
                     <div>
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-kalam">
                         <span className="inline-flex items-center gap-1.5 font-bold text-[#C8FF00] tabular-nums">
                           <RocketIcon surface="dark" tone="lime" className="h-4.5 w-4.5 shrink-0" />
-                          <span>01 · Featured Project</span>
+                          <span>{activeVerifiedProject.categoryLabel}</span>
                         </span>
                         <span aria-hidden="true" className="text-white/40">
                           ·
@@ -158,13 +159,11 @@ export function ProjectsView({
                       </div>
 
                       <h2 className="mt-3.5 font-road-rage text-[2.6rem] font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.6rem]">
-                        Pearl AI
+                        {activeVerifiedProject.title}
                       </h2>
 
                       <p className="mt-3 max-w-2xl font-kalam text-base leading-relaxed text-[#FFFFFF]/90 sm:mt-4 sm:text-lg">
-                        Developed a{' '}
-                        <strong className="font-bold text-[#C8FF00]">BASIC MODEL</strong>{' '}
-                        AI assistant using existing AI APIs.
+                        {activeVerifiedProject.description}
                       </p>
 
                       {/* Technology & Project Status Metadata Cards */}
@@ -175,7 +174,7 @@ export function ProjectsView({
                             <span>Technology</span>
                           </dt>
                           <dd className="mt-1.5 font-kalam text-[15.5px] font-semibold text-[#FFFFFF] sm:text-base">
-                            TypeScript, AI API Integration
+                            {activeVerifiedProject.technology}
                           </dd>
                         </div>
 
@@ -184,20 +183,20 @@ export function ProjectsView({
                             Project Status
                           </dt>
                           <dd className="mt-1.5 font-kalam text-[15.5px] font-bold text-[#C8FF00] sm:text-base">
-                            BASIC MODEL – Further Development
+                            {activeVerifiedProject.status}
                           </dd>
                         </div>
                       </dl>
                     </div>
 
-                    {/* Primary Liquid Glass Launch CTA */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-5">
+                    {/* Primary Liquid Glass Launch CTA + GitHub Repository */}
+                    <div className="flex flex-wrap items-center gap-3 border-t border-white/20 pt-5">
                       <a
-                        href={PEARL_AI_URL}
+                        href={activeVerifiedProject.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         data-sfx="custom"
-                        aria-label="Open PEARL AI in a new tab"
+                        aria-label={`Open ${activeVerifiedProject.title} live web app in a new tab`}
                         className="group/btn touch-press relative inline-flex min-h-[50px] w-full shrink-0 items-center justify-center gap-2.5 overflow-hidden rounded-xl border border-white/75 bg-[#C8FF00] px-7 py-3 font-kalam text-base font-bold tracking-wider text-[#081C1D] shadow-[0_12px_28px_-6px_rgba(8,28,29,0.72),0_0_24px_-4px_rgba(200,255,0,0.45),inset_0_1.5px_0_rgba(255,255,255,0.8)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:border-white hover:brightness-105 hover:shadow-[0_16px_34px_-6px_rgba(8,28,29,0.8),0_0_32px_-2px_rgba(200,255,0,0.65),inset_0_1.5px_0_rgba(255,255,255,0.92)] active:translate-y-0 active:scale-[0.97] whitespace-nowrap sm:w-auto sm:text-[17px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                       >
                         <span
@@ -208,15 +207,27 @@ export function ProjectsView({
                           surface="light"
                           className="relative z-10 h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover/btn:scale-110"
                         />
-                        <span className="relative z-10 font-bold">PEARL AI</span>
+                        <span className="relative z-10 font-bold">
+                          {activeVerifiedProject.liveCtaLabel}
+                        </span>
                         <ArrowUpRightIcon
                           surface="light"
                           className="relative z-10 h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
                         />
                       </a>
-                      <span className="font-kalam text-xs text-[#FFFFFF]/72 sm:text-[13.5px]">
-                        Opens deployed web app in a new tab
-                      </span>
+
+                      <a
+                        href={activeVerifiedProject.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-sfx="custom"
+                        aria-label={`View ${activeVerifiedProject.title} source code on GitHub`}
+                        className="touch-press inline-flex min-h-[50px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/40 bg-[#081C1D]/75 px-5 py-3 font-kalam text-[15.5px] font-bold text-[#FFFFFF] transition-all duration-150 ease-out hover:border-[#EC4186] hover:bg-[#EC4186]/20 whitespace-nowrap sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                      >
+                        <GitHubOctoIcon surface="dark" tone="silver" className="h-4.5 w-4.5 shrink-0" />
+                        <span>GitHub Repo</span>
+                        <ArrowUpRightIcon surface="dark" tone="pink" className="h-4 w-4 shrink-0" />
+                      </a>
                     </div>
                   </div>
 
@@ -228,12 +239,12 @@ export function ProjectsView({
                           Project Features
                         </h3>
                         <span className="font-kalam text-sm font-bold text-[#EC4186] tabular-nums">
-                          0{PEARL_AI_FEATURES.length} Modules
+                          0{activeVerifiedProject.features.length} Modules
                         </span>
                       </div>
 
                       <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                        {PEARL_AI_FEATURES.map((feature) => (
+                        {activeVerifiedProject.features.map((feature) => (
                           <li
                             key={feature}
                             className="flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/[0.06] px-3.5 py-2.5 font-kalam text-[15px] text-[#FFFFFF] transition-colors duration-200 hover:border-[#EC4186]/55 hover:bg-white/[0.1] sm:text-base"
@@ -251,7 +262,7 @@ export function ProjectsView({
                     </div>
 
                     <p className="mt-4 border-t border-white/20 pt-3 font-kalam text-[13.5px] leading-snug text-[#FFFFFF]/78 sm:text-sm">
-                      All core modules implemented in the current basic model release.
+                      {activeVerifiedProject.featuresFootnote}
                     </p>
                   </div>
                 </div>
@@ -259,7 +270,7 @@ export function ProjectsView({
                 <div className="relative z-20 flex flex-1 flex-col justify-between gap-6">
                   <div>
                     <p className="font-kalam text-sm font-bold text-[#C8FF00] tabular-nums">
-                      02 · Upcoming Builds · In Development
+                      03 · Upcoming Builds · In Development
                     </p>
                     <h2 className="mt-3.5 font-road-rage text-[2.6rem] font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem]">
                       Coming Soon
@@ -302,6 +313,17 @@ export function ProjectsView({
                     >
                       <span>View 1. Pearl AI</span>
                       <ArrowRightIcon surface="light" className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      data-sfx="custom"
+                      onClick={(e) =>
+                        handleSelectProject('portfolio-website', e.currentTarget)
+                      }
+                      className="touch-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-5 py-2.5 font-kalam text-[15px] font-bold text-[#FFFFFF] transition-all hover:border-[#EC4186] hover:bg-[#EC4186]/20 whitespace-nowrap sm:text-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                    >
+                      <span>View 2. Portfolio Website</span>
+                      <ArrowRightIcon surface="dark" tone="pink" className="h-4 w-4" />
                     </button>
                   </div>
                 </div>

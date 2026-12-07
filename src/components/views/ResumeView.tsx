@@ -87,6 +87,19 @@ const ACHIEVEMENT_ITEMS = [
   },
 ] as const;
 
+const PROJECT_HIGHLIGHTS = [
+  {
+    label: 'Pearl AI:',
+    detail:
+      'Personal AI assistant web app (Python/Flask, JS, SQLAlchemy, AI APIs) with auth, chat history & image generation',
+  },
+  {
+    label: 'AI Portfolio & Luna🌜:',
+    detail:
+      'Full-stack portfolio (React, TypeScript, Express, Groq API) with live search & 36 verified certificates',
+  },
+] as const;
+
 const TECHNICAL_SKILL_GROUPS = [
   { label: 'Programming', items: 'Python · C' },
   { label: 'Databases', items: 'SQL · DBMS · MongoDB' },
@@ -125,7 +138,7 @@ const CERTIFICATION_ITEMS = [
   {
     label: 'Systems, AI & Security:',
     detail:
-      'Unix Fundamentals, Ethical AI (Infosys), Excel Macros & VBA (Simplilearn), Cybersecurity (Tech Mahindra, 10 hrs)',
+      'Unix Fundamentals, Ethical AI (Infosys), Excel Macros/VBA, SQL & Business Analytics (Simplilearn), Cybersecurity (Tech Mahindra, 10 hrs)',
   },
 ] as const;
 
@@ -491,6 +504,44 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                         </ul>
                       </section>
 
+                      {/* PROJECTS (shown below Achievements in Col 1 on Desktop >= lg) */}
+                      <section
+                        aria-labelledby="resume-projects-heading"
+                        className="hidden border-t border-[#1A1A1A]/20 pt-[clamp(0.22rem,0.5dvh,0.4rem)] lg:block"
+                      >
+                        <p className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
+                          APPLIED BUILDS
+                        </p>
+                        <h2
+                          id="resume-projects-heading"
+                          className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 font-extrabold tracking-tight text-[#111111] uppercase lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
+                        >
+                          PROJECTS
+                        </h2>
+
+                        <ul className="font-news-body mt-[clamp(0.16rem,0.36dvh,0.28rem)] space-y-[clamp(0.12rem,0.28dvh,0.22rem)] text-[#1D1D1D] lg:text-[clamp(9.8px,min(1.26dvh,0.75vw),11.5px)] lg:leading-[1.28]">
+                          {PROJECT_HIGHLIGHTS.map((project) => (
+                            <li
+                              key={project.label}
+                              className="flex items-start gap-1.5"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="text-[#EC4186]"
+                              >
+                                ▪
+                              </span>
+                              <span>
+                                <strong className="font-bold text-[#111111]">
+                                  {project.label}
+                                </strong>{' '}
+                                <span>{project.detail}</span>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+
                       {/* On Mobile/Tablet (< lg), Certifications & Academic Learning sit cleanly under Education in Col 1 */}
                       <section
                         aria-labelledby="resume-certifications-mobile-heading"
@@ -653,7 +704,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       </h2>
 
                       {onNavigateFeature && (
-                        <div className="font-news-body mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[8.5px] font-bold text-[#111111] sm:text-[9.5px] lg:text-[clamp(10px,min(1.26dvh,0.76vw),12px)]">
+                        <div className="font-news-body mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[8.5px] font-bold text-[#111111] sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.22dvh,0.74vw),11.5px)]">
                           <button
                             type="button"
                             onClick={() => onNavigateFeature('achievements')}
@@ -677,16 +728,29 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           >
                             Skills
                           </button>
+                          <span aria-hidden="true" className="text-[#1A1A1A]/40">·</span>
+                          <button
+                            type="button"
+                            onClick={() => onNavigateFeature('projects')}
+                            className="font-news-body cursor-pointer transition-colors hover:text-[#EC4186] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
+                          >
+                            Projects
+                          </button>
                         </div>
                       )}
 
-                      <dl className="font-news-body mt-1 space-y-0.5 border-t border-dotted border-[#1A1A1A]/30 pt-1 text-[8px] text-[#262626] sm:text-[9px] lg:text-[clamp(9.5px,min(1.22dvh,0.74vw),11.5px)]">
+                      <dl className="font-news-body mt-1 space-y-0.5 border-t border-dotted border-[#1A1A1A]/30 pt-1 text-[8px] text-[#262626] sm:text-[9px] lg:text-[clamp(9.5px,min(1.2dvh,0.73vw),11.2px)]">
                         <div className="flex flex-wrap items-baseline gap-1">
                           <dt className="font-bold text-[#111111] uppercase">
                             Email:
                           </dt>
                           <dd className="min-w-0 break-all">
-                            {PROFILE.email}
+                            <a
+                              href={`mailto:${PROFILE.email}`}
+                              className="underline decoration-[#1A1A1A]/35 underline-offset-2 transition-colors hover:text-[#EC4186]"
+                            >
+                              {PROFILE.email}
+                            </a>
                           </dd>
                         </div>
                         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
@@ -703,6 +767,38 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                               Location:
                             </dt>
                             <dd>{PROFILE.location}</dd>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                          <div className="flex items-baseline gap-1">
+                            <dt className="font-bold text-[#111111] uppercase">
+                              GitHub:
+                            </dt>
+                            <dd>
+                              <a
+                                href={PROFILE.githubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-bold text-[#111111] underline decoration-[#1A1A1A]/35 underline-offset-2 transition-colors hover:text-[#EC4186]"
+                              >
+                                sabarig0126
+                              </a>
+                            </dd>
+                          </div>
+                          <div className="flex items-baseline gap-1">
+                            <dt className="font-bold text-[#111111] uppercase">
+                              LinkedIn:
+                            </dt>
+                            <dd>
+                              <a
+                                href={PROFILE.linkedinUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-bold text-[#111111] underline decoration-[#1A1A1A]/35 underline-offset-2 transition-colors hover:text-[#EC4186]"
+                              >
+                                Sabarivasan G
+                              </a>
+                            </dd>
                           </div>
                         </div>
                       </dl>
@@ -790,6 +886,41 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                                 {item.label}
                               </strong>{' '}
                               <span>{item.detail}</span>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+
+                    {/* PROJECTS (Mobile & Tablet < lg only, also shown in Col 1 on lg+) */}
+                    <section
+                      aria-labelledby="resume-projects-mobile-heading"
+                      className="border-t border-[#1A1A1A]/25 pt-1.5 lg:hidden"
+                    >
+                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase">
+                        APPLIED BUILDS
+                      </p>
+                      <h2
+                        id="resume-projects-mobile-heading"
+                        className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px]"
+                      >
+                        PROJECTS
+                      </h2>
+
+                      <ul className="font-news-body mt-0.5 space-y-0.5 text-[8.5px] leading-[1.3] text-[#1D1D1D] sm:text-[9.5px]">
+                        {PROJECT_HIGHLIGHTS.map((project) => (
+                          <li key={project.label} className="flex items-start gap-1">
+                            <span
+                              aria-hidden="true"
+                              className="text-[#EC4186]"
+                            >
+                              ▪
+                            </span>
+                            <span>
+                              <strong className="font-bold text-[#111111]">
+                                {project.label}
+                              </strong>{' '}
+                              <span>{project.detail}</span>
                             </span>
                           </li>
                         ))}

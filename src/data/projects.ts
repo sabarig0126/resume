@@ -21,6 +21,7 @@ export const PROFILE = {
   email: 'gsabarivasan007@gmail.com',
   mobile: '9688283942',
   linkedinUrl: 'https://www.linkedin.com/in/sabarivasan-g-774ba6375',
+  githubUrl: 'https://github.com/sabarig0126',
   aboutLead:
     'Second-year B.Tech Artificial Intelligence and Data Science student at Sri Ramakrishna Institute of Technology, passionate about programming, data analysis, and emerging technologies, building skills through certified courses and hands-on practice.',
   careerObjective:
@@ -28,6 +29,76 @@ export const PROFILE = {
   learningGoal:
     'To strengthen my theoretical foundation and turn it into practical technical skills through continuous, hands-on learning.',
 };
+
+export interface VerifiedProject {
+  id: 'pearl-ai' | 'portfolio-website';
+  indexNumber: string;
+  navTitle: string;
+  categoryLabel: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  technology: string;
+  status: string;
+  liveUrl: string;
+  liveCtaLabel: string;
+  githubUrl: string;
+  features: readonly string[];
+  featuresFootnote: string;
+}
+
+export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
+  {
+    id: 'pearl-ai',
+    indexNumber: '01',
+    navTitle: '1. Pearl AI',
+    categoryLabel: '01 · Featured Project',
+    title: 'Pearl AI',
+    subtitle: 'Personal AI Assistant · Basic Model',
+    description:
+      'Developed a BASIC MODEL personal AI assistant web app powered by AI APIs with authentication, persistent chat history, image generation, and file uploads.',
+    technology: 'Python (Flask), JavaScript, HTML/CSS, SQLAlchemy, AI API Integration',
+    status: 'BASIC MODEL – Further Development',
+    liveUrl: 'https://pearl-ai-op97.onrender.com/',
+    liveCtaLabel: 'PEARL AI',
+    githubUrl: 'https://github.com/sabarig0126/PEARL-AI',
+    features: [
+      'AI chat',
+      'AI image generation & editing',
+      'Login & Registration',
+      'Persistent chat history',
+      'File & PDF upload',
+      'User settings',
+    ],
+    featuresFootnote:
+      'Core web app modules implemented in Python (Flask) & PostgreSQL/SQLAlchemy.',
+  },
+  {
+    id: 'portfolio-website',
+    indexNumber: '02',
+    navTitle: '2. Portfolio Website',
+    categoryLabel: '02 · Full-Stack Project',
+    title: 'AI Portfolio & Luna🌜',
+    subtitle: 'React, Express & Groq AI',
+    description:
+      'Full-stack AI & Data Science portfolio featuring Luna🌜 (Groq-powered assistant with live search), a single-page newspaper resume, a 13-slide deck, and 36 certificates.',
+    technology: 'React, TypeScript, Express, Tailwind CSS, Groq API',
+    status: 'Live Web App · Active',
+    liveUrl: 'https://resume-my-pro16.vercel.app/',
+    liveCtaLabel: 'LIVE PORTFOLIO',
+    githubUrl: 'https://github.com/sabarig0126/resume',
+    features: [
+      'Interactive portfolio & 3D portal',
+      'Luna🌜 Groq chat & live search',
+      '36 verified certificates explorer',
+      'Single-page newspaper resume',
+      '13-slide Smart TV presentation',
+      'Direct contact & Calendly booking',
+    ],
+    featuresFootnote:
+      'Full-stack SPA with Express & Vercel serverless API routes and live portfolio analysis.',
+  },
+];
 
 export const PROOF_METRICS: ProofMetric[] = [
   {
@@ -239,21 +310,21 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'MongoDB, Databases, Systems & Cybersecurity',
     category: 'Certifications',
     organization: 'MongoDB, Infosys Springboard, Simplilearn & Tech Mahindra',
-    timeframe: '10 Courses',
+    timeframe: '12 Courses',
     location: 'Online / Skill India Digital Hub',
     summary:
-      'Completed ten courses across MongoDB (5 AI & database modules), Infosys Springboard (MySQL, Unix Linux OS, Ethical AI), Simplilearn SkillUP (Excel Macros & VBA), and Tech Mahindra Foundation (Cybersecurity, 10 Hours).',
+      'Completed twelve courses across MongoDB (5 AI & database modules), Infosys Springboard (MySQL, Unix Linux OS, Ethical AI), Simplilearn SkillUP (Excel Macros & VBA, SQL Fundamentals, Business Analytics with Excel), and Tech Mahindra Foundation (Cybersecurity, 10 Hours).',
     details:
-      'Completed five MongoDB courses (MongoDB Basics for Students, AI Agents with MongoDB, RAG with MongoDB, Vector Search Fundamentals, AI Data Strategy with MongoDB), three Infosys Springboard courses (Project on MySQL, Unix Linux OS - Unix Fundamentals, Ethical AI), Excel Macros & VBA for Beginners (Simplilearn SkillUP), and Cybersecurity (Tech Mahindra Foundation, 10 Hours).',
+      'Completed five MongoDB courses (MongoDB Basics for Students, AI Agents with MongoDB, RAG with MongoDB, Vector Search Fundamentals, AI Data Strategy with MongoDB), three Infosys Springboard courses (Project on MySQL, Unix Linux OS - Unix Fundamentals, Ethical AI), three Simplilearn SkillUP courses (Excel Macros & VBA for Beginners, Fundamentals of Database : What is SQL?, Business Analytics with Excel), and Cybersecurity (Tech Mahindra Foundation, 10 Hours).',
     highlights: [
       '5 MongoDB Courses (Basics, AI Agents, RAG, Vector Search & AI Data Strategy)',
-      'Project on MySQL, Unix Fundamentals, Ethical AI & Excel Macros/VBA',
+      'Project on MySQL, Unix Fundamentals, Ethical AI & 3 Simplilearn Courses (Excel/VBA & SQL)',
       'Cybersecurity — Tech Mahindra Foundation (10 Hours)',
     ],
     specs: {
       issuerOrContext: 'MongoDB, Infosys, Simplilearn & Tech Mahindra',
       focusArea: 'Databases, AI Agents, OS & Cybersecurity',
-      credentialOrOutcome: '10 Completed Courses',
+      credentialOrOutcome: '12 Completed Courses',
       location: 'Online / Skill India Digital Hub',
     },
   },

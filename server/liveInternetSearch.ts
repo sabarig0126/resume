@@ -120,7 +120,7 @@ async function searchWikipediaAndSummaries(query: string): Promise<LiveSearchSou
     return {
       source: 'Wikipedia',
       title: summary?.title || title,
-      snippet: snippet.slice(0, 420),
+      snippet: snippet.slice(0, 240),
       url: summary?.content_urls?.desktop?.page,
     } satisfies LiveSearchSourceItem;
   });
@@ -162,7 +162,7 @@ async function searchDuckDuckGoInstant(query: string): Promise<LiveSearchSourceI
     {
       source: data.AbstractSource || 'DuckDuckGo Instant Answer',
       title: data.Heading || query,
-      snippet: text.slice(0, 380),
+      snippet: text.slice(0, 240),
       url: data.AbstractURL || undefined,
     },
   ];
@@ -338,7 +338,7 @@ export async function searchLiveInternet(rawQuery: string): Promise<LiveSearchRe
   const isSabariQuery = SABARI_QUERY_RE.test(query);
   if (
     isSabariQuery &&
-    /\b(?:age|old|born|birth|dob|birthday|vayasu|pirantha)\b|வயசு|வயது|பிறந்த/i.test(query)
+    /\b(?:age|years?\s+old|old|born|birth|dob|yob|bday|birthday|vayasu|pirantha)\b|வயசு|வயது|பிறந்த/i.test(query)
   ) {
     return { query, searchedAtIso, results: [] };
   }
@@ -386,7 +386,7 @@ export async function searchLiveInternet(rawQuery: string): Promise<LiveSearchRe
     if (seenKeys.has(key)) continue;
     seenKeys.add(key);
     deduped.push(item);
-    if (deduped.length >= 6) break;
+    if (deduped.length >= 4) break;
   }
 
   return {

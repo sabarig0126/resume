@@ -14,6 +14,7 @@ import {
   TECHNICAL_SKILLS,
   VERIFIED_CERTIFICATES_COUNT,
   VERIFIED_ISSUER_COUNT,
+  VERIFIED_PROJECTS,
 } from '../data/projects';
 
 export interface LiveClientContext {
@@ -129,12 +130,18 @@ function buildLiveStructuredDigest(): string {
     (m) => `- ${m.label}: ${m.value} (${m.context})`
   );
 
+  const projectLines = VERIFIED_PROJECTS.map(
+    (p) =>
+      `- ${p.title} (${p.status} · Stack: ${p.technology}): ${p.description} Features: ${p.features.join(', ')} | Live: ${p.liveUrl} | GitHub: ${p.githubUrl}`
+  );
+
   const sections = [
-    `[Profile] Name: ${PROFILE.name} | Degree: ${PROFILE.degree} (${PROFILE.yearLabel}, ${PROFILE.academicYear}) | College: ${PROFILE.college} | Location: ${PROFILE.location} | Email: ${PROFILE.email} | Mobile: ${PROFILE.mobile} | LinkedIn: ${PROFILE.linkedinUrl}`,
+    `[Profile] Name: ${PROFILE.name} | Degree: ${PROFILE.degree} (${PROFILE.yearLabel}, ${PROFILE.academicYear}) | College: ${PROFILE.college} | Location: ${PROFILE.location} | Email: ${PROFILE.email} | Mobile: ${PROFILE.mobile} | LinkedIn: ${PROFILE.linkedinUrl} | GitHub: ${PROFILE.githubUrl}`,
     `[About] ${PROFILE.aboutLead}`,
     `[Career Objective] ${PROFILE.careerObjective}`,
     `[Learning Goal] ${PROFILE.learningGoal}`,
     `[Metrics]\n${metricLines.join('\n')}`,
+    `[Projects]\n${projectLines.join('\n')}`,
     `[Documents] Resume PDF: ${RESUME_PDF_PATH} | Portfolio Deck PDF (13 slides): ${PORTFOLIO_PDF_PATH}`,
     `[Technical Skills]\n${skillLines.join('\n')}`,
     `[Soft Skills] ${SOFT_SKILLS.join(', ')}`,

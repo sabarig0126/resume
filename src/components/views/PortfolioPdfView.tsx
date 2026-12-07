@@ -1282,7 +1282,7 @@ function renderSlideContent(index: number) {
                   </li>
                   <li>• Unix Linux OS – Unix Fundamentals</li>
                   <li>• Ethical AI (Infosys Springboard)</li>
-                  <li>• Excel Macros &amp; VBA for Beginners</li>
+                  <li>• Simplilearn: Excel Macros &amp; VBA, Database SQL &amp; Business Analytics</li>
                 </ul>
               </div>
 
@@ -1340,7 +1340,7 @@ function renderSlideContent(index: number) {
                 • Technical Learning
               </h2>
               <p className="mt-1 text-[#FFFFFF]/88">
-                Completed 32 technical courses across MathWorks, Infosys Springboard, MongoDB, IBM, Simplilearn &amp; Tech Mahindra Foundation.
+                Completed 34 technical courses across MathWorks, Infosys Springboard, MongoDB, IBM, Simplilearn &amp; Tech Mahindra Foundation.
               </p>
             </li>
 
@@ -1353,12 +1353,21 @@ function renderSlideContent(index: number) {
               </p>
             </li>
 
-            <li className="col-span-2 pt-1">
+            <li className="border-b border-white/20 pb-3.5 lg:border-b-0 lg:pb-0">
               <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF00]">
                 • Smart India Hackathon (SIH)
               </h2>
               <p className="mt-1 text-[#FFFFFF]/88">
                 Participated in the internal round of the Smart India Hackathon at college.
+              </p>
+            </li>
+
+            <li>
+              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF00]">
+                • Featured Project — Pearl AI
+              </h2>
+              <p className="mt-1 text-[#FFFFFF]/88">
+                Built a Personal AI Assistant web app using Python (Flask), JavaScript, SQLAlchemy &amp; AI APIs.
               </p>
             </li>
           </ul>
@@ -1422,7 +1431,7 @@ function renderSlideContent(index: number) {
               <h2 className="font-kalam text-[1.18rem] font-bold tracking-[0.14em] text-[#C8FF00] uppercase">
                 Contact Details
               </h2>
-              <dl className="mt-4 space-y-4 font-kalam text-[1.08rem]">
+              <dl className="mt-3 space-y-3 font-kalam text-[1.02rem]">
                 <div>
                   <dt className="text-sm text-[#FFFFFF]/88">Email</dt>
                   <dd className="mt-0.5">
@@ -1444,6 +1453,34 @@ function renderSlideContent(index: number) {
                   <dd className="mt-0.5 font-bold text-[#FFFFFF]">
                     {PROFILE.location}
                   </dd>
+                </div>
+                <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/20 pt-2.5">
+                  <div>
+                    <dt className="text-xs text-[#FFFFFF]/80">GitHub</dt>
+                    <dd className="mt-0.5">
+                      <a
+                        href={PROFILE.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-[#C8FF00] underline decoration-[#C8FF00]/45 underline-offset-2 hover:text-white"
+                      >
+                        sabarig0126
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#FFFFFF]/80">LinkedIn</dt>
+                    <dd className="mt-0.5">
+                      <a
+                        href={PROFILE.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-[#EC4186] underline decoration-[#EC4186]/45 underline-offset-2 hover:text-white"
+                      >
+                        Sabarivasan G
+                      </a>
+                    </dd>
+                  </div>
                 </div>
               </dl>
             </div>

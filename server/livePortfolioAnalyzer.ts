@@ -291,6 +291,7 @@ function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
         ['Email', extractConstStringValue(profileBlock, 'email')],
         ['Mobile', extractConstStringValue(profileBlock, 'mobile')],
         ['LinkedIn', extractConstStringValue(profileBlock, 'linkedinUrl')],
+        ['GitHub', extractConstStringValue(profileBlock, 'githubUrl')],
       ]
         .filter(([, v]) => Boolean(v))
         .map(([k, v]) => `${k}: ${v}`);
@@ -328,21 +329,39 @@ function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
       );
     }
 
-    // Projects (extracted fresh from ProjectsView.tsx)
-    const projectsViewSrc = readWorkspaceFileFresh('src/components/views/ProjectsView.tsx');
-    if (projectsViewSrc) {
-      const pearlUrl = projectsViewSrc.match(/PEARL_AI_URL\s*=\s*'([^']+)'/)?.[1];
-      const featuresBlock = projectsViewSrc.match(/PEARL_AI_FEATURES[^=]*=\s*\[([\s\S]*?)\];/)?.[1];
-      const features = featuresBlock
-        ? Array.from(featuresBlock.matchAll(/'((?:\\.|[^'\\])*)'/g)).map((m) =>
-            decodeHtmlEntities(m[1])
-          )
-        : [];
-      structuredLines.push(
-        `Projects: 1. Pearl AI (Featured Project · Live Web App · BASIC MODEL AI assistant developed using TypeScript & AI API Integration${
-          features.length ? `; Features: ${features.join(', ')}` : ''
-        }${pearlUrl ? `; Live URL: ${pearlUrl}` : ''}). More projects coming soon.`
-      );
+    // Projects (extracted fresh from VERIFIED_PROJECTS in projects.ts)
+    const verifiedProjectsBlock = projectsSrc.match(
+      /export const VERIFIED_PROJECTS[^=]*=\s*\[([\s\S]*?)\n\];/
+    )?.[1];
+    if (verifiedProjectsBlock) {
+      const projChunks = verifiedProjectsBlock.split(/\{\s*id:\s*'/).slice(1);
+      const projectSummaries: string[] = [];
+      for (const chunk of projChunks) {
+        const indexNum = extractConstStringValue(chunk, 'indexNumber') || '';
+        const title = extractConstStringValue(chunk, 'title');
+        const status = extractConstStringValue(chunk, 'status');
+        const tech = extractConstStringValue(chunk, 'technology');
+        const liveUrl = extractConstStringValue(chunk, 'liveUrl');
+        const githubUrl = extractConstStringValue(chunk, 'githubUrl');
+        const featuresBlock = chunk.match(/features:\s*\[([\s\S]*?)\]/)?.[1];
+        const features = featuresBlock
+          ? Array.from(featuresBlock.matchAll(/'((?:\\.|[^'\\])*)'/g)).map((m) =>
+              decodeHtmlEntities(m[1])
+            )
+          : [];
+        if (title) {
+          projectSummaries.push(
+            `${indexNum ? `${indexNum}. ` : ''}${title} (${status ?? 'Active'}${
+              tech ? ` · Tech: ${tech}` : ''
+            }${features.length ? ` · Features: ${features.join(', ')}` : ''}${
+              liveUrl ? ` · Live: ${liveUrl}` : ''
+            }${githubUrl ? ` · GitHub: ${githubUrl}` : ''})`
+          );
+        }
+      }
+      if (projectSummaries.length > 0) {
+        structuredLines.push(`Projects: ${projectSummaries.join(' | ')} | More projects coming soon.`);
+      }
     }
 
     // Technical skills (placed immediately after Profile & Projects so never clipped)

@@ -8,6 +8,7 @@ import {
   TECHNICAL_SKILLS,
   VERIFIED_CERTIFICATES_COUNT,
   VERIFIED_ISSUER_COUNT,
+  VERIFIED_PROJECTS,
 } from '../data/projects';
 import { FeatureId } from '../types/portfolio';
 
@@ -66,7 +67,7 @@ export const FEATURE_SEO_META: Record<FeatureId, FeatureSeoMeta> = {
   projects: {
     title: 'Projects — Sabarivasan G | AI & Data Science',
     description:
-      'Explore Pearl AI (BASIC MODEL – Further Development), an AI assistant project by Sabarivasan G built with TypeScript and AI API Integration featuring AI chat, AI image generation, login & registration, chat history, file upload, and user settings.',
+      'Explore Pearl AI (Personal AI assistant built with Python Flask, JavaScript, SQLAlchemy, and AI API integration) and Sabarivasan G Full-Stack AI & Data Science Portfolio with Luna🌜.',
     path: '/projects',
   },
   resume: {
@@ -138,7 +139,7 @@ function buildPersonAuthor(pageOrigin: string) {
     name: PROFILE.name,
     jobTitle: 'B.Tech Artificial Intelligence & Data Science Student',
     email: `mailto:${PROFILE.email}`,
-    sameAs: [PROFILE.linkedinUrl],
+    sameAs: [PROFILE.linkedinUrl, PROFILE.githubUrl],
     url: pageOrigin || '/',
     affiliation: {
       '@type': 'CollegeOrUniversity',
@@ -271,12 +272,22 @@ export function buildFeatureJsonLd(
         url: pageUrl,
         about: author,
         mainEntity: {
-          '@type': 'SoftwareApplication',
-          name: 'Pearl AI',
-          applicationCategory: 'AIApplication',
-          description: 'Developed a BASIC MODEL AI assistant using existing AI APIs.',
-          url: 'https://pearl-ai-op97.onrender.com/',
-          creator: author,
+          '@type': 'ItemList',
+          numberOfItems: VERIFIED_PROJECTS.length,
+          itemListElement: VERIFIED_PROJECTS.map((project, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            item: {
+              '@type': 'SoftwareApplication',
+              name: project.title,
+              applicationCategory: 'AIApplication',
+              programmingLanguage: project.technology,
+              codeRepository: project.githubUrl,
+              description: project.description,
+              url: project.liveUrl,
+              creator: author,
+            },
+          })),
         },
       };
     }
@@ -329,7 +340,7 @@ export function buildFeatureJsonLd(
           '@type': 'Person',
           name: PROFILE.name,
           email: `mailto:${PROFILE.email}`,
-          sameAs: [PROFILE.linkedinUrl],
+          sameAs: [PROFILE.linkedinUrl, PROFILE.githubUrl],
           homeLocation: {
             '@type': 'Place',
             name: `${PROFILE.location}, Tamil Nadu, India`,

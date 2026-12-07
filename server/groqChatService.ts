@@ -29,9 +29,9 @@ export const MAX_HISTORY_CHARS = 2200;
 export const MAX_MESSAGE_LENGTH = 2000;
 export const MAX_BODY_BYTES = 96 * 1024;
 export const GROQ_REQUEST_TIMEOUT_MS = 22000;
-export const GROQ_MAX_TOKENS = 480;
-export const GROQ_REASONING_MAX_TOKENS = 1024;
-const MAX_TOOL_ROUNDS = 2;
+export const GROQ_MAX_TOKENS = 440;
+export const GROQ_REASONING_MAX_TOKENS = 800;
+const MAX_TOOL_ROUNDS = 1;
 
 const CALCULATE_TOOL: ChatCompletionTool = {
   type: 'function',
@@ -106,7 +106,7 @@ function isSabariAgePrivacyQuery(
 ): boolean {
   const msg = latestUserMessage.trim();
   const asksAgeOrBirth =
-    /\b(?:age|how\s+old|old\s+is|date\s+of\s+birth|dob|birth\s*(?:day|date|year)|born\b|when\s+was\s+\w+\s+born|vayasu|pirantha)\b|வயசு|வயது|பிறந்த/i.test(
+    /\b(?:age|how\s+old|years?\s+old|old\s+(?:is|was|are)|date\s+of\s+birth|dob|yob|bday|birth\s*(?:day|date|year)|born\b|when\s+was\s+\w+\s+born|vayasu|pirantha)\b|வயசு|வயது|பிறந்த/i.test(
       msg
     );
   if (!asksAgeOrBirth) return false;
@@ -130,7 +130,7 @@ function isSabariAgePrivacyQuery(
 function selectLunaToolsForMessage(latestUserMessage: string): ChatCompletionTool[] {
   const msg = latestUserMessage.trim();
   const needsMath =
-    /\d\s*[+\-*/%^=×÷]\s*\d|\b(?:solve|calculate|compute|math|sum|total|average|percent|percentage|multiply|divide|subtract|add|sqrt|power|modulo|how\s+many|how\s+much|count)\b/i.test(
+    /\d\s*[+\-*/%^=×÷]\s*\d|\b(?:solve|calculate|compute|math|sum|total|average|percent|percentage|multiply|divide|subtract|add|plus|minus|times|square\s+root|cube\s+root|sqrt|power|modulo|how\s+many|how\s+much|count)\b/i.test(
       msg
     );
   const needsWeather =
@@ -676,8 +676,11 @@ export async function processGroqChat(
             const requestPayload = {
               model: modelId,
               messages: conversationMessages,
-              ...(allowToolsThisRound
-                ? { tools: activeTools, tool_choice: 'auto' as const }
+              ...(toolsEnabled
+                ? {
+                    tools: activeTools,
+                    tool_choice: (allowToolsThisRound ? 'auto' : 'none') as 'auto' | 'none',
+                  }
                 : {}),
               temperature: 0.68,
               max_tokens: isReasoningModel ? GROQ_REASONING_MAX_TOKENS : GROQ_MAX_TOKENS,

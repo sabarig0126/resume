@@ -47,7 +47,7 @@ const HIGHLIGHT_CARDS = [
   {
     id: 'projects',
     title: 'Projects',
-    value: 'Pearl AI — AI Assistant (BASIC MODEL – Further Development)',
+    value: 'Pearl AI (Python/Flask, JS, AI APIs) & AI Portfolio Web App with Luna🌜',
     accent: 'text-[#FFFFFF]/95',
     iconTone: 'text-[#EC4186]',
     Icon: RocketIcon,
@@ -253,21 +253,34 @@ export function AboutMeHighlightModal({
               </div>
             </div>
 
-            {/* Footer: Simple Decorative Social Icons Only (GitHub, LinkedIn, Email) */}
+            {/* Footer: Interactive Social Links (GitHub, LinkedIn, Email) */}
             <div className="relative z-10 flex shrink-0 items-center justify-center border-t border-white/25 bg-[#081C1D]/85 px-5 py-3.5 sm:px-7">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none flex select-none items-center gap-5"
-              >
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15">
+              <div className="flex items-center gap-5">
+                <a
+                  href={PROFILE.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open Sabarivasan G GitHub profile"
+                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15 transition-colors hover:border-[#C8FF00] hover:bg-[#C8FF00]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+                >
                   <GitHubOctoIcon surface="dark" tone="silver" className="h-5 w-5" />
-                </span>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15">
+                </a>
+                <a
+                  href={PROFILE.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open Sabarivasan G LinkedIn profile"
+                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15 transition-colors hover:border-[#EC4186] hover:bg-[#EC4186]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                >
                   <LinkedInModernIcon surface="dark" tone="silver" className="h-5 w-5" />
-                </span>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15">
+                </a>
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  aria-label="Send email to Sabarivasan G"
+                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15 transition-colors hover:border-[#C8FF00] hover:bg-[#C8FF00]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+                >
                   <MailEnvelopeIcon surface="dark" tone="silver" className="h-5 w-5" />
-                </span>
+                </a>
               </div>
             </div>
           </motion.div>
