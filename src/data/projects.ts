@@ -66,6 +66,11 @@ export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
       'Persistent chat history',
       'File & PDF upload',
       'User settings',
+      '07. Voice Interaction',
+      '08. Multilingual Support',
+      '09. Chat Sharing',
+      '10. Pinned Conversations',
+      '11. AI Provider Fallback',
     ],
     featuresFootnote:
       'Core web app modules implemented in Python (Flask) & PostgreSQL/SQLAlchemy.',
