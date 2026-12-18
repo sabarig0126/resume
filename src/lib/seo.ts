@@ -65,7 +65,7 @@ export const FEATURE_SEO_META: Record<FeatureId, FeatureSeoMeta> = {
   projects: {
     title: 'Projects — Sabarivasan G | AI & Data Science',
     description:
-      'Explore Pearl AI (Personal AI assistant built with Python Flask, JavaScript, SQLAlchemy, and AI API integration) on Sabarivasan G AI & Data Science Portfolio.',
+      'Explore Pearl AI (Personal AI assistant built with Python Flask, JavaScript, SQLAlchemy, and AI API integration) and AGAMPANI (On-Demand Home Services Platform built with FastAPI, Neon PostgreSQL, Razorpay, and Groq) on Sabarivasan G Portfolio.',
     path: '/projects',
   },
   resume: {
@@ -278,11 +278,11 @@ export function buildFeatureJsonLd(
             item: {
               '@type': 'SoftwareApplication',
               name: project.title,
-              applicationCategory: 'AIApplication',
+              applicationCategory: 'WebApplication',
               programmingLanguage: project.technology,
-              codeRepository: project.githubUrl,
+              ...(project.githubUrl ? { codeRepository: project.githubUrl } : {}),
               description: project.description,
-              url: project.liveUrl,
+              ...(project.liveUrl ? { url: project.liveUrl } : {}),
               creator: author,
             },
           })),

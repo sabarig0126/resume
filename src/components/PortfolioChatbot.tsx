@@ -1107,7 +1107,7 @@ export function PortfolioChatbot() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 12 }}
               transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/40 bg-gradient-to-b from-[#081C1D]/96 via-[#081C1D]/94 to-[#EC4186]/16 text-white shadow-[0_28px_72px_-14px_rgba(8,28,29,0.72),0_0_38px_-12px_rgba(236,65,134,0.2),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-2xl"
+              className="glass-orbit-border flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/40 bg-gradient-to-b from-[#081C1D]/96 via-[#081C1D]/94 to-[#EC4186]/16 text-white shadow-[0_28px_72px_-14px_rgba(8,28,29,0.72),0_0_38px_-12px_rgba(236,65,134,0.2),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-2xl"
             >
               {/* Fixed Chatbox Header */}
               <div className="flex shrink-0 select-none items-center justify-between gap-2.5 border-b border-white/25 bg-gradient-to-r from-[#081C1D]/96 via-[#081C1D]/92 to-[#EC4186]/18 px-3.5 py-3">

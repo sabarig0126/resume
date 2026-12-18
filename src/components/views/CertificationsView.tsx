@@ -622,7 +622,7 @@ export function CertificationsView() {
           transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
           className="mt-6 flex flex-1 flex-col sm:mt-8"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/30 bg-white/12 px-4 py-3.5 backdrop-blur-md sm:px-5">
+          <div className="glass-orbit-border flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/30 bg-white/12 px-4 py-3.5 backdrop-blur-md sm:px-5">
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"

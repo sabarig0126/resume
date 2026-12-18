@@ -395,6 +395,179 @@ body::-webkit-scrollbar-corner,
   border-color: rgba(236, 65, 134, 0.82);
 }
 
+/* ============================================================================
+   Continuous Orbiting Neon Border Hover Effect — All Glass Cards & Panels
+   (Pink #EC4186 · Lime #C8FF00 · Subtle Cyan #22D3EE)
+   ============================================================================ */
+@property --glass-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes glass-border-orbit {
+  from {
+    --glass-border-angle: 0deg;
+  }
+  to {
+    --glass-border-angle: 360deg;
+  }
+}
+
+.glass-orbit-border {
+  position: relative;
+}
+
+.glass-orbit-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 20;
+  background: conic-gradient(
+    from var(--glass-border-angle),
+    rgba(236, 65, 134, 0.14) 0deg,
+    rgba(236, 65, 134, 0.88) 38deg,
+    rgba(255, 255, 255, 0.82) 52deg,
+    rgba(34, 211, 238, 0.76) 72deg,
+    rgba(200, 255, 0, 0.14) 118deg,
+    rgba(200, 255, 0, 0.14) 180deg,
+    rgba(200, 255, 0, 0.9) 218deg,
+    rgba(255, 255, 255, 0.8) 232deg,
+    rgba(236, 65, 134, 0.74) 256deg,
+    rgba(34, 211, 238, 0.18) 294deg,
+    rgba(236, 65, 134, 0.14) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  animation: glass-border-orbit 3.6s linear infinite;
+  animation-play-state: paused;
+  transition: opacity 280ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-surface:hover::before,
+  .glass-surface-strong:hover::before,
+  .nav-hint-glass:hover::before {
+    padding: 1.5px;
+    background: conic-gradient(
+      from var(--glass-border-angle),
+      rgba(236, 65, 134, 0.16) 0deg,
+      rgba(236, 65, 134, 0.9) 38deg,
+      rgba(255, 255, 255, 0.84) 52deg,
+      rgba(34, 211, 238, 0.78) 72deg,
+      rgba(200, 255, 0, 0.16) 118deg,
+      rgba(200, 255, 0, 0.16) 180deg,
+      rgba(200, 255, 0, 0.92) 218deg,
+      rgba(255, 255, 255, 0.82) 232deg,
+      rgba(236, 65, 134, 0.76) 256deg,
+      rgba(34, 211, 238, 0.18) 294deg,
+      rgba(236, 65, 134, 0.16) 360deg
+    );
+    opacity: 1;
+    animation: glass-border-orbit 3.6s linear infinite;
+    animation-play-state: running;
+  }
+
+  .glass-surface-strong:hover::before {
+    animation-duration: 4.2s;
+  }
+
+  .glass-accent-lime:hover::before {
+    background: conic-gradient(
+      from var(--glass-border-angle),
+      rgba(200, 255, 0, 0.16) 0deg,
+      rgba(200, 255, 0, 0.92) 38deg,
+      rgba(255, 255, 255, 0.84) 52deg,
+      rgba(34, 211, 238, 0.8) 72deg,
+      rgba(236, 65, 134, 0.16) 118deg,
+      rgba(236, 65, 134, 0.16) 180deg,
+      rgba(236, 65, 134, 0.88) 218deg,
+      rgba(255, 255, 255, 0.8) 232deg,
+      rgba(200, 255, 0, 0.78) 256deg,
+      rgba(34, 211, 238, 0.18) 294deg,
+      rgba(200, 255, 0, 0.16) 360deg
+    );
+  }
+
+  .glass-surface:hover,
+  .glass-surface-strong:hover {
+    box-shadow:
+      0 24px 50px -14px rgba(8, 28, 29, 0.9),
+      0 0 22px -8px rgba(236, 65, 134, 0.34),
+      0 0 26px -10px rgba(200, 255, 0, 0.24),
+      0 0 18px -10px rgba(34, 211, 238, 0.24),
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.56),
+      inset 0 -1px 0 0 rgba(200, 255, 0, 0.22);
+  }
+
+  .glass-accent-lime:hover {
+    box-shadow:
+      0 24px 50px -14px rgba(8, 28, 29, 0.9),
+      0 0 24px -8px rgba(200, 255, 0, 0.34),
+      0 0 24px -10px rgba(34, 211, 238, 0.26),
+      0 0 20px -10px rgba(236, 65, 134, 0.22),
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.58),
+      inset 0 -1px 0 0 rgba(200, 255, 0, 0.26);
+  }
+
+  .glass-orbit-border:hover::before {
+    opacity: 1;
+    animation-play-state: running;
+  }
+
+  .glass-orbit-border:hover {
+    box-shadow:
+      0 20px 44px -16px rgba(8, 28, 29, 0.86),
+      0 0 20px -8px rgba(236, 65, 134, 0.3),
+      0 0 22px -10px rgba(200, 255, 0, 0.22),
+      0 0 16px -10px rgba(34, 211, 238, 0.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-surface:hover::before,
+  .glass-surface-strong:hover::before,
+  .nav-hint-glass:hover::before,
+  .glass-orbit-border::before,
+  .glass-orbit-border:hover::before {
+    animation: none !important;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .glass-surface:hover::before,
+    .glass-surface-strong:hover::before,
+    .nav-hint-glass:hover::before {
+      background: linear-gradient(
+        135deg,
+        rgba(236, 65, 134, 0.72) 0%,
+        rgba(34, 211, 238, 0.55) 50%,
+        rgba(200, 255, 0, 0.72) 100%
+      );
+      opacity: 1;
+    }
+
+    .glass-orbit-border:hover::before {
+      background: linear-gradient(
+        135deg,
+        rgba(236, 65, 134, 0.65) 0%,
+        rgba(34, 211, 238, 0.5) 50%,
+        rgba(200, 255, 0, 0.65) 100%
+      );
+      opacity: 1;
+    }
+  }
+}
+
 /* Mobile / touch glass-press & inward indentation at exact finger coordinates */
 [data-glass-touch-active="true"].glass-surface,
 [data-glass-touch-active="true"].glass-surface-strong,

@@ -128,10 +128,19 @@ function buildLiveStructuredDigest(): string {
     (m) => `- ${m.label}: ${m.value} (${m.context})`
   );
 
-  const projectLines = VERIFIED_PROJECTS.map(
-    (p) =>
-      `- ${p.title} (${p.status} · Stack: ${p.technology}): ${p.description} Features: ${p.features.join(', ')} | Live: ${p.liveUrl} | GitHub: ${p.githubUrl}`
-  );
+  const projectLines = VERIFIED_PROJECTS.map((p) => {
+    const desc = p.secondaryDescription
+      ? `${p.description} ${p.secondaryDescription}`
+      : p.description;
+    const links = [
+      p.liveUrl ? `Live: ${p.liveUrl}` : '',
+      p.githubUrl ? `GitHub: ${p.githubUrl}` : '',
+    ]
+      .filter(Boolean)
+      .join(' | ');
+    const visionNote = p.vision ? ` | Vision: ${p.vision}` : '';
+    return `- ${p.title} — ${p.subtitle} (${p.status} · Stack: ${p.technology}): ${desc} Features: ${p.features.join(', ')}${visionNote}${links ? ` | ${links}` : ''}`;
+  });
 
   const sections = [
     `[Profile] Name: ${PROFILE.name} | Degree: ${PROFILE.degree} (${PROFILE.yearLabel}, ${PROFILE.academicYear}) | College: ${PROFILE.college} | Location: ${PROFILE.location} | Email: ${PROFILE.email} | Mobile: ${PROFILE.mobile} | LinkedIn: ${PROFILE.linkedinUrl} | GitHub: ${PROFILE.githubUrl}`,

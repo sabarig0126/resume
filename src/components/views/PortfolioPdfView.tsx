@@ -11,10 +11,6 @@ import {
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PROFILE } from '../../data/projects';
-import {
-  ChevronNextIcon,
-  ChevronPrevIcon,
-} from '../NextGenIcons';
 
 interface PortfolioPdfViewProps {
   onReturnPreviousView?: () => void;
@@ -538,7 +534,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
             : 'max-w-full'
         }`}
       >
-        {/* TV Column (Ambient Glow + Flanking Arrows + TV Chassis/Stand + Hint) */}
+        {/* TV Column (Ambient Glow + TV Chassis/Stand + Hint) */}
         <div
           className={`relative flex w-full flex-col items-center ${
             isDesktop ? 'min-w-0 flex-1' : ''
@@ -550,19 +546,8 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
             className="pointer-events-none absolute inset-x-0 -top-4 bottom-12 -z-10 rounded-[48px] bg-[radial-gradient(ellipse_at_center,rgba(236,65,134,0.12)_0%,rgba(200,255,0,0.08)_46%,transparent_72%)] blur-2xl sm:-inset-x-6"
           />
 
-          {/* TV Row + Flanking Prev/Next Controls */}
+          {/* TV Row */}
           <div className="flex w-full items-center justify-center gap-2 sm:gap-3.5 md:gap-4">
-          {/* Flanking Left Arrow (Visible on Tablet and Desktop; hidden on Mobile) */}
-          {!isMobile && (
-            <button
-              type="button"
-              onClick={goPrevSlide}
-              aria-label="Previous slide"
-              className="touch-press inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/18 shadow-lg backdrop-blur-md transition-colors duration-200 hover:border-[#EC4186] hover:bg-[#EC4186]/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-            >
-              <ChevronPrevIcon surface="dark" tone="silver" className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
-            </button>
-          )}
 
           {/* Realistic Liquid Glass Television Chassis + Slim Deep-Teal Bezels + Stand */}
           <div className="tv-stage-chassis flex min-w-0 flex-col items-center">
@@ -676,17 +661,6 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
             </div>
           </div>
 
-          {/* Flanking Right Arrow (Visible on Tablet and Desktop; hidden on Mobile) */}
-          {!isMobile && (
-            <button
-              type="button"
-              onClick={goNextSlide}
-              aria-label="Next slide"
-              className="touch-press inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/18 shadow-lg backdrop-blur-md transition-colors duration-200 hover:border-[#EC4186] hover:bg-[#EC4186]/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-            >
-              <ChevronNextIcon surface="dark" tone="silver" className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
-            </button>
-          )}
           </div>
 
           {/* Tablet (Portrait & Landscape): Existing Keyboard/Swipe Hint, No Remote */}
@@ -701,7 +675,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
           {/* Desktop / Laptop: Subtle Hint Centered Below TV Stand */}
           {isDesktop && (
             <p className="mt-1.5 text-center font-kalam text-sm text-[#FFFFFF]/82">
-              Left / Right Arrow: Navigate · Keys 0–9: Jump to Slide
+              Keys 0–9: Jump to Slide
             </p>
           )}
         </div>

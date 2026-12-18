@@ -27,19 +27,30 @@ export const PROFILE = {
     'To strengthen my theoretical foundation and turn it into practical technical skills through continuous, hands-on learning.',
 };
 
+export interface ProjectTechLayer {
+  label: string;
+  value: string;
+}
+
 export interface VerifiedProject {
-  id: 'pearl-ai';
+  id: 'pearl-ai' | 'agampani';
   indexNumber: string;
   navTitle: string;
   categoryLabel: string;
+  platformLabel: string;
   title: string;
   subtitle: string;
   description: string;
+  secondaryDescription?: string;
   technology: string;
+  techStack?: readonly ProjectTechLayer[];
   status: string;
-  liveUrl: string;
-  liveCtaLabel: string;
-  githubUrl: string;
+  vision?: string;
+  liveUrl?: string;
+  liveCtaLabel?: string;
+  githubUrl?: string;
+  featuresTitle: string;
+  featuresCountLabel: string;
   features: readonly string[];
   featuresFootnote: string;
 }
@@ -50,6 +61,7 @@ export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
     indexNumber: '01',
     navTitle: '1. Pearl AI',
     categoryLabel: '01 · Featured Project',
+    platformLabel: 'Live Web App',
     title: 'Pearl AI',
     subtitle: 'Personal AI Assistant · Basic Model',
     description:
@@ -59,6 +71,8 @@ export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
     liveUrl: 'https://pearl-ai-op97.onrender.com/',
     liveCtaLabel: 'PEARL AI',
     githubUrl: 'https://github.com/sabarig0126/PEARL-AI',
+    featuresTitle: 'Project Features',
+    featuresCountLabel: 'Modules',
     features: [
       'AI chat',
       'AI image generation & editing',
@@ -74,6 +88,44 @@ export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
     ],
     featuresFootnote:
       'Core web app modules implemented in Python (Flask) & PostgreSQL/SQLAlchemy.',
+  },
+  {
+    id: 'agampani',
+    indexNumber: '02',
+    navTitle: '2. AGAMPANI',
+    categoryLabel: '02 · Upcoming Project',
+    platformLabel: 'On-Demand Home Services Platform',
+    title: 'AGAMPANI',
+    subtitle: 'On-Demand Home Services Platform',
+    description:
+      'AGAMPANI is an on-demand home services platform designed to connect customers with nearby, verified home service professionals.',
+    secondaryDescription:
+      'Customers can request services such as plumbing, electrical repairs, cleaning, and other household needs. Available workers receive requests in real time and can accept or reject jobs, similar to ride-booking platforms.',
+    technology:
+      'HTML, CSS, JavaScript, Python, FastAPI, Neon PostgreSQL, Razorpay, Groq',
+    techStack: [
+      { label: 'Frontend', value: 'HTML, CSS, JavaScript' },
+      { label: 'Backend', value: 'Python, FastAPI' },
+      { label: 'Database', value: 'Neon PostgreSQL' },
+      { label: 'Payments', value: 'Razorpay' },
+      { label: 'AI', value: 'Groq' },
+    ],
+    status: '🚧 Coming Soon',
+    vision: 'Making home services faster, smarter, and more reliable.',
+    featuresTitle: 'Key Features',
+    featuresCountLabel: 'Features',
+    features: [
+      'On-demand home service booking',
+      'Real-time worker availability and GPS tracking',
+      'Nearby worker discovery within a 10 km radius',
+      'Real-time job acceptance and status updates',
+      'Customer and worker dashboards',
+      'Secure online payments and UPI integration',
+      'Membership plans and customer discounts',
+      'AI-powered worker recommendations',
+    ],
+    featuresFootnote:
+      'On-Demand Home Services Platform · Status: 🚧 Coming Soon.',
   },
 ];
 

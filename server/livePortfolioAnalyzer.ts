@@ -335,8 +335,12 @@ function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
       for (const chunk of projChunks) {
         const indexNum = extractConstStringValue(chunk, 'indexNumber') || '';
         const title = extractConstStringValue(chunk, 'title');
+        const subtitle = extractConstStringValue(chunk, 'subtitle');
         const status = extractConstStringValue(chunk, 'status');
         const tech = extractConstStringValue(chunk, 'technology');
+        const desc = extractConstStringValue(chunk, 'description');
+        const secondaryDesc = extractConstStringValue(chunk, 'secondaryDescription');
+        const vision = extractConstStringValue(chunk, 'vision');
         const liveUrl = extractConstStringValue(chunk, 'liveUrl');
         const githubUrl = extractConstStringValue(chunk, 'githubUrl');
         const featuresBlock = chunk.match(/features:\s*\[([\s\S]*?)\]/)?.[1];
@@ -346,17 +350,20 @@ function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
             )
           : [];
         if (title) {
+          const fullDesc = [desc, secondaryDesc].filter(Boolean).join(' ');
           projectSummaries.push(
-            `${indexNum ? `${indexNum}. ` : ''}${title} (${status ?? 'Active'}${
+            `${indexNum ? `${indexNum}. ` : ''}${title}${subtitle ? ` — ${subtitle}` : ''} (${status ?? 'Active'}${
               tech ? ` · Tech: ${tech}` : ''
-            }${features.length ? ` · Features: ${features.join(', ')}` : ''}${
+            }${fullDesc ? ` · Summary: ${fullDesc}` : ''}${
+              features.length ? ` · Features: ${features.join(', ')}` : ''
+            }${vision ? ` · Vision: ${vision}` : ''}${
               liveUrl ? ` · Live: ${liveUrl}` : ''
             }${githubUrl ? ` · GitHub: ${githubUrl}` : ''})`
           );
         }
       }
       if (projectSummaries.length > 0) {
-        structuredLines.push(`Projects: ${projectSummaries.join(' | ')} | More projects coming soon.`);
+        structuredLines.push(`Projects: ${projectSummaries.join(' | ')}`);
       }
     }
 

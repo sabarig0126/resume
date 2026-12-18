@@ -300,7 +300,7 @@ export function ContactView() {
         className="mt-6 flex flex-1 flex-col sm:mt-7"
       >
         {/* Solid Editorial + Neon Tech Direct Channels Panel */}
-        <div className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-[#1B3B3E] bg-[#061415] p-5 shadow-[0_24px_64px_-22px_rgba(0,0,0,0.82)] sm:p-7 lg:p-9">
+        <div className="glass-orbit-border relative flex flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-[#1B3B3E] bg-[#061415] p-5 shadow-[0_24px_64px_-22px_rgba(0,0,0,0.82)] sm:p-7 lg:p-9">
           {/* Top Neon Accent Line */}
           <div
             aria-hidden="true"
@@ -325,7 +325,7 @@ export function ContactView() {
           {/* Balanced 6-Column Solid Contact Card Grid */}
           <dl className="mt-5 grid flex-1 grid-cols-1 gap-4 text-sm sm:mt-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-6 lg:gap-5">
             {/* 01 · Email */}
-            <div className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3F42] bg-[#0B2022] p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8FF00]/65 hover:bg-[#0E2729] hover:shadow-[0_18px_40px_-18px_rgba(200,255,0,0.22)] motion-reduce:hover:translate-y-0 sm:p-6 lg:col-span-3">
+            <div className="glass-orbit-border group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3F42] bg-[#0B2022] p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8FF00]/65 hover:bg-[#0E2729] hover:shadow-[0_18px_40px_-18px_rgba(200,255,0,0.22)] motion-reduce:hover:translate-y-0 sm:p-6 lg:col-span-3">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-[0.26] bg-gradient-to-r from-[#C8FF00] to-[#C8FF00]/25 transition-transform duration-300 ease-out group-hover:scale-x-100 motion-reduce:transition-none"
@@ -386,7 +386,7 @@ export function ContactView() {
             </div>
 
             {/* 02 · Mobile */}
-            <div className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3F42] bg-[#0B2022] p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#EC4186]/70 hover:bg-[#0E2729] hover:shadow-[0_18px_40px_-18px_rgba(236,65,134,0.24)] motion-reduce:hover:translate-y-0 sm:p-6 lg:col-span-3">
+            <div className="glass-orbit-border group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3F42] bg-[#0B2022] p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#EC4186]/70 hover:bg-[#0E2729] hover:shadow-[0_18px_40px_-18px_rgba(236,65,134,0.24)] motion-reduce:hover:translate-y-0 sm:p-6 lg:col-span-3">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-[0.26] bg-gradient-to-r from-[#EC4186] to-[#EC4186]/25 transition-transform duration-300 ease-out group-hover:scale-x-100 motion-reduce:transition-none"
@@ -431,7 +431,7 @@ export function ContactView() {
             </div>
 
             {/* 03 · Location */}
-            <div className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3F42] bg-[#0B2022] p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8FF00]/65 hover:bg-[#0E2729] hover:shadow-[0_18px_40px_-18px_rgba(200,255,0,0.2)] motion-reduce:hover:translate-y-0 sm:p-6 lg:col-span-2">
+            <div className="glass-orbit-border group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3F42] bg-[#0B2022] p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8FF00]/65 hover:bg-[#0E2729] hover:shadow-[0_18px_40px_-18px_rgba(200,255,0,0.2)] motion-reduce:hover:translate-y-0 sm:p-6 lg:col-span-2">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-[0.26] bg-gradient-to-r from-[#C8FF00] to-[#C8FF00]/25 transition-transform duration-300 ease-out group-hover:scale-x-100 motion-reduce:transition-none"
@@ -477,7 +477,7 @@ export function ContactView() {
             </div>
 
             {/* 04 · LinkedIn */}
-            <div className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3F42] bg-[#0B2022] p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#EC4186]/70 hover:bg-[#0E2729] hover:shadow-[0_18px_40px_-18px_rgba(236,65,134,0.22)] motion-reduce:hover:translate-y-0 sm:p-6 lg:col-span-2">
+            <div className="glass-orbit-border group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3F42] bg-[#0B2022] p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#EC4186]/70 hover:bg-[#0E2729] hover:shadow-[0_18px_40px_-18px_rgba(236,65,134,0.22)] motion-reduce:hover:translate-y-0 sm:p-6 lg:col-span-2">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-[0.26] bg-gradient-to-r from-[#EC4186] to-[#EC4186]/25 transition-transform duration-300 ease-out group-hover:scale-x-100 motion-reduce:transition-none"
@@ -523,7 +523,7 @@ export function ContactView() {
             </div>
 
             {/* 05 · GitHub */}
-            <div className="group/github-card relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3F42] bg-[#0B2022] p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8FF00]/65 hover:bg-[#0E2729] hover:shadow-[0_18px_40px_-18px_rgba(200,255,0,0.2)] motion-reduce:hover:translate-y-0 sm:col-span-2 sm:p-6 lg:col-span-2">
+            <div className="glass-orbit-border group/github-card relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3F42] bg-[#0B2022] p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8FF00]/65 hover:bg-[#0E2729] hover:shadow-[0_18px_40px_-18px_rgba(200,255,0,0.2)] motion-reduce:hover:translate-y-0 sm:col-span-2 sm:p-6 lg:col-span-2">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-[0.26] bg-gradient-to-r from-[#C8FF00] to-[#C8FF00]/25 transition-transform duration-300 ease-out group-hover/github-card:scale-x-100 motion-reduce:transition-none"
@@ -592,7 +592,7 @@ export function ContactView() {
               exit={{ opacity: 0, scale: 0.97, y: 6 }}
               transition={{ duration: 0.11, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative flex max-h-[92dvh] w-full max-w-[540px] flex-col overflow-hidden rounded-2xl border border-[#1B3B3E] bg-[#061415] text-[#FFFFFF] shadow-[0_32px_80px_-18px_rgba(0,0,0,0.88),0_0_46px_-14px_rgba(200,255,0,0.16)]"
+              className="glass-orbit-border relative flex max-h-[92dvh] w-full max-w-[540px] flex-col overflow-hidden rounded-2xl border border-[#1B3B3E] bg-[#061415] text-[#FFFFFF] shadow-[0_32px_80px_-18px_rgba(0,0,0,0.88),0_0_46px_-14px_rgba(200,255,0,0.16)]"
             >
               {/* Top Neon Accent Line */}
               <div
