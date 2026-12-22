@@ -26,9 +26,10 @@ const MODAL_CHUNK_LOADERS = {
 export type ModalChunkKey = keyof typeof MODAL_CHUNK_LOADERS;
 
 const AVIF_CAPABLE_PREFIXES = [
-  '/assets/certificates/thumbs/',
+  '/assets/certificates/',
   '/assets/organizations/',
-  '/assets/aistudio/Watercolor_Dog-Filter_Group_Selfie_a2b3ea92.webp',
+  '/assets/aistudio/Watercolor_Dog-Filter_Group_Selfie_a2b3ea92',
+  '/assets/aistudio/image_f02d2107-',
 ] as const;
 
 let cachedSupportsAvif: boolean | null = null;
@@ -60,6 +61,97 @@ export function toCertificateThumbUrl(url: string): string {
     return url;
   }
   return url.replace('/assets/certificates/', '/assets/certificates/thumbs/');
+}
+
+function appendWidthSuffix(url: string, width: number, ext: 'avif' | 'webp'): string {
+  return url.replace(/\.(avif|webp|png|jpe?g)$/i, `-${width}.${ext}`);
+}
+
+export function toResponsiveThumbSrcSets(imageUrl: string): {
+  avifSrcSet?: string;
+  webpSrcSet?: string;
+} {
+  if (!imageUrl.startsWith('/assets/certificates/')) {
+    return {};
+  }
+  const thumbWebp = toCertificateThumbUrl(imageUrl);
+  const thumbAvif = thumbWebp.replace(/\.webp$/i, '.avif');
+  return {
+    avifSrcSet: `${appendWidthSuffix(thumbWebp, 420, 'avif')} 420w, ${thumbAvif} 640w, ${appendWidthSuffix(thumbWebp, 960, 'avif')} 960w`,
+    webpSrcSet: `${appendWidthSuffix(thumbWebp, 420, 'webp')} 420w, ${thumbWebp} 640w, ${appendWidthSuffix(thumbWebp, 960, 'webp')} 960w`,
+  };
+}
+
+export function toResponsiveCertificateFullSrcSets(imageUrl: string): {
+  avifSrcSet?: string;
+  webpSrcSet?: string;
+} {
+  if (!imageUrl.startsWith('/assets/certificates/')) {
+    return {};
+  }
+  const thumbWebp = toCertificateThumbUrl(imageUrl);
+  const fullAvif = imageUrl.replace(/\.webp$/i, '.avif');
+  return {
+    avifSrcSet: `${appendWidthSuffix(thumbWebp, 960, 'avif')} 960w, ${fullAvif} 1400w`,
+    webpSrcSet: `${appendWidthSuffix(thumbWebp, 960, 'webp')} 960w, ${imageUrl} 1400w`,
+  };
+}
+
+export function toResponsiveItemImageSrcSets(imageUrl: string): {
+  avifSrcSet?: string;
+  webpSrcSet?: string;
+} {
+  if (imageUrl.startsWith('/assets/aistudio/Watercolor_Dog-Filter_Group_Selfie_a2b3ea92.webp')) {
+    const base = '/assets/aistudio/Watercolor_Dog-Filter_Group_Selfie_a2b3ea92';
+    return {
+      avifSrcSet: `${base}-640.avif 640w, ${base}-1024.avif 1024w, ${base}.avif 1672w`,
+      webpSrcSet: `${base}-640.webp 640w, ${base}-1024.webp 1024w, ${base}.webp 1672w`,
+    };
+  }
+  if (imageUrl.startsWith('/assets/certificates/')) {
+    return toResponsiveCertificateFullSrcSets(imageUrl);
+  }
+  return {};
+}
+
+export function pickCertificateThumbWarmUrl(imageUrl: string): string {
+  const thumbWebp = toCertificateThumbUrl(imageUrl);
+  if (typeof window === 'undefined' || !imageUrl.startsWith('/assets/certificates/')) {
+    return thumbWebp;
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const vw = window.innerWidth || 1280;
+  const renderedWidth =
+    vw < 768 ? Math.max(vw - 56, 260) : vw < 1280 ? Math.max(vw * 0.5 - 64, 320) : 430;
+  const neededPx = renderedWidth * dpr;
+  if (neededPx <= 420) return appendWidthSuffix(thumbWebp, 420, 'webp');
+  if (neededPx <= 640) return thumbWebp;
+  return appendWidthSuffix(thumbWebp, 960, 'webp');
+}
+
+export function pickCertificateFullWarmUrl(imageUrl: string): string {
+  if (typeof window === 'undefined' || !imageUrl.startsWith('/assets/certificates/')) {
+    return imageUrl;
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const vw = window.innerWidth || 1280;
+  const renderedWidth = vw <= 768 ? vw * 0.94 : 860;
+  if (renderedWidth * dpr <= 960) {
+    return appendWidthSuffix(toCertificateThumbUrl(imageUrl), 960, 'webp');
+  }
+  return imageUrl;
+}
+
+export function pickAboutPortraitWarmUrl(): string {
+  if (typeof window === 'undefined') {
+    return '/assets/aistudio/image_f02d2107-320.webp';
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const vw = window.innerWidth || 1280;
+  const renderedWidth = vw <= 639 ? 64 : vw <= 767 ? 96 : 112;
+  return renderedWidth * dpr <= 160
+    ? '/assets/aistudio/image_f02d2107-160.webp'
+    : '/assets/aistudio/image_f02d2107-320.webp';
 }
 
 const prefetchedChunks = new Map<string, Promise<unknown>>();

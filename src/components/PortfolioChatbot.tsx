@@ -1132,7 +1132,7 @@ export function PortfolioChatbot() {
                     onClick={handleClearChat}
                     aria-label="Clear chat"
                     title="Clear chat"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15 transition-colors hover:border-[#EC4186]/65 hover:bg-white/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                   >
                     <TrashBinIcon surface="dark" tone="silver" className="h-4.5 w-4.5" />
                   </button>
@@ -1143,7 +1143,7 @@ export function PortfolioChatbot() {
                     onClick={(e) => handleClose(e.currentTarget)}
                     aria-label="Close chat"
                     title="Close chat"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15 transition-colors hover:border-[#EC4186]/65 hover:bg-white/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                   >
                     <CloseIcon surface="dark" tone="silver" className="h-4.5 w-4.5" />
                   </button>
@@ -1162,7 +1162,7 @@ export function PortfolioChatbot() {
                   aria-expanded={isFaqSectionOpen}
                   aria-label={isFaqSectionOpen ? 'Collapse FAQ section' : 'Expand FAQ section'}
                   title={isFaqSectionOpen ? 'Collapse FAQ section' : 'Expand FAQ section'}
-                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/25 bg-white/15 transition-colors hover:bg-white/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
                   <ChevronDownIcon
                     surface="dark"

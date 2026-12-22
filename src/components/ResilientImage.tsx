@@ -4,7 +4,10 @@ import { ImageBrokenIcon } from './NextGenIcons';
 
 interface ResilientImageProps {
   src: string;
+  srcSet?: string;
   avifSrc?: string;
+  avifSrcSet?: string;
+  sizes?: string;
   alt: string;
   fallbackTitle: string;
   className?: string;
@@ -17,7 +20,10 @@ interface ResilientImageProps {
 
 export function ResilientImage({
   src,
+  srcSet,
   avifSrc,
+  avifSrcSet,
+  sizes,
   alt,
   fallbackTitle,
   className = '',
@@ -89,14 +95,20 @@ export function ResilientImage({
     );
   }
 
-  const resolvedAvif = avifSrc ?? toAvifUrl(src);
+  const resolvedAvif = avifSrcSet || avifSrc || toAvifUrl(src);
 
   if (resolvedAvif) {
     return (
       <picture className="contents">
-        <source srcSet={resolvedAvif} type="image/avif" />
+        <source
+          srcSet={avifSrcSet ?? resolvedAvif}
+          sizes={sizes}
+          type="image/avif"
+        />
         <img
           src={src}
+          srcSet={srcSet}
+          sizes={sizes}
           alt={alt}
           width={width}
           height={height}
@@ -114,6 +126,8 @@ export function ResilientImage({
   return (
     <img
       src={src}
+      srcSet={srcSet}
+      sizes={sizes}
       alt={alt}
       width={width}
       height={height}

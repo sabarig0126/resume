@@ -168,24 +168,38 @@ export function AboutMeHighlightModal({
                     onClose();
                   }}
                   aria-label="Close About Me Highlight Card"
-                  className="icon-btn-dark-to-light touch-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/14 text-white transition-colors duration-200 hover:border-[#C8FF00] hover:bg-[#C8FF00] hover:text-[#081C1D] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186] sm:h-11 sm:w-11"
+                  className="touch-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186] sm:h-11 sm:w-11"
                 >
-                  <CloseIcon surface="dark" className="h-5 w-5" />
+                  <CloseIcon surface="dark" tone="silver" className="h-5 w-5" />
                 </button>
               </div>
 
               {/* Hero Identity Row: Enlarged App Logo Left + SABARIVASAN G Right */}
               <div className="mt-3 flex flex-row items-center gap-3.5 border-b border-white/25 pb-4 sm:mt-4 sm:gap-6 sm:pb-6">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/50 bg-gradient-to-br from-[#EC4186]/16 via-[#081C1D]/92 to-[#081C1D]/96 shadow-[0_0_28px_-6px_rgba(200,255,0,0.22),inset_0_1px_0_rgba(255,255,255,0.55)] sm:h-24 sm:w-24 md:h-28 md:w-28">
-                  <img
-                    src="/assets/aistudio/image_f02d2107.png"
-                    alt="Sabarivasan G"
-                    width={112}
-                    height={112}
-                    decoding="async"
-                    draggable={false}
-                    className="h-full w-full select-none object-cover object-center"
-                  />
+                  <picture className="contents">
+                    <source
+                      srcSet="/assets/aistudio/image_f02d2107-160.avif 160w, /assets/aistudio/image_f02d2107-320.avif 320w"
+                      sizes="(max-width: 639px) 64px, (max-width: 767px) 96px, 112px"
+                      type="image/avif"
+                    />
+                    <source
+                      srcSet="/assets/aistudio/image_f02d2107-160.webp 160w, /assets/aistudio/image_f02d2107-320.webp 320w"
+                      sizes="(max-width: 639px) 64px, (max-width: 767px) 96px, 112px"
+                      type="image/webp"
+                    />
+                    <img
+                      src="/assets/aistudio/image_f02d2107.png"
+                      alt="Sabarivasan G"
+                      width={112}
+                      height={112}
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="async"
+                      draggable={false}
+                      className="h-full w-full select-none object-cover object-center"
+                    />
+                  </picture>
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -230,12 +244,10 @@ export function AboutMeHighlightModal({
                       aria-labelledby={`highlight-${card.id}-heading`}
                       className="rounded-xl border border-white/30 bg-[#081C1D]/55 px-3.5 py-3 transition-colors duration-200 hover:border-[#EC4186]/70 sm:px-4 sm:py-3.5"
                     >
-                      <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/35 bg-white/15 shadow-inner">
-                        <CardIcon
-                          surface="dark"
-                          className={`h-5.5 w-5.5 ${card.iconTone}`}
-                        />
-                      </div>
+                      <CardIcon
+                        surface="dark"
+                        className={`block h-5.5 w-5.5 ${card.iconTone}`}
+                      />
                       <h3
                         id={`highlight-${card.id}-heading`}
                         className="mt-2 font-caveat text-xl font-normal tracking-wide text-[#FEF309]"
@@ -261,7 +273,7 @@ export function AboutMeHighlightModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Open Sabarivasan G GitHub profile"
-                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15 transition-colors hover:border-[#C8FF00] hover:bg-[#C8FF00]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
                 >
                   <GitHubOctoIcon surface="dark" tone="silver" className="h-5 w-5" />
                 </a>
@@ -270,14 +282,14 @@ export function AboutMeHighlightModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Open Sabarivasan G LinkedIn profile"
-                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15 transition-colors hover:border-[#EC4186] hover:bg-[#EC4186]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
                   <LinkedInModernIcon surface="dark" tone="silver" className="h-5 w-5" />
                 </a>
                 <a
                   href={`mailto:${PROFILE.email}`}
                   aria-label="Send email to Sabarivasan G"
-                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-white/15 transition-colors hover:border-[#C8FF00] hover:bg-[#C8FF00]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
                 >
                   <MailEnvelopeIcon surface="dark" tone="silver" className="h-5 w-5" />
                 </a>

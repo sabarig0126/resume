@@ -10,8 +10,12 @@ import {
 import { CERTIFICATES, type CertificateItem } from '../../data/certificates';
 import { PROFILE } from '../../data/projects';
 import {
+  pickCertificateFullWarmUrl,
+  pickCertificateThumbWarmUrl,
   toAvifUrl,
   toCertificateThumbUrl,
+  toResponsiveCertificateFullSrcSets,
+  toResponsiveThumbSrcSets,
   warmImage,
   warmImageBatch,
 } from '../../lib/assetPreloader';
@@ -36,6 +40,7 @@ const PRIORITY_ORGANIZATION_ORDER: readonly string[] = [
   'TEDxSRIT',
   'MathWorks Training Services',
   'NPTEL – IIT Madras',
+  'CraffixWeb Technologies',
 ];
 
 interface OrganizationLogoAsset {
@@ -101,6 +106,12 @@ const ORGANIZATION_LOGOS: Record<string, OrganizationLogoAsset> = {
     width: 560,
     height: 280,
     alt: 'NPTEL – IIT Madras official logo',
+  },
+  'craffixweb technologies': {
+    src: '/assets/organizations/craffixweb-technologies.webp',
+    width: 560,
+    height: 280,
+    alt: 'CraffixWeb Technologies official logo',
   },
 };
 
@@ -183,7 +194,7 @@ const OrganizationCard = memo(function OrganizationCard({
 
   const handleWarmOrgCertificates = useCallback(() => {
     warmImageBatch(
-      group.certificates.slice(0, 3).map((cert) => toCertificateThumbUrl(cert.imageUrl)),
+      group.certificates.slice(0, 3).map((cert) => pickCertificateThumbWarmUrl(cert.imageUrl)),
       { priority: 'low' }
     );
   }, [group.certificates]);
@@ -280,9 +291,10 @@ const CertificateCard = memo(function CertificateCard({
 }: CertificateCardProps) {
   const thumbWebp = toCertificateThumbUrl(cert.imageUrl);
   const thumbAvif = toAvifUrl(thumbWebp);
+  const { avifSrcSet, webpSrcSet } = toResponsiveThumbSrcSets(cert.imageUrl);
 
   const handleWarmCertificate = useCallback(() => {
-    warmImage(cert.imageUrl, { decode: true, priority: 'high' });
+    warmImage(pickCertificateFullWarmUrl(cert.imageUrl), { decode: true, priority: 'high' });
   }, [cert.imageUrl]);
 
   return (
@@ -307,7 +319,10 @@ const CertificateCard = memo(function CertificateCard({
         <div className="relative aspect-[14/10] w-full overflow-hidden rounded-xl border border-white/35 bg-white p-1.5 shadow-inner">
           <ResilientImage
             src={thumbWebp}
+            srcSet={webpSrcSet}
             avifSrc={thumbAvif}
+            avifSrcSet={avifSrcSet}
+            sizes="(max-width: 767px) calc(100vw - 3.5rem), (max-width: 1279px) calc(50vw - 4rem), 430px"
             alt={cert.alt}
             fallbackTitle={cert.title}
             width={640}
@@ -319,9 +334,9 @@ const CertificateCard = memo(function CertificateCard({
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/45 bg-[#081C1D]/78 opacity-80 backdrop-blur-md transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
+            className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex h-7 w-7 items-center justify-center opacity-80 transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
           >
-            <ZoomInLensIcon surface="dark" tone="silver" className="h-4.5 w-4.5" />
+            <ZoomInLensIcon surface="light" className="h-4.5 w-4.5" />
           </span>
         </div>
 
@@ -596,7 +611,7 @@ export function CertificationsView() {
                   setCourseQuery('');
                   setFilterError(null);
                 }}
-                className="touch-press absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/15 p-1.5 hover:bg-white/25 sm:right-2.5 sm:p-0.5 cursor-pointer"
+                className="touch-press absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 transition-transform duration-150 hover:scale-110 sm:right-2.5 sm:p-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
               >
                 <CloseIcon surface="dark" tone="silver" className="h-4 w-4" />
               </button>
@@ -815,28 +830,40 @@ export function CertificationsView() {
                   data-sfx="custom"
                   onClick={(e) => handleCloseCert(e.currentTarget)}
                   aria-label="Close certificate preview"
-                  className="icon-btn-dark-to-light touch-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/45 bg-white/18 text-white transition-colors hover:border-[#C8FF00] hover:bg-[#C8FF00] hover:text-[#081C1D] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                  className="touch-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
-                  <CloseIcon surface="dark" className="h-5 w-5" />
+                  <CloseIcon surface="dark" tone="silver" className="h-5 w-5" />
                 </button>
               </div>
 
               <div className="mt-3 flex min-h-0 flex-1 items-center justify-center rounded-xl border border-white/35 bg-white p-1.5 sm:mt-4 sm:p-3">
-                <picture className="contents">
-                  {toAvifUrl(selectedCert.imageUrl) && (
-                    <source srcSet={toAvifUrl(selectedCert.imageUrl)} type="image/avif" />
-                  )}
-                  <img
-                    src={selectedCert.imageUrl}
-                    alt={selectedCert.alt}
-                    width={1400}
-                    height={990}
-                    loading="eager"
-                    fetchPriority="high"
-                    decoding="async"
-                    className="block h-auto max-h-[calc(92dvh-12rem)] w-auto max-w-full object-contain sm:max-h-[calc(92dvh-13.5rem)]"
-                  />
-                </picture>
+                {(() => {
+                  const fullSrcSets = toResponsiveCertificateFullSrcSets(selectedCert.imageUrl);
+                  const avifFallback = toAvifUrl(selectedCert.imageUrl);
+                  return (
+                    <picture className="contents">
+                      {(fullSrcSets.avifSrcSet || avifFallback) && (
+                        <source
+                          srcSet={fullSrcSets.avifSrcSet ?? avifFallback}
+                          sizes="(max-width: 768px) 94vw, 860px"
+                          type="image/avif"
+                        />
+                      )}
+                      <img
+                        src={selectedCert.imageUrl}
+                        srcSet={fullSrcSets.webpSrcSet}
+                        sizes="(max-width: 768px) 94vw, 860px"
+                        alt={selectedCert.alt}
+                        width={1400}
+                        height={990}
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
+                        className="block h-auto max-h-[calc(92dvh-12rem)] w-auto max-w-full object-contain sm:max-h-[calc(92dvh-13.5rem)]"
+                      />
+                    </picture>
+                  );
+                })()}
               </div>
             </motion.div>
           </motion.div>

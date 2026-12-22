@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { toAvifUrl } from '../lib/assetPreloader';
+import { toAvifUrl, toResponsiveItemImageSrcSets } from '../lib/assetPreloader';
 import { triggerCrystalBurst } from '../lib/glassEffects';
 import { CloseIcon } from './NextGenIcons';
 import { PortfolioItem } from '../types/portfolio';
@@ -102,9 +102,9 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
                 onClose();
               }}
               aria-label="Close item viewer"
-              className="icon-btn-dark-to-light touch-press absolute right-3 top-3 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-white/14 text-white backdrop-blur-md transition-colors duration-200 hover:border-[#C8FF00] hover:bg-[#C8FF00] hover:text-[#081C1D] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186] sm:right-4 sm:top-4"
+              className="touch-press absolute right-3 top-3 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full text-white transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186] sm:right-4 sm:top-4"
             >
-              <CloseIcon surface="dark" className="h-5 w-5" />
+              <CloseIcon surface="dark" tone="silver" className="h-5 w-5" />
             </button>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y lg:grid lg:grid-cols-12 lg:overflow-hidden">
@@ -115,52 +115,80 @@ export function ProjectLightbox({ item, onClose }: ProjectLightboxProps) {
             }`}
           >
             {item.imageUrl ? (
-              <ProjectImageReveal
-                className={`aspect-[16/10] w-full rounded-xl border border-white/35 shadow-[0_20px_50px_-16px_rgba(8,28,29,0.68)] ${
-                  item.imageUrl.includes('/assets/certificates/') ||
-                  item.imageUrl.includes('/assets/organizations/')
-                    ? 'bg-white p-3'
-                    : 'bg-[#081C1D]/60'
-                }`}
-              >
-                {item.badgeLogoUrl ? (
-                  <div className="flex h-full w-full items-center justify-center">
-                    <div className="relative aspect-[16/9] max-h-full w-full max-w-full overflow-hidden">
+              (() => {
+                const responsiveSrcSets = toResponsiveItemImageSrcSets(item.imageUrl);
+                const intrinsicWidth = item.imageUrl.includes('/assets/organizations/')
+                  ? 560
+                  : item.imageUrl.includes('/assets/certificates/')
+                    ? 1400
+                    : 1672;
+                const intrinsicHeight = item.imageUrl.includes('/assets/organizations/')
+                  ? 280
+                  : item.imageUrl.includes('/assets/certificates/')
+                    ? 990
+                    : 941;
+
+                return (
+                  <ProjectImageReveal
+                    className={`aspect-[16/10] w-full rounded-xl border border-white/35 shadow-[0_20px_50px_-16px_rgba(8,28,29,0.68)] ${
+                      item.imageUrl.includes('/assets/certificates/') ||
+                      item.imageUrl.includes('/assets/organizations/')
+                        ? 'bg-white p-3'
+                        : 'bg-[#081C1D]/60'
+                    }`}
+                  >
+                    {item.badgeLogoUrl ? (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <div className="relative aspect-[16/9] max-h-full w-full max-w-full overflow-hidden">
+                          <ResilientImage
+                            src={item.imageUrl}
+                            srcSet={responsiveSrcSets.webpSrcSet}
+                            avifSrcSet={responsiveSrcSets.avifSrcSet}
+                            sizes="(max-width: 1023px) 92vw, 500px"
+                            alt={item.imageAlt ?? item.title}
+                            fallbackTitle={item.title}
+                            width={intrinsicWidth}
+                            height={intrinsicHeight}
+                            loading="eager"
+                            fetchPriority="high"
+                            className="h-full w-full object-contain"
+                          />
+                          <span className="pointer-events-none absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(8,28,29,0.48),0_0_0_2px_rgba(255,255,255,0.45)] sm:h-11 sm:w-11">
+                            <picture className="contents">
+                              {toAvifUrl(item.badgeLogoUrl) && (
+                                <source srcSet={toAvifUrl(item.badgeLogoUrl)} type="image/avif" />
+                              )}
+                              <img
+                                src={item.badgeLogoUrl}
+                                alt={item.badgeLogoAlt ?? `${item.title} logo`}
+                                width={44}
+                                height={44}
+                                className="h-full w-full object-contain"
+                                loading="eager"
+                                decoding="async"
+                              />
+                            </picture>
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
                       <ResilientImage
                         src={item.imageUrl}
+                        srcSet={responsiveSrcSets.webpSrcSet}
+                        avifSrcSet={responsiveSrcSets.avifSrcSet}
+                        sizes="(max-width: 1023px) 92vw, 500px"
                         alt={item.imageAlt ?? item.title}
                         fallbackTitle={item.title}
+                        width={intrinsicWidth}
+                        height={intrinsicHeight}
                         loading="eager"
                         fetchPriority="high"
                         className="h-full w-full object-contain"
                       />
-                      <span className="pointer-events-none absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(8,28,29,0.48),0_0_0_2px_rgba(255,255,255,0.45)] sm:h-11 sm:w-11">
-                        <picture className="contents">
-                          {toAvifUrl(item.badgeLogoUrl) && (
-                            <source srcSet={toAvifUrl(item.badgeLogoUrl)} type="image/avif" />
-                          )}
-                          <img
-                            src={item.badgeLogoUrl}
-                            alt={item.badgeLogoAlt ?? `${item.title} logo`}
-                            className="h-full w-full object-contain"
-                            loading="eager"
-                            decoding="async"
-                          />
-                        </picture>
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <ResilientImage
-                    src={item.imageUrl}
-                    alt={item.imageAlt ?? item.title}
-                    fallbackTitle={item.title}
-                    loading="eager"
-                    fetchPriority="high"
-                    className="h-full w-full object-contain"
-                  />
-                )}
-              </ProjectImageReveal>
+                    )}
+                  </ProjectImageReveal>
+                );
+              })()
             ) : (
               <div className="flex h-full flex-col justify-between py-2">
                 <div className="flex items-baseline justify-between border-b border-white/25 pb-4">

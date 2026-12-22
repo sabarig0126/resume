@@ -333,13 +333,11 @@ export function ContactView() {
 
               <dt className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-[#23484B] bg-[#051011] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-200 group-hover:border-[#C8FF00]/55 sm:h-14 sm:w-14">
-                    <MailEnvelopeIcon
-                      surface="dark"
-                      tone="lime"
-                      className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:group-hover:scale-100 sm:h-9 sm:w-9"
-                    />
-                  </div>
+                  <MailEnvelopeIcon
+                    surface="dark"
+                    tone="lime"
+                    className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:group-hover:scale-100 sm:h-9 sm:w-9"
+                  />
                   <div>
                     <span className="block font-kalam text-sm font-bold tracking-wider text-[#C8FF00] tabular-nums sm:text-[15px]">
                       01 · Email
@@ -394,13 +392,11 @@ export function ContactView() {
 
               <dt className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-[#23484B] bg-[#051011] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-200 group-hover:border-[#EC4186]/60 sm:h-14 sm:w-14">
-                    <PhoneSignalIcon
-                      surface="dark"
-                      tone="pink"
-                      className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:group-hover:scale-100 sm:h-9 sm:w-9"
-                    />
-                  </div>
+                  <PhoneSignalIcon
+                    surface="dark"
+                    tone="pink"
+                    className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:group-hover:scale-100 sm:h-9 sm:w-9"
+                  />
                   <div>
                     <span className="block font-kalam text-sm font-bold tracking-wider text-[#EC4186] tabular-nums sm:text-[15px]">
                       02 · Mobile
@@ -439,14 +435,12 @@ export function ContactView() {
 
               <dt className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-[#23484B] bg-[#051011] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-200 group-hover:border-[#C8FF00]/55 sm:h-14 sm:w-14">
-                    <Reference3DIcon
-                      name="map-pin"
-                      surface="dark"
-                      tone="lime"
-                      className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:group-hover:scale-100 sm:h-9 sm:w-9"
-                    />
-                  </div>
+                  <Reference3DIcon
+                    name="map-pin"
+                    surface="dark"
+                    tone="lime"
+                    className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:group-hover:scale-100 sm:h-9 sm:w-9"
+                  />
                   <div>
                     <span className="block font-kalam text-sm font-bold tracking-wider text-[#C8FF00] tabular-nums sm:text-[15px]">
                       03 · Location
@@ -485,14 +479,12 @@ export function ContactView() {
 
               <dt className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-[#23484B] bg-[#051011] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-200 group-hover:border-[#EC4186]/60 sm:h-14 sm:w-14">
-                    <LinkedInModernIcon
-                      surface="dark"
-                      tone="pink"
-                      className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:group-hover:scale-100 sm:h-9 sm:w-9"
-                      aria-hidden="true"
-                    />
-                  </div>
+                  <LinkedInModernIcon
+                    surface="dark"
+                    tone="pink"
+                    className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:group-hover:scale-100 sm:h-9 sm:w-9"
+                    aria-hidden="true"
+                  />
                   <div>
                     <span className="block font-kalam text-sm font-bold tracking-wider text-[#EC4186] tabular-nums sm:text-[15px]">
                       04 · LinkedIn
@@ -531,14 +523,12 @@ export function ContactView() {
 
               <dt className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-[#23484B] bg-[#051011] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-200 group-hover/github-card:border-[#C8FF00]/55 sm:h-14 sm:w-14">
-                    <GitHubOctoIcon
-                      surface="dark"
-                      tone="lime"
-                      className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover/github-card:scale-110 motion-reduce:group-hover/github-card:scale-100 sm:h-9 sm:w-9"
-                      aria-hidden="true"
-                    />
-                  </div>
+                  <GitHubOctoIcon
+                    surface="dark"
+                    tone="lime"
+                    className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover/github-card:scale-110 motion-reduce:group-hover/github-card:scale-100 sm:h-9 sm:w-9"
+                    aria-hidden="true"
+                  />
                   <div>
                     <span className="block font-kalam text-sm font-bold tracking-wider text-[#C8FF00] tabular-nums sm:text-[15px]">
                       05 · GitHub
@@ -622,9 +612,9 @@ export function ContactView() {
                   disabled={isSubmitting}
                   onClick={handleCloseMessageModal}
                   aria-label="Close Message to Sabari dialog"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#23484B] bg-[#0B2022] text-white transition-colors duration-150 hover:border-[#C8FF00] hover:bg-[#C8FF00] hover:text-[#081C1D] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-transform duration-150 hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
-                  <CloseIcon surface="dark" className="h-4.5 w-4.5" />
+                  <CloseIcon surface="dark" tone="silver" className="h-4.5 w-4.5" />
                 </button>
               </div>
 

@@ -1,6 +1,11 @@
 import { motion } from 'motion/react';
 import { ArrowUpRightIcon } from '../NextGenIcons';
-import { prefetchModalChunk, toAvifUrl, warmImage } from '../../lib/assetPreloader';
+import {
+  prefetchModalChunk,
+  toAvifUrl,
+  toResponsiveItemImageSrcSets,
+  warmImage,
+} from '../../lib/assetPreloader';
 import { PortfolioItem } from '../../types/portfolio';
 import { DomainArtwork } from '../DomainArtwork';
 import { ProjectImageReveal } from '../ProjectImageReveal';
@@ -87,76 +92,100 @@ export function AchievementsView({
                         className="aspect-[16/10] w-full flex-1 md:aspect-auto md:min-h-[228px]"
                       >
                         {item.imageUrl ? (
-                          item.preserveFullImage ? (
-                            <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#081C1D]/60">
-                              <div className="relative aspect-[16/9] max-h-full w-full max-w-full overflow-hidden">
+                          (() => {
+                            const responsiveSrcSets = toResponsiveItemImageSrcSets(item.imageUrl);
+                            const isOrgOrCert =
+                              item.imageUrl.includes('/assets/certificates/') ||
+                              item.imageUrl.includes('/assets/organizations/');
+                            const intrinsicWidth = item.imageUrl.includes('/assets/organizations/')
+                              ? 560
+                              : item.imageUrl.includes('/assets/certificates/')
+                                ? 1400
+                                : 1672;
+                            const intrinsicHeight = item.imageUrl.includes('/assets/organizations/')
+                              ? 280
+                              : item.imageUrl.includes('/assets/certificates/')
+                                ? 990
+                                : 941;
+
+                            return item.preserveFullImage ? (
+                              <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#081C1D]/60">
+                                <div className="relative aspect-[16/9] max-h-full w-full max-w-full overflow-hidden">
+                                  <ResilientImage
+                                    src={item.imageUrl}
+                                    srcSet={responsiveSrcSets.webpSrcSet}
+                                    avifSrcSet={responsiveSrcSets.avifSrcSet}
+                                    sizes="(max-width: 767px) calc(100vw - 2rem), 416px"
+                                    alt={item.imageAlt ?? item.title}
+                                    fallbackTitle={item.title}
+                                    width={intrinsicWidth}
+                                    height={intrinsicHeight}
+                                    loading={isLead ? 'eager' : 'lazy'}
+                                    fetchPriority={isLead ? 'high' : 'low'}
+                                    deferUntilNearViewport={!isLead}
+                                    className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                                  />
+                                  <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081C1D]/36 via-transparent to-[#EC4186]/8"
+                                  />
+                                  {item.badgeLogoUrl && (
+                                    <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(8,28,29,0.48),0_0_0_2px_rgba(255,255,255,0.45)] sm:h-10 sm:w-10">
+                                      <picture className="contents">
+                                        {toAvifUrl(item.badgeLogoUrl) && (
+                                          <source
+                                            srcSet={toAvifUrl(item.badgeLogoUrl)}
+                                            type="image/avif"
+                                          />
+                                        )}
+                                        <img
+                                          src={item.badgeLogoUrl}
+                                          alt={item.badgeLogoAlt ?? `${item.title} logo`}
+                                          width={40}
+                                          height={40}
+                                          className="h-full w-full object-contain"
+                                          loading={isLead ? 'eager' : 'lazy'}
+                                          fetchPriority={isLead ? undefined : 'low'}
+                                          decoding="async"
+                                        />
+                                      </picture>
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            ) : (
+                              <div
+                                className={`relative h-full w-full overflow-hidden ${
+                                  isOrgOrCert ? 'bg-white p-3' : 'bg-[#081C1D]/60'
+                                }`}
+                              >
                                 <ResilientImage
                                   src={item.imageUrl}
+                                  srcSet={responsiveSrcSets.webpSrcSet}
+                                  avifSrcSet={responsiveSrcSets.avifSrcSet}
+                                  sizes="(max-width: 767px) calc(100vw - 2rem), 416px"
                                   alt={item.imageAlt ?? item.title}
                                   fallbackTitle={item.title}
+                                  width={intrinsicWidth}
+                                  height={intrinsicHeight}
                                   loading={isLead ? 'eager' : 'lazy'}
                                   fetchPriority={isLead ? 'high' : 'low'}
                                   deferUntilNearViewport={!isLead}
-                                  className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                                  className={`h-full w-full transition-transform duration-500 ease-out ${
+                                    isOrgOrCert
+                                      ? 'object-contain group-hover:scale-[1.02]'
+                                      : 'object-cover object-center group-hover:scale-[1.03]'
+                                  }`}
                                 />
-                                <div
-                                  aria-hidden="true"
-                                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081C1D]/36 via-transparent to-[#EC4186]/8"
-                                />
-                                {item.badgeLogoUrl && (
-                                  <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/85 bg-white p-1 shadow-[0_6px_18px_rgba(8,28,29,0.48),0_0_0_2px_rgba(255,255,255,0.45)] sm:h-10 sm:w-10">
-                                    <picture className="contents">
-                                      {toAvifUrl(item.badgeLogoUrl) && (
-                                        <source
-                                          srcSet={toAvifUrl(item.badgeLogoUrl)}
-                                          type="image/avif"
-                                        />
-                                      )}
-                                      <img
-                                        src={item.badgeLogoUrl}
-                                        alt={item.badgeLogoAlt ?? `${item.title} logo`}
-                                        className="h-full w-full object-contain"
-                                        loading={isLead ? 'eager' : 'lazy'}
-                                        fetchPriority={isLead ? undefined : 'low'}
-                                        decoding="async"
-                                      />
-                                    </picture>
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          ) : (
-                            <div
-                                className={`relative h-full w-full overflow-hidden ${
-                                item.imageUrl.includes('/assets/certificates/') ||
-                                item.imageUrl.includes('/assets/organizations/')
-                                  ? 'bg-white p-3'
-                                  : 'bg-[#081C1D]/60'
-                              }`}
-                            >
-                              <ResilientImage
-                                src={item.imageUrl}
-                                alt={item.imageAlt ?? item.title}
-                                fallbackTitle={item.title}
-                                loading={isLead ? 'eager' : 'lazy'}
-                                fetchPriority={isLead ? 'high' : 'low'}
-                                deferUntilNearViewport={!isLead}
-                                className={`h-full w-full transition-transform duration-500 ease-out ${
-                                  item.imageUrl.includes('/assets/certificates/') ||
-                                  item.imageUrl.includes('/assets/organizations/')
-                                    ? 'object-contain group-hover:scale-[1.02]'
-                                    : 'object-cover object-center group-hover:scale-[1.03]'
-                                }`}
-                              />
-                              {!item.imageUrl.includes('/assets/certificates/') &&
-                                !item.imageUrl.includes('/assets/organizations/') && (
+                                {!isOrgOrCert && (
                                   <div
                                     aria-hidden="true"
                                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081C1D]/46 via-transparent to-[#EC4186]/8"
                                   />
                                 )}
-                            </div>
-                          )
+                              </div>
+                            );
+                          })()
                         ) : (
                           <DomainArtwork
                             category={item.category}

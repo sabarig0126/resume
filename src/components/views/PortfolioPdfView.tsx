@@ -582,6 +582,8 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                       src="/assets/portal-logo.png"
                       alt=""
                       aria-hidden="true"
+                      width={48}
+                      height={48}
                       draggable={false}
                       loading="lazy"
                       decoding="async"

@@ -3,9 +3,14 @@ import {
   PortfolioItem,
   ProofMetric,
 } from '../types/portfolio';
+import { CERTIFICATES } from './certificates';
 
-export const VERIFIED_CERTIFICATES_COUNT = 37;
-export const VERIFIED_ISSUER_COUNT = 9;
+export const VERIFIED_CERTIFICATES_COUNT = CERTIFICATES.length;
+export const VERIFIED_ISSUER_COUNT = new Set(
+  CERTIFICATES.map((cert) =>
+    (cert.issuer || cert.issuerShort).replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase()
+  )
+).size;
 
 export const PROFILE = {
   name: 'Sabarivasan G',
@@ -133,7 +138,7 @@ export const PROOF_METRICS: ProofMetric[] = [
   {
     value: String(VERIFIED_CERTIFICATES_COUNT),
     label: 'Verified Certificates',
-    context: `${VERIFIED_CERTIFICATES_COUNT - 2} technical courses & 2 event credentials across ${VERIFIED_ISSUER_COUNT} organizations (MathWorks, Infosys, MongoDB, IBM, NPTEL & Skill India)`,
+    context: `${VERIFIED_CERTIFICATES_COUNT - 3} technical courses & 3 event credentials across ${VERIFIED_ISSUER_COUNT} organizations (MathWorks, Infosys, MongoDB, IBM, NPTEL & Skill India)`,
   },
   {
     value: '85.5%',
@@ -211,8 +216,34 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     },
   },
   {
-    id: 'illuminate-iit-bombay',
+    id: 'innovathon-2026-hackathon',
     indexNumber: '03',
+    title: 'INNOVATHON 2026 – HACKATHON',
+    category: 'Achievements',
+    organization: 'Sri Ramakrishna Institute of Technology',
+    timeframe: 'Dec 21 & 22, 2026',
+    location: 'Coimbatore',
+    imageUrl: '/assets/organizations/craffixweb-technologies.webp',
+    imageAlt: 'CraffixWeb Technologies official logo',
+    summary:
+      'Certificate of Participation in INNOVATHON 2026 – HACKATHON, organized by CraffixWeb Technologies in association with the Department of CSE – Tekace Association, Sri Ramakrishna Institute of Technology, Coimbatore.',
+    details:
+      'Actively participated in INNOVATHON 2026 – HACKATHON, organized by CraffixWeb Technologies, in association with the Department of CSE – Tekace Association, Sri Ramakrishna Institute of Technology (SRIT), Coimbatore, held on 21st and 22nd December 2026.',
+    highlights: [
+      'Event: INNOVATHON 2026 – HACKATHON',
+      'Organizer: CraffixWeb Technologies & Dept. of CSE – Tekace Association (SRIT)',
+      'Date: December 21 & 22, 2026',
+    ],
+    specs: {
+      issuerOrContext: 'CraffixWeb Technologies & Dept. of CSE – Tekace Association (SRIT)',
+      focusArea: 'Hackathon Participation',
+      credentialOrOutcome: 'Certificate of Participation',
+      location: 'SRIT, Coimbatore',
+    },
+  },
+  {
+    id: 'illuminate-iit-bombay',
+    indexNumber: '04',
     title: 'Illuminate Entrepreneurship Bootcamp',
     category: 'Achievements',
     organization: 'E-Cell, IIT Bombay',
@@ -238,7 +269,7 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
   },
   {
     id: 'tedxsrit-human-in-the-loop',
-    indexNumber: '04',
+    indexNumber: '05',
     title: 'TEDxSRIT — Human in the Loop',
     category: 'Achievements',
     organization: 'Sri Ramakrishna Institute of Technology',

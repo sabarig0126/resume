@@ -16,9 +16,11 @@ import {
   TrophyIcon,
 } from './NextGenIcons';
 import {
+  pickAboutPortraitWarmUrl,
   prefetchAllNavigationChunks,
   prefetchModalChunk,
   prefetchViewChunk,
+  warmImage,
 } from '../lib/assetPreloader';
 import { triggerCrystalBurst } from '../lib/glassEffects';
 import { soundEffects } from '../lib/soundEffects';
@@ -29,21 +31,9 @@ export interface MenuFeatureItem {
   number: string;
   label: string;
   icon: NextGenIconComponent;
-  badgeStyle: string;
-  hoverStyle: string;
   iconColor: string;
   iconHoverMotion: string;
-  activeIconGlow: string;
 }
-
-const PINK_BADGE =
-  'border-[#EC4186]/40 bg-gradient-to-br from-white/15 via-[#EC4186]/14 to-[#081C1D]/85';
-const PINK_HOVER =
-  'group-hover:border-[#EC4186] group-hover:shadow-[0_0_16px_-2px_rgba(236,65,134,0.44)]';
-const LIME_BADGE =
-  'border-[#C8FF00]/36 bg-gradient-to-br from-white/15 via-[#C8FF00]/12 to-[#081C1D]/85';
-const LIME_HOVER =
-  'group-hover:border-[#C8FF00] group-hover:shadow-[0_0_16px_-2px_rgba(200,255,0,0.42)]';
 
 export const MENU_FEATURES: MenuFeatureItem[] = [
   {
@@ -51,99 +41,72 @@ export const MENU_FEATURES: MenuFeatureItem[] = [
     number: '01',
     label: 'Overview',
     icon: OverviewIcon,
-    badgeStyle: PINK_BADGE,
-    hoverStyle: PINK_HOVER,
     iconColor: 'text-[#C8FF00]',
     iconHoverMotion: 'group-hover:rotate-12 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'achievements',
     number: '02',
     label: 'Achievements',
     icon: TrophyIcon,
-    badgeStyle: LIME_BADGE,
-    hoverStyle: LIME_HOVER,
     iconColor: 'text-[#FFFFFF]',
     iconHoverMotion: 'group-hover:-translate-y-0.5 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'skills',
     number: '03',
     label: 'Technical Skills',
     icon: CpuIcon,
-    badgeStyle: PINK_BADGE,
-    hoverStyle: PINK_HOVER,
     iconColor: 'text-[#C8FF00]',
     iconHoverMotion: 'group-hover:-rotate-6 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'certifications',
     number: '04',
     label: 'Certifications',
     icon: AwardIcon,
-    badgeStyle: LIME_BADGE,
-    hoverStyle: LIME_HOVER,
     iconColor: 'text-[#FFFFFF]',
     iconHoverMotion: 'group-hover:rotate-6 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'education',
     number: '05',
     label: 'Education',
     icon: EducationIcon,
-    badgeStyle: PINK_BADGE,
-    hoverStyle: PINK_HOVER,
     iconColor: 'text-[#C8FF00]',
     iconHoverMotion: 'group-hover:-translate-y-0.5 group-hover:-rotate-6 group-hover:scale-105',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'projects',
     number: '06',
     label: 'Projects',
     icon: RocketIcon,
-    badgeStyle: LIME_BADGE,
-    hoverStyle: LIME_HOVER,
     iconColor: 'text-[#FFFFFF]',
     iconHoverMotion: 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'resume',
     number: '07',
     label: 'Resume',
     icon: FileDossierIcon,
-    badgeStyle: PINK_BADGE,
-    hoverStyle: PINK_HOVER,
     iconColor: 'text-[#C8FF00]',
     iconHoverMotion: 'group-hover:-rotate-6 group-hover:scale-105',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'portfolioPdf',
     number: '08',
     label: 'Portfolio',
     icon: LayersDeckIcon,
-    badgeStyle: LIME_BADGE,
-    hoverStyle: LIME_HOVER,
     iconColor: 'text-[#FFFFFF]',
     iconHoverMotion: 'group-hover:rotate-3 group-hover:scale-110',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
   {
     id: 'contact',
     number: '09',
     label: 'Contact',
     icon: SendVectorIcon,
-    badgeStyle: PINK_BADGE,
-    hoverStyle: PINK_HOVER,
     iconColor: 'text-[#C8FF00]',
     iconHoverMotion: 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-105',
-    activeIconGlow: 'drop-shadow-[0_0_8px_rgba(200,255,0,0.85)]',
   },
 ];
 
@@ -280,8 +243,14 @@ export function Header({
               type="button"
               whileTap={{ scale: 0.95 }}
               data-sfx="custom"
-              onPointerEnter={() => prefetchModalChunk('aboutModal')}
-              onFocus={() => prefetchModalChunk('aboutModal')}
+              onPointerEnter={() => {
+                prefetchModalChunk('aboutModal');
+                warmImage(pickAboutPortraitWarmUrl(), { priority: 'low' });
+              }}
+              onFocus={() => {
+                prefetchModalChunk('aboutModal');
+                warmImage(pickAboutPortraitWarmUrl(), { priority: 'low' });
+              }}
               onClick={onOpenAboutCard}
               aria-expanded={isAboutOpen}
               aria-label="Open Sabarivasan G About Me Highlight Card"
@@ -438,11 +407,7 @@ export function Header({
 
                                 <span
                                   aria-hidden="true"
-                                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border backdrop-blur-md transition-all duration-200 ${
-                                    isActive
-                                      ? 'scale-105 border-[#C8FF00]/65 bg-gradient-to-br from-white/22 via-[#C8FF00]/18 to-[#EC4186]/16 shadow-[0_0_16px_-1px_rgba(200,255,0,0.45),inset_0_1px_0_rgba(255,255,255,0.6)]'
-                                      : `${item.badgeStyle} ${item.hoverStyle} group-hover:scale-105`
-                                  }`}
+                                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center"
                                 >
                                   <IconComponent
                                     surface="dark"

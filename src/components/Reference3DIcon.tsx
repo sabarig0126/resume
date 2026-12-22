@@ -149,9 +149,11 @@ export function Reference3DIcon({
         ? 'icon-3d--on-pink'
         : `icon-3d--on-dark icon-3d--${resolvedTone}`;
 
+  const webpSrc = ICON_SOURCES[name];
+
   return (
     <img
-      src={ICON_SOURCES[name]}
+      src={webpSrc}
       alt={alt}
       aria-hidden={isDecorative ? true : undefined}
       data-icon-surface={resolvedSurface}
