@@ -2,10 +2,8 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRightIcon,
-  ArrowUpRightIcon,
   CheckVerifiedIcon,
   CpuIcon,
-  ExternalPortalIcon,
   GitHubOctoIcon,
   RocketIcon,
 } from '../NextGenIcons';
@@ -137,7 +135,7 @@ export function ProjectsView({
                     />
                   </div>
                   <span className="mt-0.5 block font-kalam text-[13px] leading-tight text-[#FFFFFF]/82">
-                    Currently building more projects
+                    In development
                   </span>
                 </button>
               </div>
@@ -201,47 +199,19 @@ export function ProjectsView({
                     </div>
 
                     {(pearlProject.liveUrl || pearlProject.githubUrl) && (
-                      <div className="flex flex-wrap items-center gap-2.5 border-t border-white/20 pt-3">
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/20 pt-3 font-kalam text-[14.5px] text-[#FFFFFF]/88 sm:text-[15px]">
                         {pearlProject.liveUrl && (
-                          <a
-                            href={pearlProject.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            data-sfx="custom"
-                            aria-label={`Open ${pearlProject.title} live web app in a new tab`}
-                            className="group/btn touch-press relative inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl border border-white/75 bg-[#C8FF00] px-6 py-2.5 font-kalam text-[15.5px] font-bold tracking-wider text-[#081C1D] shadow-[0_12px_28px_-6px_rgba(8,28,29,0.72),0_0_24px_-4px_rgba(200,255,0,0.45),inset_0_1.5px_0_rgba(255,255,255,0.8)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:border-white hover:brightness-105 hover:shadow-[0_16px_34px_-6px_rgba(8,28,29,0.8),0_0_32px_-2px_rgba(200,255,0,0.65),inset_0_1.5px_0_rgba(255,255,255,0.92)] active:translate-y-0 active:scale-[0.97] whitespace-nowrap sm:w-auto sm:text-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/35 to-transparent"
-                            />
-                            <ExternalPortalIcon
-                              surface="light"
-                              className="relative z-10 h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover/btn:scale-110"
-                            />
-                            <span className="relative z-10 font-bold">
-                              {pearlProject.liveCtaLabel ?? pearlProject.title}
-                            </span>
-                            <ArrowUpRightIcon
-                              surface="light"
-                              className="relative z-10 h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
-                            />
-                          </a>
+                          <span className="inline-flex items-center gap-2">
+                            <RocketIcon surface="dark" tone="silver" className="h-4 w-4 shrink-0" />
+                            <span>Live Demo: {pearlProject.liveCtaLabel ?? pearlProject.title}</span>
+                          </span>
                         )}
 
                         {pearlProject.githubUrl && (
-                          <a
-                            href={pearlProject.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            data-sfx="custom"
-                            aria-label={`Open ${pearlProject.title} source code on GitHub`}
-                            className="touch-press inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/40 bg-[#081C1D]/75 px-4.5 py-2.5 font-kalam text-[15px] font-bold text-[#FFFFFF] transition-all duration-150 ease-out hover:border-[#EC4186] hover:bg-[#EC4186]/20 whitespace-nowrap sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-                          >
-                            <GitHubOctoIcon surface="dark" tone="silver" className="h-4.5 w-4.5 shrink-0" />
-                            <span>GitHub Repo</span>
-                            <ArrowUpRightIcon surface="dark" tone="pink" className="h-4 w-4 shrink-0" />
-                          </a>
+                          <span className="inline-flex items-center gap-2">
+                            <GitHubOctoIcon surface="dark" tone="silver" className="h-4 w-4 shrink-0" />
+                            <span>GitHub: sabarig0126/PEARL-AI</span>
+                          </span>
                         )}
                       </div>
                     )}

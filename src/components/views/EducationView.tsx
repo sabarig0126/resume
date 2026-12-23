@@ -18,7 +18,7 @@ export function EducationView() {
           05 · Academic Background &amp; Core Coursework
         </p>
         <h1 className="mt-1.5 font-road-rage text-[2.4rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem] [text-wrap:balance]">
-          Undergraduate degree progress, academic record, and core AI/DS foundations
+          Academic Record &amp; Coursework
         </h1>
       </div>
 

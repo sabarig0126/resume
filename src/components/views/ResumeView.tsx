@@ -795,12 +795,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                             Email:
                           </dt>
                           <dd className="min-w-0 break-all">
-                            <a
-                              href={`mailto:${PROFILE.email}`}
-                              className="underline decoration-[#1A1A1A]/35 underline-offset-2 transition-colors hover:text-[#EC4186]"
-                            >
-                              {PROFILE.email}
-                            </a>
+                            <span>{PROFILE.email}</span>
                           </dd>
                         </div>
                         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
@@ -825,14 +820,9 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                               GitHub:
                             </dt>
                             <dd>
-                              <a
-                                href={PROFILE.githubUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-bold text-[#111111] underline decoration-[#1A1A1A]/35 underline-offset-2 transition-colors hover:text-[#EC4186]"
-                              >
+                              <span className="font-bold text-[#111111]">
                                 sabarig0126
-                              </a>
+                              </span>
                             </dd>
                           </div>
                           <div className="flex items-baseline gap-1">
@@ -840,14 +830,9 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                               LinkedIn:
                             </dt>
                             <dd>
-                              <a
-                                href={PROFILE.linkedinUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-bold text-[#111111] underline decoration-[#1A1A1A]/35 underline-offset-2 transition-colors hover:text-[#EC4186]"
-                              >
-                                Sabarivasan G
-                              </a>
+                              <span className="font-bold text-[#111111]">
+                                {PROFILE.name}
+                              </span>
                             </dd>
                           </div>
                         </div>

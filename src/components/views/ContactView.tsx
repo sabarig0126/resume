@@ -314,7 +314,7 @@ export function ContactView() {
                 Direct Channels
               </h2>
               <p className="mt-1.5 max-w-2xl font-kalam text-base leading-relaxed text-[#FFFFFF]/88 sm:text-lg">
-                Direct contact details for academic and technical communication.
+                Academic &amp; technical inquiries.
               </p>
             </div>
             <p className="font-kalam text-sm tracking-wider text-[#C8FF00] tabular-nums sm:pb-1 sm:text-[15px]">
@@ -343,7 +343,7 @@ export function ContactView() {
                       01 · Email
                     </span>
                     <span className="mt-0.5 block font-kalam text-[13.5px] text-[#FFFFFF]/82 sm:text-sm">
-                      Direct Electronic Mail
+                      Direct Email
                     </span>
                   </div>
                 </div>

@@ -917,10 +917,10 @@ function renderSlideContent(index: number) {
           <div className="mt-6 grid flex-1 grid-cols-12 items-center gap-8 py-2">
             <div className="col-span-7 space-y-6 font-kalam text-[1.32rem] leading-[1.65] text-[#FFFFFF]">
               <p>
-                I am Sabarivasan G, a second-year B.Tech student in Artificial Intelligence and Data Science at Sri Ramakrishna Institute of Technology.
+                2nd-year B.Tech AI &amp; DS student at {PROFILE.college}.
               </p>
               <p className="text-[#FFFFFF]/88">
-                I am passionate about programming, data and innovation. I keep building my skills through certified courses, hands-on practice and new technologies.
+                Focused on programming, data analysis, certified learning &amp; hands-on AI.
               </p>
             </div>
 
@@ -959,11 +959,11 @@ function renderSlideContent(index: number) {
           <SlideHeading>Career Objective</SlideHeading>
           <div className="my-auto space-y-7 py-4 font-kalam">
             <p className="text-[1.85rem] leading-[1.52] text-[#FFFFFF]">
-              To build a successful career in technology by applying my knowledge of programming, data analysis and mathematics to Artificial Intelligence and Data Science.
+              Apply programming, data analysis &amp; math to AI and Data Science.
             </p>
             <div className="h-px w-full bg-white/25" />
             <p className="text-[1.35rem] leading-[1.6] text-[#FFFFFF]/88">
-              I aim to grow into a skilled professional through continuous learning, dedication and hands-on practice.
+              Grow continuously through dedication and hands-on practice.
             </p>
           </div>
         </div>
@@ -1177,7 +1177,7 @@ function renderSlideContent(index: number) {
               Learning Goal
             </h2>
             <p className="mt-1.5 font-kalam text-[1.22rem] leading-relaxed text-[#FFFFFF]/88">
-              To strengthen my theoretical foundation and turn it into practical technical skills through continuous, hands-on learning.
+              {PROFILE.learningGoal}
             </p>
           </div>
         </div>
@@ -1303,7 +1303,7 @@ function renderSlideContent(index: number) {
                 • NPTEL Elite Certification
               </h2>
               <p className="mt-1 text-[#FFFFFF]/88">
-                Earned the Elite certificate for Design Thinking – A Primer, scoring 63%.
+                Design Thinking – A Primer (Elite, 63%) · IIT Madras.
               </p>
             </li>
 
@@ -1312,7 +1312,7 @@ function renderSlideContent(index: number) {
                 • TEDxSRIT Participation
               </h2>
               <p className="mt-1 text-[#FFFFFF]/88">
-                Participated in TEDxSRIT on the theme “Human in the Loop”.
+                1st Edition · Theme: “Human in the Loop”.
               </p>
             </li>
 
@@ -1321,7 +1321,7 @@ function renderSlideContent(index: number) {
                 • Technical Learning
               </h2>
               <p className="mt-1 text-[#FFFFFF]/88">
-                Completed {VERIFIED_CERTIFICATES_COUNT - 3} technical courses ({VERIFIED_CERTIFICATES_COUNT} verified certificates incl. 3 event credentials) across {VERIFIED_ISSUER_COUNT} organizations.
+                {VERIFIED_CERTIFICATES_COUNT - 3} courses &amp; 3 events · {VERIFIED_ISSUER_COUNT} organizations.
               </p>
             </li>
 
@@ -1330,7 +1330,7 @@ function renderSlideContent(index: number) {
                 • Entrepreneurship Participation
               </h2>
               <p className="mt-1 text-[#FFFFFF]/88">
-                Completed the Illuminate Entrepreneurship Bootcamp at SRIT in association with E-Cell, IIT Bombay.
+                Illuminate Bootcamp · E-Cell IIT Bombay at SRIT.
               </p>
             </li>
 
@@ -1339,7 +1339,7 @@ function renderSlideContent(index: number) {
                 • Hackathons (SIH &amp; INNOVATHON 2026)
               </h2>
               <p className="mt-1 text-[#FFFFFF]/88">
-                Smart India Hackathon (Internal Round) &amp; INNOVATHON 2026 (CraffixWeb &amp; Tekace, SRIT, Dec 21–22, 2026).
+                SIH (Internal Round) &amp; INNOVATHON 2026 (Dec 21–22, 2026).
               </p>
             </li>
 
@@ -1348,7 +1348,7 @@ function renderSlideContent(index: number) {
                 • Featured Project — Pearl AI
               </h2>
               <p className="mt-1 text-[#FFFFFF]/88">
-                Built a Personal AI Assistant web app using Python (Flask), JavaScript, SQLAlchemy &amp; AI APIs.
+                Personal AI Assistant · Basic Model (Flask, JS, SQLAlchemy, AI APIs).
               </p>
             </li>
           </ul>
@@ -1439,27 +1439,17 @@ function renderSlideContent(index: number) {
                   <div>
                     <dt className="text-xs text-[#FFFFFF]/80">GitHub</dt>
                     <dd className="mt-0.5">
-                      <a
-                        href={PROFILE.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-bold text-[#C8FF00] underline decoration-[#C8FF00]/45 underline-offset-2 hover:text-white"
-                      >
+                      <span className="font-bold text-[#FFFFFF]">
                         sabarig0126
-                      </a>
+                      </span>
                     </dd>
                   </div>
                   <div>
                     <dt className="text-xs text-[#FFFFFF]/80">LinkedIn</dt>
                     <dd className="mt-0.5">
-                      <a
-                        href={PROFILE.linkedinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-bold text-[#EC4186] underline decoration-[#EC4186]/45 underline-offset-2 hover:text-white"
-                      >
-                        Sabarivasan G
-                      </a>
+                      <span className="font-bold text-[#FFFFFF]">
+                        {PROFILE.name}
+                      </span>
                     </dd>
                   </div>
                 </div>

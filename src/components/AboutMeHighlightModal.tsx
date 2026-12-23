@@ -1,6 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { PROFILE } from '../data/projects';
+import {
+  INITIAL_PORTFOLIO_ITEMS,
+  PROFILE,
+  TECHNICAL_SKILLS,
+  VERIFIED_CERTIFICATES_COUNT,
+  VERIFIED_ISSUER_COUNT,
+  VERIFIED_PROJECTS,
+} from '../data/projects';
 import { triggerCrystalBurst } from '../lib/glassEffects';
 import {
   CloseIcon,
@@ -18,47 +25,102 @@ interface AboutMeHighlightModalProps {
   onClose: () => void;
 }
 
-const HIGHLIGHT_CARDS = [
-  {
-    id: 'education',
-    title: 'Education',
-    value: 'B.Tech AI & DS | 2nd Year',
-    accent: 'text-[#FFFFFF]/95',
-    iconTone: 'text-[#C8FF00]',
-    Icon: EducationIcon,
-  },
-  {
-    id: 'skills',
-    title: 'Technical Skills',
-    value: 'Python, C, SQL, DBMS, MongoDB, MATLAB, Excel',
-    accent: 'text-[#FFFFFF]/95',
-    iconTone: 'text-[#EC4186]',
-    Icon: CpuIcon,
-  },
-  {
-    id: 'achievements',
-    title: 'Achievements',
-    value:
-      'NPTEL Elite (63%), Smart India Hackathon (Internal Round), INNOVATHON 2026 – Hackathon, E-Cell IIT Bombay Illuminate Bootcamp, TEDxSRIT',
-    accent: 'text-[#FFFFFF]/95',
-    iconTone: 'text-[#C8FF00]',
-    Icon: TrophyIcon,
-  },
-  {
-    id: 'projects',
-    title: 'Projects',
-    value:
-      'Pearl AI (Python/Flask, JS, AI APIs), AGAMPANI (Coming Soon) & AI Portfolio Web App with Luna🌜',
-    accent: 'text-[#FFFFFF]/95',
-    iconTone: 'text-[#EC4186]',
-    Icon: RocketIcon,
-  },
-] as const;
+function compactSkillLabel(label: string): string {
+  return label
+    .replace(/\s+Programming$/i, '')
+    .replace(/^Microsoft\s+/i, '')
+    .replace(/^Data Structures and Algorithms$/i, 'DSA')
+    .replace(/^Mathematical Computing$/i, 'Math Computing')
+    .replace(/^AI Fundamentals$/i, 'AI')
+    .trim();
+}
+
+function compactAchievementLabel(title: string, timeframe: string): string {
+  if (/nptel|design thinking/i.test(title)) {
+    const score = timeframe.match(/\d+%/)?.[0];
+    return score ? `NPTEL Elite (${score})` : 'NPTEL Elite';
+  }
+  if (/smart india hackathon|\bsih\b/i.test(title)) {
+    return 'SIH (Internal Round)';
+  }
+  if (/innovathon/i.test(title)) {
+    return 'INNOVATHON 2026';
+  }
+  if (/illuminate/i.test(title)) {
+    return 'E-Cell IIT Bombay Bootcamp';
+  }
+  if (/tedxsrit/i.test(title)) {
+    return 'TEDxSRIT';
+  }
+  return title;
+}
+
+function buildHighlightCards() {
+  const shortDegree = PROFILE.degree.replace(/^B\.Tech in Artificial Intelligence & Data Science$/i, 'B.Tech AI & Data Science');
+  const shortCollege = PROFILE.college.includes('Sri Ramakrishna Institute of Technology')
+    ? 'SRIT'
+    : PROFILE.college;
+  const shortYear = PROFILE.yearLabel.replace(/\s+Student$/i, '');
+
+  const skillsSummary = TECHNICAL_SKILLS.flatMap((group) => group.items)
+    .map(compactSkillLabel)
+    .join(', ');
+
+  const achievementsSummary = INITIAL_PORTFOLIO_ITEMS.filter(
+    (item) => item.category === 'Achievements'
+  )
+    .map((item) => compactAchievementLabel(item.title, item.timeframe))
+    .join(' · ');
+
+  const projectsSummary = VERIFIED_PROJECTS.map((project) => {
+    const cleanStatus = project.status.replace(/^🚧\s*/, '').trim();
+    if (/coming soon/i.test(cleanStatus)) {
+      return `${project.title} (${cleanStatus})`;
+    }
+    return `${project.title} · ${project.subtitle}`;
+  }).join(' | ');
+
+  return [
+    {
+      id: 'education',
+      title: 'Education',
+      value: `${shortDegree} · ${shortCollege} · ${shortYear}`,
+      accent: 'text-[#FFFFFF]/95',
+      iconTone: 'text-[#C8FF00]',
+      Icon: EducationIcon,
+    },
+    {
+      id: 'skills',
+      title: 'Technical Skills',
+      value: skillsSummary,
+      accent: 'text-[#FFFFFF]/95',
+      iconTone: 'text-[#EC4186]',
+      Icon: CpuIcon,
+    },
+    {
+      id: 'achievements',
+      title: 'Achievements',
+      value: `${achievementsSummary} · ${VERIFIED_CERTIFICATES_COUNT} Certs (${VERIFIED_ISSUER_COUNT} Orgs)`,
+      accent: 'text-[#FFFFFF]/95',
+      iconTone: 'text-[#C8FF00]',
+      Icon: TrophyIcon,
+    },
+    {
+      id: 'projects',
+      title: 'Projects',
+      value: projectsSummary,
+      accent: 'text-[#FFFFFF]/95',
+      iconTone: 'text-[#EC4186]',
+      Icon: RocketIcon,
+    },
+  ];
+}
 
 export function AboutMeHighlightModal({
   isOpen,
   onClose,
 }: AboutMeHighlightModalProps) {
+  const highlightCards = useMemo(() => buildHighlightCards(), []);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -208,7 +270,7 @@ export function AboutMeHighlightModal({
                     id="about-highlight-title"
                     className="font-road-rage text-[1.75rem] font-normal tracking-[0.04em] text-[#FF3B30] uppercase leading-none sm:text-4xl sm:tracking-[0.05em]"
                   >
-                    SABARIVASAN G
+                    {PROFILE.name}
                   </h2>
                   <p className="mt-1 font-kalam text-sm font-bold leading-snug text-[#FFFFFF] sm:mt-1.5 sm:text-[17px]">
                     {PROFILE.degree}
@@ -231,13 +293,13 @@ export function AboutMeHighlightModal({
                   About Me
                 </h3>
                 <p className="mt-1 font-kalam text-[15.5px] leading-relaxed text-[#FFFFFF]/95 sm:text-base">
-                  Second-year B.Tech AI &amp; Data Science student passionate about programming, data, and innovation.
+                  {PROFILE.aboutLead}
                 </p>
               </section>
 
               {/* 2x2 Highlight Cards Grid */}
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5">
-                {HIGHLIGHT_CARDS.map((card) => {
+                {highlightCards.map((card) => {
                   const CardIcon = card.Icon;
                   return (
                     <section
@@ -266,33 +328,33 @@ export function AboutMeHighlightModal({
               </div>
             </div>
 
-            {/* Footer: Interactive Social Links (GitHub, LinkedIn, Email) */}
+            {/* Footer: Quick Links */}
             <div className="relative z-10 flex shrink-0 items-center justify-center border-t border-white/25 bg-[#081C1D]/85 px-5 py-3.5 sm:px-7">
-              <div className="flex items-center gap-5">
+              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-kalam text-[13.5px] text-[#FFFFFF]/85">
                 <a
                   href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Open Sabarivasan G GitHub profile"
-                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+                  className="touch-press inline-flex items-center gap-1.5 rounded-md transition-all duration-150 hover:scale-105 hover:text-[#C8FF00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
-                  <GitHubOctoIcon surface="dark" tone="silver" className="h-5 w-5" />
+                  <GitHubOctoIcon surface="dark" tone="silver" className="h-4.5 w-4.5 shrink-0" />
+                  <span>GitHub</span>
                 </a>
                 <a
                   href={PROFILE.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Open Sabarivasan G LinkedIn profile"
-                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                  className="touch-press inline-flex items-center gap-1.5 rounded-md transition-all duration-150 hover:scale-105 hover:text-[#C8FF00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
-                  <LinkedInModernIcon surface="dark" tone="silver" className="h-5 w-5" />
+                  <LinkedInModernIcon surface="dark" tone="silver" className="h-4.5 w-4.5 shrink-0" />
+                  <span>LinkedIn</span>
                 </a>
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  aria-label="Send email to Sabarivasan G"
-                  className="touch-press inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+                  className="touch-press inline-flex items-center gap-1.5 rounded-md transition-all duration-150 hover:scale-105 hover:text-[#C8FF00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
-                  <MailEnvelopeIcon surface="dark" tone="silver" className="h-5 w-5" />
+                  <MailEnvelopeIcon surface="dark" tone="silver" className="h-4.5 w-4.5 shrink-0" />
+                  <span>Email</span>
                 </a>
               </div>
             </div>

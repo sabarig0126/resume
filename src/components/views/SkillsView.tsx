@@ -18,7 +18,7 @@ export function SkillsView() {
             03 · Skills, Strengths &amp; Hobbies
           </p>
           <h1 className="mt-1.5 font-road-rage text-[2.4rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem] [text-wrap:balance]">
-            Technical skills, soft skills, strengths, and hobbies
+            Skills, Strengths &amp; Hobbies
           </h1>
         </div>
       </div>

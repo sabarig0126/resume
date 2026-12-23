@@ -570,13 +570,13 @@ export function CertificationsView() {
             04 · Certifications &amp; Technical Courses
           </p>
           <h1 className="mt-1.5 font-road-rage text-[2.4rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem] [text-wrap:balance]">
-            <AnimatedCounter value={CERTIFICATES.length} /> verified certificates across{' '}
-            <AnimatedCounter value={organizationGroups.length} /> issuing organizations
+            <AnimatedCounter value={CERTIFICATES.length} /> Certificates ·{' '}
+            <AnimatedCounter value={organizationGroups.length} /> Organizations
           </h1>
           <p className="mt-2 font-kalam text-sm text-[#FFFFFF]/88 sm:text-[15.5px]">
             {selectedOrgGroup
-              ? `${selectedOrgGroup.name} · Select any certificate card to inspect full details`
-              : `${PROFILE.learningGoal} · Select an issuing organization`}
+              ? `${selectedOrgGroup.name} · Select a certificate to view details`
+              : 'Select an organization to browse certificates'}
           </p>
         </div>
 

@@ -27,9 +27,9 @@ export const PROFILE = {
   aboutLead:
     'Second-year B.Tech Artificial Intelligence and Data Science student at Sri Ramakrishna Institute of Technology, passionate about programming, data analysis, and emerging technologies, building skills through certified courses and hands-on practice.',
   careerObjective:
-    'To build a successful career in technology by applying my knowledge of programming, data analysis, and mathematics to Artificial Intelligence and Data Science, growing through continuous learning, dedication, and hands-on practice.',
+    'To build a successful career in technology by applying my knowledge of programming, data analysis and mathematics to Artificial Intelligence and Data Science, growing through continuous learning, dedication and hands-on practice.',
   learningGoal:
-    'To strengthen my theoretical foundation and turn it into practical technical skills through continuous, hands-on learning.',
+    'Turn core theory into practical skills through hands-on learning.',
 };
 
 export interface ProjectTechLayer {
@@ -70,7 +70,7 @@ export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
     title: 'Pearl AI',
     subtitle: 'Personal AI Assistant · Basic Model',
     description:
-      'Developed a BASIC MODEL personal AI assistant web app powered by AI APIs with authentication, persistent chat history, image generation, and file uploads.',
+      'Personal AI Assistant · Basic Model with AI APIs, auth, chat history, image generation & file uploads.',
     technology: 'Python (Flask), JavaScript, HTML/CSS, SQLAlchemy, AI API Integration',
     status: 'BASIC MODEL – Further Development',
     liveUrl: 'https://pearl-ai-op97.onrender.com/',
@@ -92,7 +92,7 @@ export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
       'AI Provider Fallback',
     ],
     featuresFootnote:
-      'Core web app modules implemented in Python (Flask) & PostgreSQL/SQLAlchemy.',
+      'Built with Python (Flask) & PostgreSQL/SQLAlchemy.',
   },
   {
     id: 'agampani',
@@ -103,9 +103,9 @@ export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
     title: 'AGAMPANI',
     subtitle: 'On-Demand Home Services Platform',
     description:
-      'AGAMPANI is an on-demand home services platform designed to connect customers with nearby, verified home service professionals.',
+      'On-demand platform connecting customers with nearby, verified home service professionals.',
     secondaryDescription:
-      'Customers can request services such as plumbing, electrical repairs, cleaning, and other household needs. Available workers receive requests in real time and can accept or reject jobs, similar to ride-booking platforms.',
+      'Real-time requests for plumbing, electrical, cleaning & household repairs.',
     technology:
       'HTML, CSS, JavaScript, Python, FastAPI, Neon PostgreSQL, Razorpay, Groq',
     techStack: [
@@ -116,7 +116,7 @@ export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
       { label: 'AI', value: 'Groq' },
     ],
     status: '🚧 Coming Soon',
-    vision: 'Making home services faster, smarter, and more reliable.',
+    vision: 'Faster, smarter, more reliable home services.',
     featuresTitle: 'Key Features',
     featuresCountLabel: 'Features',
     features: [
@@ -130,7 +130,7 @@ export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
       'AI-powered worker recommendations',
     ],
     featuresFootnote:
-      'On-Demand Home Services Platform · Status: 🚧 Coming Soon.',
+      'On-Demand Home Services · 🚧 Coming Soon',
   },
 ];
 
@@ -138,7 +138,7 @@ export const PROOF_METRICS: ProofMetric[] = [
   {
     value: String(VERIFIED_CERTIFICATES_COUNT),
     label: 'Verified Certificates',
-    context: `${VERIFIED_CERTIFICATES_COUNT - 3} technical courses & 3 event credentials across ${VERIFIED_ISSUER_COUNT} organizations (MathWorks, Infosys Springboard, MongoDB, Simplilearn, IBM, NPTEL, Tech Mahindra Foundation, E-Cell IIT Bombay, TEDxSRIT & CraffixWeb Technologies)`,
+    context: `${VERIFIED_CERTIFICATES_COUNT - 3} Courses · 3 Events · ${VERIFIED_ISSUER_COUNT} Orgs`,
   },
   {
     value: '85.5%',
@@ -148,7 +148,7 @@ export const PROOF_METRICS: ProofMetric[] = [
   {
     value: '63%',
     label: 'NPTEL Elite Score',
-    context: 'Design Thinking – A Primer, IIT Madras',
+    context: 'Design Thinking – A Primer · IIT Madras',
   },
   {
     value: '81%',
@@ -169,12 +169,12 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     imageUrl: '/assets/organizations/nptel-iit-madras.webp',
     imageAlt: 'NPTEL – IIT Madras official logo',
     summary:
-      'Earned the NPTEL Elite certificate in Design Thinking – A Primer offered by IIT Madras with a score of 63%.',
+      'Elite certificate in Design Thinking – A Primer · IIT Madras (63%).',
     details:
-      'Earned the NPTEL Elite certification for Design Thinking – A Primer through IIT Madras, scoring 63%.',
+      'NPTEL Elite · Design Thinking – A Primer, IIT Madras · Score: 63%.',
     highlights: [
-      'NPTEL Elite Certification',
-      'Course: Design Thinking – A Primer (IIT Madras)',
+      'NPTEL Elite',
+      'IIT Madras',
       'Score: 63%',
     ],
     featured: true,
@@ -200,13 +200,13 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     badgeLogoAlt: 'Smart India Hackathon (SIH) official logo',
     preserveFullImage: true,
     summary:
-      'Participated in the internal round of the Smart India Hackathon (SIH) at Sri Ramakrishna Institute of Technology.',
+      'College-level internal round participant at SRIT.',
     details:
-      'Participated in the college-level internal round of the Smart India Hackathon at Sri Ramakrishna Institute of Technology.',
+      'Smart India Hackathon (SIH) internal round · Sri Ramakrishna Institute of Technology.',
     highlights: [
-      'Event: Smart India Hackathon (SIH)',
-      'Level: Internal Round (College Level)',
-      'Institution: Sri Ramakrishna Institute of Technology',
+      'SIH Internal Round',
+      'College Level',
+      'SRIT',
     ],
     specs: {
       issuerOrContext: 'Smart India Hackathon (SIH)',
@@ -226,13 +226,13 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     imageUrl: '/assets/organizations/craffixweb-technologies.webp',
     imageAlt: 'CraffixWeb Technologies official logo',
     summary:
-      'Certificate of Participation in INNOVATHON 2026 – HACKATHON, organized by CraffixWeb Technologies in association with the Department of CSE – Tekace Association, Sri Ramakrishna Institute of Technology, Coimbatore.',
+      'Hackathon participant · CraffixWeb Technologies & Tekace Association, SRIT (Dec 21–22, 2026).',
     details:
-      'Actively participated in INNOVATHON 2026 – HACKATHON, organized by CraffixWeb Technologies, in association with the Department of CSE – Tekace Association, Sri Ramakrishna Institute of Technology (SRIT), Coimbatore, held on 21st and 22nd December 2026.',
+      'INNOVATHON 2026 – HACKATHON · CraffixWeb Technologies & Dept. of CSE – Tekace Association, SRIT, Coimbatore · Dec 21–22, 2026.',
     highlights: [
-      'Event: INNOVATHON 2026 – HACKATHON',
-      'Organizer: CraffixWeb Technologies & Dept. of CSE – Tekace Association (SRIT)',
-      'Date: December 21 & 22, 2026',
+      'INNOVATHON 2026',
+      'CraffixWeb Technologies & Tekace',
+      'Dec 21–22, 2026',
     ],
     specs: {
       issuerOrContext: 'CraffixWeb Technologies & Dept. of CSE – Tekace Association (SRIT)',
@@ -252,13 +252,13 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     imageUrl: '/assets/organizations/ecell-iit-bombay.webp',
     imageAlt: 'E-Cell, IIT Bombay official logo',
     summary:
-      'Completed the Illuminate Entrepreneurship Bootcamp held at Sri Ramakrishna Institute of Technology in association with E-Cell, IIT Bombay.',
+      'Entrepreneurship bootcamp at SRIT · E-Cell, IIT Bombay (Oct 16, 2025).',
     details:
-      'Completed the Illuminate Entrepreneurship Bootcamp at Sri Ramakrishna Institute of Technology (SRIT), Tamil Nadu, organized in association with E-Cell, IIT Bombay on October 16, 2025.',
+      'Illuminate Entrepreneurship Bootcamp · E-Cell, IIT Bombay at SRIT · Oct 16, 2025.',
     highlights: [
-      'Program: Illuminate Entrepreneurship Bootcamp',
-      'Organizer: E-Cell, IIT Bombay (at SRIT)',
-      'Date: October 16, 2025',
+      'Illuminate Bootcamp',
+      'E-Cell, IIT Bombay',
+      'Oct 16, 2025',
     ],
     specs: {
       issuerOrContext: 'E-Cell, IIT Bombay',
@@ -278,13 +278,13 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     imageUrl: '/assets/organizations/tedx-srit.webp',
     imageAlt: 'TEDxSRIT official logo',
     summary:
-      'Participated in TEDxSRIT on the theme “Human in the Loop”.',
+      '1st edition participant · Theme: “Human in the Loop” (Feb 24, 2026).',
     details:
-      'Participated in the 1st edition of TEDxSRIT centered on the theme “Human in the Loop” at Sri Ramakrishna Institute of Technology on February 24, 2026.',
+      'TEDxSRIT (1st Edition) · “Human in the Loop” · Feb 24, 2026.',
     highlights: [
-      'Event: TEDxSRIT (1st Edition)',
-      'Theme: Human in the Loop',
-      'Date: February 24, 2026',
+      'TEDxSRIT (1st Ed.)',
+      'Human in the Loop',
+      'Feb 24, 2026',
     ],
     specs: {
       issuerOrContext: 'TEDxSRIT',
@@ -302,9 +302,9 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     timeframe: '15 Courses',
     location: 'Online Certification',
     summary:
-      'Completed fifteen MathWorks self-paced training courses spanning MATLAB fundamentals, programming constructs, matrices, desktop troubleshooting tools, Symbolic Math, MATLAB Coder, linear algebra, statistics, and five data analysis & tables modules.',
+      '15 self-paced courses · MATLAB, matrices, linear algebra, statistics & data analysis.',
     details:
-      'Completed MATLAB Onramp, Symbolic Math Onramp, MATLAB Coder Onramp, The How and Why of Writing Functions, Introduction to Linear Algebra with MATLAB, Calculations with Vectors and Matrices, Statistics Onramp, Programming Constructs, Make and Manipulate Matrices, MATLAB Desktop Tools and Troubleshooting Scripts, Common Data Analysis Techniques, Calculations on Grouped Data, Find and Extract Subsets of Data, Clean and Prepare Data for Analysis, and Tables.',
+      'MATLAB Onramp, Symbolic Math Onramp, MATLAB Coder Onramp, The How and Why of Writing Functions, Introduction to Linear Algebra with MATLAB, Calculations with Vectors and Matrices, Statistics Onramp, Programming Constructs, Make and Manipulate Matrices, MATLAB Desktop Tools and Troubleshooting Scripts, Common Data Analysis Techniques, Calculations on Grouped Data, Find and Extract Subsets of Data, Clean and Prepare Data for Analysis, and Tables.',
     highlights: [
       'MATLAB, Symbolic Math, Coder, Writing Functions & Programming Constructs',
       'Linear Algebra, Vectors & Matrices, Statistics Onramp & Desktop Tools',
@@ -326,9 +326,9 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     timeframe: '7 Courses',
     location: 'Online Certification',
     summary:
-      'Completed seven Infosys Springboard courses covering Python for Data Science and Machine Learning Bootcamp, Data Science Foundation, Linear Algebra, Probability, and Statistical Inference.',
+      '7 courses · Python ML, data science, linear algebra, probability & inference.',
     details:
-      'Completed Python for Data Science and Machine Learning Bootcamp, Introduction to Data Science, Data Science Foundation Certification, Basics of Linear Algebra using Python, Probability and Statistics using Python, Statistical Inference using Python, and Probability Distribution using Python.',
+      'Python for Data Science and Machine Learning Bootcamp, Introduction to Data Science, Data Science Foundation Certification, Basics of Linear Algebra using Python, Probability and Statistics using Python, Statistical Inference using Python, and Probability Distribution using Python.',
     highlights: [
       'Python for Data Science and Machine Learning Bootcamp',
       'Introduction to Data Science & Data Science Foundation',
@@ -350,9 +350,9 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     timeframe: '2 Courses',
     location: 'Online Certification',
     summary:
-      'Completed Clean Coding and Devops, Agile & Design Thinking under the IBM Career Education Program.',
+      '2 courses · Clean Coding & Devops, Agile & Design Thinking.',
     details:
-      'Completed Clean Coding as well as Devops, Agile & Design Thinking through the IBM Career Education Program.',
+      'Clean Coding; Devops, Agile & Design Thinking (IBM Career Education Program).',
     highlights: [
       'Clean Coding',
       'Devops, Agile & Design Thinking',
@@ -373,9 +373,9 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     timeframe: '13 Courses',
     location: 'Online / Skill India Digital Hub',
     summary:
-      'Completed thirteen courses across MongoDB (5 AI & database modules), Infosys Springboard (MySQL, Unix Linux OS, Ethical AI), Simplilearn SkillUP (Excel Macros & VBA, SQL Fundamentals, Business Analytics with Excel, Machine Learning Using Python), and Tech Mahindra Foundation (Cybersecurity, 10 Hours).',
+      '13 courses · MongoDB (5), Infosys Springboard (3), Simplilearn (4) & Tech Mahindra Foundation (1).',
     details:
-      'Completed five MongoDB courses (MongoDB Basics for Students, AI Agents with MongoDB, RAG with MongoDB, Vector Search Fundamentals, AI Data Strategy with MongoDB), three Infosys Springboard courses (Project on MySQL, Unix Linux OS - Unix Fundamentals, Ethical AI), four Simplilearn SkillUP courses (Excel Macros & VBA for Beginners, Fundamentals of Database : What is SQL?, Business Analytics with Excel, Machine Learning Using Python), and Cybersecurity (Tech Mahindra Foundation, 10 Hours).',
+      'MongoDB (MongoDB Basics for Students, AI Agents with MongoDB, RAG with MongoDB, Vector Search Fundamentals, AI Data Strategy with MongoDB), Infosys Springboard (Project on MySQL, Unix Linux OS - Unix Fundamentals, Ethical AI), Simplilearn SkillUP (Excel Macros & VBA for Beginners, Fundamentals of Database : What is SQL?, Business Analytics with Excel, Machine Learning Using Python), and Tech Mahindra Foundation (Cybersecurity, 10 Hours).',
     highlights: [
       '5 MongoDB Courses (Basics, AI Agents, RAG, Vector Search & AI Data Strategy)',
       'Project on MySQL, Unix Fundamentals, Ethical AI & 4 Simplilearn Courses (Excel/VBA, SQL & ML Using Python)',
@@ -397,9 +397,9 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
     timeframe: '2nd Year · 2026–2027',
     location: 'Coimbatore',
     summary:
-      'Academic coursework spanning Programming Fundamentals, Database Management Systems, Data Structures and Algorithms, Linear Algebra, Probability and Statistics, Python for Scientific Computing, Fundamentals of AI, and Data Analysis Techniques.',
+      'Core coursework · Programming, DBMS, DSA, Math, AI & Data Analysis.',
     details:
-      'Pursuing a B.Tech degree in Artificial Intelligence & Data Science (2nd Year) at Sri Ramakrishna Institute of Technology, focused on strengthening theoretical foundations and turning them into practical technical skills through continuous, hands-on learning.',
+      '2nd-year B.Tech AI & Data Science · Sri Ramakrishna Institute of Technology, Coimbatore (2026–2027).',
     highlights: [
       'Programming Fundamentals, DBMS & Data Structures and Algorithms',
       'Linear Algebra & Probability and Statistics',

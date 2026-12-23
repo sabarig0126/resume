@@ -157,14 +157,14 @@ export function OverviewView(_props: OverviewViewProps) {
           <p className="nav-hint-glass relative flex h-full w-full items-center justify-center rounded-xl px-4 py-2.5 text-center text-sm leading-relaxed text-[#FFFFFF] sm:px-5 sm:py-3 lg:py-[clamp(0.6rem,1.2dvh,0.9rem)] sm:text-[14.5px]">
             <span aria-hidden="true" className="nav-hint-sweep" />
             <span className="relative z-10">
-              Use the <span className="nav-hint-menu">Menu</span> at the top right to explore Achievements, Technical Skills, Certifications, Education, Projects, Resume, Portfolio, and Contact.
+              Use <span className="nav-hint-menu">Menu</span> (top right) to navigate sections.
             </span>
           </p>
 
           <p className="nav-hint-glass relative flex h-full w-full items-center justify-center rounded-xl px-4 py-2.5 text-center text-sm leading-relaxed text-[#FFFFFF] sm:px-5 sm:py-3 lg:py-[clamp(0.6rem,1.2dvh,0.9rem)] sm:text-[14.5px]">
             <span aria-hidden="true" className="nav-hint-sweep" />
             <span className="relative z-10">
-              Use the <span className="nav-hint-menu">App Logo</span> at the top left to explore my About Me Highlight Card.
+              Use <span className="nav-hint-menu">App Logo</span> (top left) for Profile Highlight.
             </span>
           </p>
         </div>

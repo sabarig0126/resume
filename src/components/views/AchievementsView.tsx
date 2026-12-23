@@ -29,7 +29,7 @@ export function AchievementsView({
             02 · Achievements &amp; Participation
           </p>
           <h1 className="mt-1.5 font-road-rage text-[2.4rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem] [text-wrap:balance]">
-            Certifications, campus participation, and bootcamp milestones
+            Awards, Hackathons &amp; Events
           </h1>
         </div>
       </div>
