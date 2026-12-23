@@ -39,7 +39,7 @@ const HIGHLIGHT_CARDS = [
     id: 'achievements',
     title: 'Achievements',
     value:
-      'NPTEL Elite (63%), Smart India Hackathon (Internal Round), E-Cell IIT Bombay Illuminate Bootcamp, TEDxSRIT',
+      'NPTEL Elite (63%), Smart India Hackathon (Internal Round), INNOVATHON 2026 – Hackathon, E-Cell IIT Bombay Illuminate Bootcamp, TEDxSRIT',
     accent: 'text-[#FFFFFF]/95',
     iconTone: 'text-[#C8FF00]',
     Icon: TrophyIcon,
@@ -47,7 +47,8 @@ const HIGHLIGHT_CARDS = [
   {
     id: 'projects',
     title: 'Projects',
-    value: 'Pearl AI (Python/Flask, JS, AI APIs) & AI Portfolio Web App with Luna🌜',
+    value:
+      'Pearl AI (Python/Flask, JS, AI APIs), AGAMPANI (Coming Soon) & AI Portfolio Web App with Luna🌜',
     accent: 'text-[#FFFFFF]/95',
     iconTone: 'text-[#EC4186]',
     Icon: RocketIcon,

@@ -85,11 +85,11 @@ export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
       'Persistent chat history',
       'File & PDF upload',
       'User settings',
-      '07. Voice Interaction',
-      '08. Multilingual Support',
-      '09. Chat Sharing',
-      '10. Pinned Conversations',
-      '11. AI Provider Fallback',
+      'Voice Interaction',
+      'Multilingual Support',
+      'Chat Sharing',
+      'Pinned Conversations',
+      'AI Provider Fallback',
     ],
     featuresFootnote:
       'Core web app modules implemented in Python (Flask) & PostgreSQL/SQLAlchemy.',
@@ -138,7 +138,7 @@ export const PROOF_METRICS: ProofMetric[] = [
   {
     value: String(VERIFIED_CERTIFICATES_COUNT),
     label: 'Verified Certificates',
-    context: `${VERIFIED_CERTIFICATES_COUNT - 3} technical courses & 3 event credentials across ${VERIFIED_ISSUER_COUNT} organizations (MathWorks, Infosys, MongoDB, IBM, NPTEL & Skill India)`,
+    context: `${VERIFIED_CERTIFICATES_COUNT - 3} technical courses & 3 event credentials across ${VERIFIED_ISSUER_COUNT} organizations (MathWorks, Infosys Springboard, MongoDB, Simplilearn, IBM, NPTEL, Tech Mahindra Foundation, E-Cell IIT Bombay, TEDxSRIT & CraffixWeb Technologies)`,
   },
   {
     value: '85.5%',
@@ -295,31 +295,31 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
   },
   {
     id: 'mathworks-matlab-track',
-    indexNumber: '05',
+    indexNumber: '06',
     title: 'MATLAB & Data Analysis — MathWorks',
     category: 'Certifications',
     organization: 'MathWorks Training Services',
-    timeframe: '12 Courses',
+    timeframe: '15 Courses',
     location: 'Online Certification',
     summary:
-      'Completed twelve MathWorks self-paced training courses spanning MATLAB fundamentals, Symbolic Math, MATLAB Coder, linear algebra, statistics, and five data analysis & tables modules.',
+      'Completed fifteen MathWorks self-paced training courses spanning MATLAB fundamentals, programming constructs, matrices, desktop troubleshooting tools, Symbolic Math, MATLAB Coder, linear algebra, statistics, and five data analysis & tables modules.',
     details:
-      'Completed MATLAB Onramp, Symbolic Math Onramp, MATLAB Coder Onramp, The How and Why of Writing Functions, Introduction to Linear Algebra with MATLAB, Calculations with Vectors and Matrices, Statistics Onramp, Common Data Analysis Techniques, Calculations on Grouped Data, Find and Extract Subsets of Data, Clean and Prepare Data for Analysis, and Tables.',
+      'Completed MATLAB Onramp, Symbolic Math Onramp, MATLAB Coder Onramp, The How and Why of Writing Functions, Introduction to Linear Algebra with MATLAB, Calculations with Vectors and Matrices, Statistics Onramp, Programming Constructs, Make and Manipulate Matrices, MATLAB Desktop Tools and Troubleshooting Scripts, Common Data Analysis Techniques, Calculations on Grouped Data, Find and Extract Subsets of Data, Clean and Prepare Data for Analysis, and Tables.',
     highlights: [
-      'MATLAB, Symbolic Math, Coder & Writing Functions',
-      'Linear Algebra, Vectors & Matrices, Statistics Onramp',
+      'MATLAB, Symbolic Math, Coder, Writing Functions & Programming Constructs',
+      'Linear Algebra, Vectors & Matrices, Statistics Onramp & Desktop Tools',
       '5 Data Analysis & Tables Modules',
     ],
     specs: {
       issuerOrContext: 'MathWorks Training Services',
       focusArea: 'MATLAB, Math & Data Analysis',
-      credentialOrOutcome: '12 Completed Courses',
+      credentialOrOutcome: '15 Completed Courses',
       location: 'Online',
     },
   },
   {
     id: 'python-data-science-track',
-    indexNumber: '06',
+    indexNumber: '07',
     title: 'Python & Data Science — Infosys Springboard',
     category: 'Certifications',
     organization: 'Infosys Springboard',
@@ -343,7 +343,7 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
   },
   {
     id: 'ibm-clean-coding-devops',
-    indexNumber: '07',
+    indexNumber: '08',
     title: 'IBM Career Education Program',
     category: 'Certifications',
     organization: 'IBM Career Education Program',
@@ -366,7 +366,7 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
   },
   {
     id: 'databases-linux-cyber',
-    indexNumber: '08',
+    indexNumber: '09',
     title: 'MongoDB, Databases, Systems & Cybersecurity',
     category: 'Certifications',
     organization: 'MongoDB, Infosys Springboard, Simplilearn & Tech Mahindra',
@@ -390,7 +390,7 @@ export const INITIAL_PORTFOLIO_ITEMS: PortfolioItem[] = [
   },
   {
     id: 'btech-ai-ds-curriculum',
-    indexNumber: '09',
+    indexNumber: '10',
     title: 'B.Tech AI & Data Science Academic Learning',
     category: 'Academic',
     organization: 'Sri Ramakrishna Institute of Technology',
@@ -485,6 +485,9 @@ export const CERTIFICATION_TRACKS: CertificationTrack[] = [
       'Introduction to Linear Algebra with MATLAB',
       'Calculations with Vectors and Matrices',
       'Statistics Onramp',
+      'Programming Constructs',
+      'Make and Manipulate Matrices',
+      'MATLAB Desktop Tools and Troubleshooting Scripts',
     ],
   },
   {

@@ -548,7 +548,7 @@ export function ContactView() {
 
               <dd className="mt-5 border-t border-[#1A373A] pt-4">
                 <a
-                  href="https://github.com/sabarig0126"
+                  href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#23484B] bg-[#061415] px-4 py-2.5 font-kalam text-[17px] font-bold tracking-wide text-[#FFFFFF] transition-colors duration-150 ease-out group-hover/github-card:border-[#C8FF00] group-hover/github-card:bg-[#113134] group-hover/github-card:text-[#C8FF00] active:scale-[0.99] motion-reduce:active:scale-100 sm:px-5 sm:text-lg lg:text-[1.15rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00] after:absolute after:inset-0 after:rounded-2xl"

@@ -22,23 +22,6 @@ interface ProjectsViewProps {
 
 type ProjectSelectionId = 'pearl-ai' | 'upcoming';
 
-const UPCOMING_PROJECT = {
-  title: 'AGAMPANI',
-  category: 'Upcoming Builds',
-  status: 'In Development / Coming Soon',
-  subtitle: 'On-Demand Home Services Platform',
-  description:
-    'An on-demand home services platform designed to connect customers with nearby home-service professionals.',
-  developmentAreas: [
-    'Customer and Worker Portals',
-    'Service Booking',
-    'Worker Quotations',
-    'GPS Location and Tracking',
-    'Online Payments',
-    'Membership System',
-  ],
-} as const;
-
 export function ProjectsView({
   onNavigateFeature,
 }: ProjectsViewProps) {
@@ -48,6 +31,9 @@ export function ProjectsView({
   const pearlProject =
     VERIFIED_PROJECTS.find((project) => project.id === 'pearl-ai') ??
     VERIFIED_PROJECTS[0];
+  const agampaniProject =
+    VERIFIED_PROJECTS.find((project) => project.id === 'agampani') ??
+    VERIFIED_PROJECTS[1];
 
   const handleSelectProject = (
     id: ProjectSelectionId,
@@ -310,35 +296,36 @@ export function ProjectsView({
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13.5px] font-kalam sm:text-sm">
                           <span className="inline-flex items-center gap-1.5 font-bold text-[#C8FF00]">
                             <RocketIcon surface="dark" tone="lime" className="h-4 w-4 shrink-0" />
-                            <span>{UPCOMING_PROJECT.category}</span>
+                            <span>{agampaniProject.categoryLabel}</span>
                           </span>
                           <span aria-hidden="true" className="text-white/40">
                             ·
                           </span>
                           <span className="font-semibold text-[#FFFFFF]/82">
-                            {UPCOMING_PROJECT.status}
+                            {agampaniProject.status}
                           </span>
                         </div>
 
                         <h2 className="mt-2.5 font-road-rage text-[2.4rem] font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.25rem]">
-                          {UPCOMING_PROJECT.title}
+                          {agampaniProject.title}
                         </h2>
 
                         <p className="mt-2 font-kalam text-[15px] font-bold text-[#FEF309] sm:text-[16px]">
-                          {UPCOMING_PROJECT.subtitle}
+                          {agampaniProject.subtitle}
                         </p>
 
                         <p className="mt-2.5 max-w-2xl font-kalam text-[15.5px] leading-relaxed text-[#FFFFFF]/90 sm:text-[16.5px]">
-                          {UPCOMING_PROJECT.description}
+                          {agampaniProject.description}
                         </p>
 
                         <dl className="mt-4 grid grid-cols-1 gap-2.5 border-t border-white/25 pt-4 sm:grid-cols-2 sm:gap-3">
                           <div className="flex flex-col justify-between rounded-xl border border-white/25 bg-[#081C1D]/65 p-3 sm:p-3.5">
-                            <dt className="font-caveat text-xl font-normal tracking-wide text-[#FEF309]">
-                              Category
+                            <dt className="flex items-center gap-2 font-caveat text-xl font-normal tracking-wide text-[#FEF309]">
+                              <CpuIcon surface="dark" tone="pink" className="h-4.5 w-4.5 shrink-0" />
+                              <span>Technology</span>
                             </dt>
                             <dd className="mt-1 font-kalam text-[15px] font-semibold leading-snug text-[#FFFFFF] sm:text-[15.5px]">
-                              {UPCOMING_PROJECT.category}
+                              {agampaniProject.technology}
                             </dd>
                           </div>
 
@@ -347,29 +334,30 @@ export function ProjectsView({
                               Status
                             </dt>
                             <dd className="mt-1 font-kalam text-[15px] font-bold leading-snug text-[#C8FF00] sm:text-[15.5px]">
-                              {UPCOMING_PROJECT.status}
+                              {agampaniProject.status}
                             </dd>
                           </div>
                         </dl>
                       </div>
                     </div>
 
-                    {/* Right Column: Key Development Areas */}
+                    {/* Right Column: Key Features */}
                     <div className="glass-orbit-border flex min-w-0 flex-col justify-between rounded-2xl border border-white/25 bg-[#081C1D]/62 p-3.5 shadow-inner sm:p-4 lg:col-span-12 xl:col-span-6">
                       <div>
                         <div className="flex items-baseline justify-between gap-2 border-b border-white/25 pb-2">
                           <h3 className="font-caveat text-[1.4rem] font-normal tracking-wide text-[#FEF309] sm:text-[1.6rem]">
-                            Key Development Areas
+                            {agampaniProject.featuresTitle}
                           </h3>
                           <span className="font-kalam text-sm font-bold text-[#EC4186] tabular-nums">
-                            06 Areas
+                            {String(agampaniProject.features.length).padStart(2, '0')}{' '}
+                            {agampaniProject.featuresCountLabel}
                           </span>
                         </div>
 
                         <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
-                          {UPCOMING_PROJECT.developmentAreas.map((area) => (
+                          {agampaniProject.features.map((feature) => (
                             <li
-                              key={area}
+                              key={feature}
                               className="flex items-start gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-3 py-2 font-kalam text-[15px] leading-snug text-[#FFFFFF] transition-colors duration-200 hover:border-[#EC4186]/55 hover:bg-white/[0.1] sm:px-3.5 sm:text-base"
                             >
                               <CheckVerifiedIcon
@@ -378,14 +366,14 @@ export function ProjectsView({
                                 aria-hidden="true"
                                 className="mt-[2.5px] h-4.5 w-4.5 shrink-0"
                               />
-                              <span className="min-w-0 break-words">{area}</span>
+                              <span className="min-w-0 break-words">{feature}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
 
                       <p className="mt-2.5 border-t border-white/20 pt-2 font-kalam text-[13px] leading-snug text-[#FFFFFF]/78 sm:text-[13.5px]">
-                        {UPCOMING_PROJECT.subtitle} · {UPCOMING_PROJECT.status}.
+                        {agampaniProject.featuresFootnote}
                       </p>
                     </div>
                   </div>

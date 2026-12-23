@@ -74,16 +74,20 @@ const ACHIEVEMENT_ITEMS = [
     detail: 'Design Thinking – A Primer, IIT Madras (63%)',
   },
   {
+    label: 'Smart India Hackathon:',
+    detail: 'Internal round, college level (SRIT)',
+  },
+  {
+    label: 'INNOVATHON 2026:',
+    detail: 'Hackathon participant — CraffixWeb & Tekace, SRIT (Dec 21–22, 2026)',
+  },
+  {
     label: 'E-Cell, IIT Bombay:',
     detail: 'Illuminate Entrepreneurship Bootcamp (at SRIT)',
   },
   {
     label: 'TEDxSRIT:',
     detail: 'Participant, theme “Human in the Loop”',
-  },
-  {
-    label: 'Smart India Hackathon:',
-    detail: 'Internal round, college level',
   },
 ] as const;
 
@@ -92,6 +96,11 @@ const PROJECT_HIGHLIGHTS = [
     label: 'Pearl AI:',
     detail:
       'Personal AI assistant web app (Python/Flask, JS, SQLAlchemy, AI APIs) with auth, chat history & image generation',
+  },
+  {
+    label: 'AGAMPANI:',
+    detail:
+      'On-demand home services platform (FastAPI, Neon PostgreSQL, Razorpay, Groq) — Coming Soon',
   },
   {
     label: 'AI Portfolio & Luna🌜:',
@@ -114,7 +123,7 @@ const CERTIFICATION_ITEMS = [
   {
     label: 'MATLAB MathWorks:',
     detail:
-      'Onramp, Symbolic Math, Coder, Writing Functions, Linear Algebra, Vectors & Matrices, Statistics',
+      'Onramp, Symbolic Math, Coder, Writing Functions, Linear Algebra, Vectors & Matrices, Statistics, Programming Constructs, Make & Manipulate Matrices, Desktop Tools & Troubleshooting Scripts',
   },
   {
     label: 'Python & Data Science (Infosys):',
@@ -199,6 +208,8 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
     if (naturalW <= 0 || naturalH <= 0) return;
 
     const isDesktopFit = window.innerWidth >= 1024;
+    let chosenW = availW;
+    let chosenH = naturalH;
     let scale = Math.min(1, availW / naturalW);
 
     if (isDesktopFit) {
@@ -210,22 +221,62 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
         : 52;
       const sectionPadBottom = section
         ? parseFloat(window.getComputedStyle(section).paddingBottom) || 0
-        : 40;
+        : 24;
       const availH = Math.max(
         260,
-        window.innerHeight - deskTop - footerH - sectionPadBottom - padY - 6
+        window.innerHeight - deskTop - footerH - sectionPadBottom - padY - 12
       );
-      scale = Math.min(scale, availH / naturalH);
+
+      // Measure unscaled height at the container's inner width first
+      const measureHeightAt = (widthPx: number) => {
+        paper.style.width = `${Math.round(widthPx)}px`;
+        return paper.offsetHeight;
+      };
+
+      const baseH = measureHeightAt(availW);
+      chosenW = availW;
+      chosenH = baseH;
+
+      if (baseH > availH) {
+        // Widen the natural broadsheet proportionally so text wraps into fewer lines
+        // and uniform scaling fills the entire container width without large dark side margins.
+        let low = availW;
+        let high = Math.round(availW * 1.65);
+        const highH = measureHeightAt(high);
+
+        if (highH * (availW / high) <= availH) {
+          let bestW = high;
+          let bestH = highH;
+          for (let i = 0; i < 6; i += 1) {
+            const mid = Math.round((low + high) / 2);
+            const midH = measureHeightAt(mid);
+            if (midH * (availW / mid) <= availH) {
+              bestW = mid;
+              bestH = midH;
+              high = mid;
+            } else {
+              low = mid;
+            }
+          }
+          chosenW = bestW;
+          chosenH = bestH;
+        } else {
+          chosenW = high;
+          chosenH = highH;
+        }
+      }
+
+      paper.style.width = '';
+      scale = Math.min(availW / chosenW, availH / chosenH);
+      scale = Math.max(0.5, Math.min(1, scale));
     }
 
-    scale = Math.max(isDesktopFit ? 0.52 : 0.25, scale);
-
-    // Maintain original aspect ratio (contain behavior) whenever natural box exceeds viewport/desk bounds
-    if (scale < 0.998 || naturalW > availW + 0.5) {
-      stage.style.setProperty('--paper-natural-w', `${naturalW}px`);
+    // Maintain exact original aspect ratio (contain behavior) with equal minimal side spacing
+    if (scale < 0.998 || chosenW > availW + 0.5) {
+      stage.style.setProperty('--paper-natural-w', `${Math.round(chosenW)}px`);
       stage.style.setProperty('--paper-transform', `scale(${scale.toFixed(4)})`);
-      stage.style.setProperty('--paper-w', `${Math.floor(naturalW * scale)}px`);
-      stage.style.setProperty('--paper-h', `${Math.ceil(naturalH * scale)}px`);
+      stage.style.setProperty('--paper-w', `${Math.floor(chosenW * scale)}px`);
+      stage.style.setProperty('--paper-h', `${Math.ceil(chosenH * scale)}px`);
     }
   }, []);
 
@@ -251,7 +302,6 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
     if (typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(handleResize);
       if (deskRef.current) observer.observe(deskRef.current);
-      if (paperRef.current) observer.observe(paperRef.current);
     }
 
     let cancelled = false;
@@ -284,7 +334,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
       {/* Liquid Glass Desk Framing the Full-Width Tilted Newspaper Stack */}
       <div
         ref={deskRef}
-        className="newspaper-desk newspaper-desk-fit relative overflow-x-clip rounded-2xl border border-white/35 px-3.5 py-5 sm:px-6 sm:py-6 lg:px-6 lg:py-4"
+        className="newspaper-desk newspaper-desk-fit relative overflow-x-clip rounded-2xl border border-white/35 px-2 py-2.5 sm:px-3 sm:py-3 lg:px-3 lg:py-2.5"
       >
         <div ref={stageRef} className="newspaper-stage-fit relative z-10 w-full">
           <div
@@ -294,15 +344,15 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
             {/* Layered, Tilted Off-White Paper Backing Sheets */}
             <div
               aria-hidden="true"
-              className="newspaper-sheet-layer pointer-events-none absolute inset-0 rounded-[2px] bg-[#E5E0D5] -rotate-[1.4deg] -translate-x-1 -translate-y-0.5 sm:-rotate-[1.8deg] sm:-translate-x-2 sm:-translate-y-1"
+              className="newspaper-sheet-layer pointer-events-none absolute inset-0 rounded-[2px] bg-[#E5E0D5] -rotate-[0.9deg] -translate-x-1 -translate-y-0.5 sm:-rotate-[1deg] sm:-translate-x-1 sm:-translate-y-0.5 lg:-rotate-[0.45deg] lg:-translate-x-1 lg:-translate-y-0.5"
             />
             <div
               aria-hidden="true"
-              className="newspaper-sheet-layer pointer-events-none absolute inset-0 rounded-[2px] bg-[#ECE8DE] rotate-[1.1deg] translate-x-1 translate-y-0.5 sm:rotate-[1.5deg] sm:translate-x-2 sm:translate-y-1"
+              className="newspaper-sheet-layer pointer-events-none absolute inset-0 rounded-[2px] bg-[#ECE8DE] rotate-[0.8deg] translate-x-1 translate-y-0.5 sm:rotate-[0.9deg] sm:translate-x-1 sm:translate-y-0.5 lg:rotate-[0.4deg] lg:translate-x-1 lg:translate-y-0.5"
             />
             <div
               aria-hidden="true"
-              className="newspaper-sheet-layer pointer-events-none absolute inset-0 hidden rounded-[2px] bg-[#F0ECE3] -rotate-[0.75deg] translate-x-1 -translate-y-0.5 sm:block"
+              className="newspaper-sheet-layer pointer-events-none absolute inset-0 hidden rounded-[2px] bg-[#F0ECE3] -rotate-[0.5deg] translate-x-0.5 -translate-y-0.5 sm:block lg:-rotate-[0.25deg]"
             />
 
             {/* Single-Screen Foreground Cream Newspaper Broadsheet */}
@@ -311,7 +361,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
               aria-label="Sabarivasan G Single-Page Newspaper Resume"
-              className="newspaper-sheet-front relative rounded-[2px] px-3 py-2 text-[#141414] sm:px-5 sm:py-3 md:-rotate-[0.35deg] lg:px-[clamp(1.1rem,1.8vw,1.75rem)] lg:py-[clamp(0.45rem,0.9dvh,0.8rem)]"
+              className="newspaper-sheet-front relative rounded-[2px] px-3 py-2 text-[#141414] sm:px-5 sm:py-3 md:-rotate-[0.2deg] lg:rotate-0 lg:px-[clamp(1rem,1.4vw,1.5rem)] lg:py-[clamp(0.4rem,0.75dvh,0.7rem)]"
             >
               {/* Subtle Newsprint Grain Overlay */}
               <svg

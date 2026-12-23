@@ -10,7 +10,11 @@ import {
   useState,
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { PROFILE } from '../../data/projects';
+import {
+  PROFILE,
+  VERIFIED_CERTIFICATES_COUNT,
+  VERIFIED_ISSUER_COUNT,
+} from '../../data/projects';
 
 interface PortfolioPdfViewProps {
   onReturnPreviousView?: () => void;
@@ -668,9 +672,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
           {/* Tablet (Portrait & Landscape): Existing Keyboard/Swipe Hint, No Remote */}
           {isTablet && (
             <p className="mt-2.5 text-center font-kalam text-sm text-[#FFFFFF]/82">
-              {isPortrait
-                ? 'Swipe or Tap Arrows to Navigate'
-                : 'Tap Arrows or Swipe to Navigate'}
+              Swipe to Navigate
             </p>
           )}
 
@@ -1211,7 +1213,7 @@ function renderSlideContent(index: number) {
               <h2 className="font-kalam text-[1.3rem] font-bold text-[#C8FF00]">
                 3. MATLAB – MathWorks
               </h2>
-              <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 font-kalam text-[1.06rem] leading-snug text-[#FFFFFF]">
+              <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 font-kalam text-[0.98rem] leading-snug text-[#FFFFFF]">
                 <li>• MATLAB Onramp</li>
                 <li>• Symbolic Math Onramp</li>
                 <li>• MATLAB Coder Onramp</li>
@@ -1219,6 +1221,9 @@ function renderSlideContent(index: number) {
                 <li>• Introduction to Linear Algebra with MATLAB</li>
                 <li>• Calculations with Vectors and Matrices</li>
                 <li>• Statistics Onramp</li>
+                <li>• Programming Constructs</li>
+                <li>• Make and Manipulate Matrices</li>
+                <li>• MATLAB Desktop Tools and Troubleshooting Scripts</li>
                 <li>• + 5 Data Analysis Courses (Slide 10)</li>
               </ul>
             </div>
@@ -1316,7 +1321,7 @@ function renderSlideContent(index: number) {
                 • Technical Learning
               </h2>
               <p className="mt-1 text-[#FFFFFF]/88">
-                Completed 35 technical courses across MathWorks, Infosys Springboard, MongoDB, IBM, Simplilearn &amp; Tech Mahindra Foundation.
+                Completed {VERIFIED_CERTIFICATES_COUNT - 3} technical courses ({VERIFIED_CERTIFICATES_COUNT} verified certificates incl. 3 event credentials) across {VERIFIED_ISSUER_COUNT} organizations.
               </p>
             </li>
 
@@ -1331,10 +1336,10 @@ function renderSlideContent(index: number) {
 
             <li className="border-b border-white/20 pb-3.5 lg:border-b-0 lg:pb-0">
               <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF00]">
-                • Smart India Hackathon (SIH)
+                • Hackathons (SIH &amp; INNOVATHON 2026)
               </h2>
               <p className="mt-1 text-[#FFFFFF]/88">
-                Participated in the internal round of the Smart India Hackathon at college.
+                Smart India Hackathon (Internal Round) &amp; INNOVATHON 2026 (CraffixWeb &amp; Tekace, SRIT, Dec 21–22, 2026).
               </p>
             </li>
 
