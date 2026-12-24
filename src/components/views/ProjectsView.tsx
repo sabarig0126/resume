@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { motion } from 'motion/react';
+import { Network } from 'lucide-react';
 import {
   ArrowRightIcon,
   CheckVerifiedIcon,
@@ -12,19 +13,35 @@ import { prefetchViewChunk } from '../../lib/assetPreloader';
 import { triggerCrystalBurst } from '../../lib/glassEffects';
 import { soundEffects } from '../../lib/soundEffects';
 import { FeatureId } from '../../types/portfolio';
+import type { Project3DNodeId } from '../Projects3DNetwork';
 import { TiltCard } from '../TiltCard';
+
+const loadProjects3DNetwork = () => import('../Projects3DNetwork');
+const LazyProjects3DNetwork = lazy(loadProjects3DNetwork);
+let projects3DPrefetched = false;
+function prefetchProjects3DNetwork(): void {
+  if (projects3DPrefetched) return;
+  projects3DPrefetched = true;
+  void loadProjects3DNetwork().catch(() => {
+    projects3DPrefetched = false;
+  });
+}
 
 interface ProjectsViewProps {
   onNavigateFeature: (feature: FeatureId) => void;
 }
 
 type ProjectSelectionId = 'pearl-ai' | 'upcoming';
+type ProjectsViewMode = 'normal' | '3d';
 
 export function ProjectsView({
   onNavigateFeature,
 }: ProjectsViewProps) {
   const [selectedProject, setSelectedProject] =
     useState<ProjectSelectionId>('pearl-ai');
+  const [viewMode, setViewMode] = useState<ProjectsViewMode>('normal');
+  const [selected3dNode, setSelected3dNode] =
+    useState<Project3DNodeId>('pearl-ai');
 
   const pearlProject =
     VERIFIED_PROJECTS.find((project) => project.id === 'pearl-ai') ??
@@ -42,9 +59,51 @@ export function ProjectsView({
     }
     soundEffects.playGlassInteract();
     setSelectedProject(id);
+    setSelected3dNode(id === 'upcoming' ? 'agampani' : 'pearl-ai');
+  };
+
+  const handleOpen3DView = (el?: HTMLButtonElement | null) => {
+    if (el) {
+      triggerCrystalBurst(el, 'sparkle');
+    }
+    soundEffects.playGlassInteract();
+    setSelected3dNode(selectedProject === 'upcoming' ? 'agampani' : 'pearl-ai');
+    setViewMode('3d');
+  };
+
+  const handleNodeChange3D = (nodeId: Project3DNodeId) => {
+    setSelected3dNode(nodeId);
+    if (nodeId === 'pearl-ai') {
+      setSelectedProject('pearl-ai');
+    } else if (nodeId === 'agampani') {
+      setSelectedProject('upcoming');
+    }
   };
 
   const isPearlSelected = selectedProject === 'pearl-ai';
+
+  if (viewMode === '3d') {
+    return (
+      <section className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+        <Suspense
+          fallback={
+            <div className="flex h-[calc(100dvh-10rem)] min-h-[380px] w-full flex-col items-center justify-center overflow-hidden bg-[#061617] text-center">
+              <Network className="h-8 w-8 text-[#C8FF00]" aria-hidden="true" />
+              <p className="mt-3 font-kalam text-base font-semibold text-[#FFFFFF]/90">
+                Loading 3D Project Network...
+              </p>
+            </div>
+          }
+        >
+          <LazyProjects3DNetwork
+            initialSelectedNode={selected3dNode}
+            onSelectNodeChange={handleNodeChange3D}
+            onBackToProjects={() => setViewMode('normal')}
+          />
+        </Suspense>
+      </section>
+    );
+  }
 
   return (
     <section className="mx-auto flex w-full max-w-[96%] flex-1 flex-col overflow-x-clip px-3 py-3.5 sm:max-w-[94%] sm:px-5 sm:py-4 lg:max-w-[94%] lg:px-6 lg:py-5 xl:max-w-[min(92%,1540px)]">
@@ -372,6 +431,18 @@ export function ProjectsView({
             Explore My Showcase
           </p>
           <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+            <button
+              type="button"
+              data-sfx="custom"
+              onPointerEnter={prefetchProjects3DNetwork}
+              onFocus={prefetchProjects3DNetwork}
+              onTouchStart={prefetchProjects3DNetwork}
+              onClick={(e) => handleOpen3DView(e.currentTarget)}
+              className="touch-press inline-flex min-h-[40px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-[#C8FF00]/65 bg-[#C8FF00]/14 px-4.5 py-2 text-[14.5px] font-semibold text-[#C8FF00] backdrop-blur-md transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-[#C8FF00] hover:bg-[#C8FF00]/24 whitespace-nowrap sm:w-auto sm:text-[15px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+            >
+              <Network className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>3D Project Visualization</span>
+            </button>
             <button
               type="button"
               data-sfx="custom"

@@ -8,6 +8,8 @@ export default function handler(
   const method = (req.method || 'GET').toUpperCase();
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
   if (method !== 'GET' && method !== 'HEAD') {
     res.statusCode = 405;

@@ -231,18 +231,45 @@ export interface ChatServiceResult {
   };
 }
 
-export function extractClientIp(headers: Record<string, string | string[] | undefined>, fallbackIp?: string): string {
+export function extractClientIp(
+  headers: Record<string, string | string[] | undefined>,
+  fallbackIp?: string,
+  preferFallbackIp = false
+): string {
+  const validateIpToken = (raw: string): string => {
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.length > 64) return '';
+    // IPv4 check (each octet 0..255)
+    if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(trimmed)) {
+      const octets = trimmed.split('.').map(Number);
+      if (octets.every((n) => n >= 0 && n <= 255)) return trimmed;
+      return '';
+    }
+    // IPv6 check (optionally bracketed)
+    const unwrapped = trimmed.startsWith('[') && trimmed.endsWith(']') ? trimmed.slice(1, -1) : trimmed;
+    if (unwrapped.includes(':') && /^[a-fA-F0-9:.]+$/.test(unwrapped)) {
+      return unwrapped;
+    }
+    return '';
+  };
+
+  if (preferFallbackIp && typeof fallbackIp === 'string') {
+    const trusted = validateIpToken(fallbackIp);
+    if (trusted) return trusted;
+  }
   const forwarded = headers['x-forwarded-for'];
   const rawForwarded = Array.isArray(forwarded) ? forwarded[0] : forwarded;
   if (typeof rawForwarded === 'string' && rawForwarded.trim()) {
-    return rawForwarded.split(',')[0].trim();
+    const candidate = validateIpToken(rawForwarded.split(',')[0] ?? '');
+    if (candidate) return candidate;
   }
   const realIp = headers['x-real-ip'];
   const rawReal = Array.isArray(realIp) ? realIp[0] : realIp;
   if (typeof rawReal === 'string' && rawReal.trim()) {
-    return rawReal.trim();
+    const candidate = validateIpToken(rawReal);
+    if (candidate) return candidate;
   }
-  return fallbackIp || 'unknown';
+  return (typeof fallbackIp === 'string' && validateIpToken(fallbackIp)) || 'unknown';
 }
 
 function checkRateLimit(clientIp: string): { allowed: boolean; retryAfterSeconds: number } {

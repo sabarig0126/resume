@@ -77,7 +77,8 @@ const ChatLauncher = memo(function ChatLauncher({
       onClick={onToggle}
       aria-expanded={isOpen}
       aria-label={isOpen ? 'Close Sabari’s Luna' : 'Open Sabari’s Luna'}
-      title="Sabari’s Luna"
+      data-tooltip="Sabari’s Luna"
+      data-tooltip-pos="top-end"
       className="touch-press fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] select-none rounded-full transition-transform duration-200 hover:scale-[1.02] sm:bottom-6 sm:right-6 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
     >
       <span className="glass-surface glass-interactive inline-flex max-w-full items-center gap-2 rounded-full border border-white/45 bg-gradient-to-r from-[#081C1D]/95 via-[#081C1D]/90 to-[#EC4186]/16 py-1.5 pl-1.5 pr-3.5 text-left shadow-[0_14px_34px_-8px_rgba(8,28,29,0.58),0_0_24px_-6px_rgba(236,65,134,0.22)] backdrop-blur-xl hover:border-[#C8FF00]/75 sm:gap-3 sm:pl-2 sm:pr-5">
@@ -379,8 +380,9 @@ const ChatInputForm = memo(function ChatInputForm({
             type="button"
             onClick={onStopGenerating}
             aria-label="Stop generating"
-            title="Stop generating"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/55 bg-[#EC4186] transition-colors hover:bg-[#EC4186]/90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+            data-tooltip="Stop generating"
+            data-tooltip-pos="top-end"
+            className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/55 bg-[#EC4186] transition-colors hover:bg-[#EC4186]/90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
           >
             <StopBlockIcon surface="pink" className="h-4 w-4" />
           </button>
@@ -390,8 +392,9 @@ const ChatInputForm = memo(function ChatInputForm({
             data-sfx="custom"
             disabled={!inputValue.trim()}
             aria-label="Send message"
-            title="Send message"
-            className="icon-btn-light-to-dark inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#C8FF00] text-[#081C1D] shadow-[0_0_14px_-3px_rgba(200,255,0,0.48)] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:bg-white/20 disabled:bg-none disabled:text-white/75 disabled:opacity-75 disabled:shadow-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+            data-tooltip="Send message"
+            data-tooltip-pos="top-end"
+            className="icon-btn-light-to-dark relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#C8FF00] text-[#081C1D] shadow-[0_0_14px_-3px_rgba(200,255,0,0.48)] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:bg-white/20 disabled:bg-none disabled:text-white/75 disabled:opacity-75 disabled:shadow-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
           >
             <SendVectorIcon surface="light" className="h-4.5 w-4.5" />
           </button>
@@ -1131,8 +1134,9 @@ export function PortfolioChatbot() {
                     data-sfx="custom"
                     onClick={handleClearChat}
                     aria-label="Clear chat"
-                    title="Clear chat"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                    data-tooltip="Clear chat"
+                    data-tooltip-pos="bottom-end"
+                    className="relative inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                   >
                     <TrashBinIcon surface="dark" tone="silver" className="h-4.5 w-4.5" />
                   </button>
@@ -1142,8 +1146,9 @@ export function PortfolioChatbot() {
                     data-sfx="custom"
                     onClick={(e) => handleClose(e.currentTarget)}
                     aria-label="Close chat"
-                    title="Close chat"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                    data-tooltip="Close chat"
+                    data-tooltip-pos="bottom-end"
+                    className="relative inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                   >
                     <CloseIcon surface="dark" tone="silver" className="h-4.5 w-4.5" />
                   </button>
@@ -1161,8 +1166,9 @@ export function PortfolioChatbot() {
                   onClick={handleToggleFaqSection}
                   aria-expanded={isFaqSectionOpen}
                   aria-label={isFaqSectionOpen ? 'Collapse FAQ section' : 'Expand FAQ section'}
-                  title={isFaqSectionOpen ? 'Collapse FAQ section' : 'Expand FAQ section'}
-                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+                  data-tooltip={isFaqSectionOpen ? 'Collapse FAQ section' : 'Expand FAQ section'}
+                  data-tooltip-pos="bottom-end"
+                  className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-transform duration-150 hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
                   <ChevronDownIcon
                     surface="dark"

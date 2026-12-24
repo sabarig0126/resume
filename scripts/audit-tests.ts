@@ -1,0 +1,424 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import net from 'node:net';
+import path from 'node:path';
+import { CERTIFICATES } from '../src/data/certificates.ts';
+import {
+  PROFILE,
+  PROOF_METRICS,
+  VERIFIED_CERTIFICATES_COUNT,
+  VERIFIED_ISSUER_COUNT,
+} from '../src/data/projects.ts';
+import {
+  detectTurnLanguage,
+  extractClientIp,
+  sanitizeMessages,
+} from '../server/groqChatService.ts';
+import { evaluateMathExpression } from '../server/liveInternetSearch.ts';
+import { buildLiveWebsiteSnapshot } from '../server/livePortfolioAnalyzer.ts';
+
+const BASE_URL = process.env.AUDIT_BASE_URL || 'http://127.0.0.1:3000';
+const ROOT = path.resolve(import.meta.dirname, '..');
+
+interface TestResult {
+  name: string;
+  passed: boolean;
+  detail?: string;
+}
+
+const results: TestResult[] = [];
+
+async function runTest(name: string, fn: () => void | Promise<void>) {
+  try {
+    await fn();
+    results.push({ name, passed: true });
+    console.log(`PASS  ${name}`);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    results.push({ name, passed: false, detail: msg });
+    console.log(`FAIL  ${name}\n      ${msg}`);
+  }
+}
+
+function rawHttpGet(
+  urlPath: string,
+  hostHeader: string
+): Promise<{ raw: string }> {
+  const parsed = new URL(BASE_URL);
+  return new Promise((resolve, reject) => {
+    const socket = net.createConnection(
+      { host: parsed.hostname, port: Number(parsed.port) || 80 },
+      () => {
+        socket.write(
+          `GET ${urlPath} HTTP/1.1\r\nHost: ${hostHeader}\r\nConnection: close\r\n\r\n`
+        );
+      }
+    );
+    let data = '';
+    socket.setEncoding('utf8');
+    socket.on('data', (chunk) => {
+      data += chunk;
+    });
+    socket.on('end', () => resolve({ raw: data }));
+    socket.on('error', reject);
+  });
+}
+
+async function main() {
+  console.log(`\nRunning Portfolio Audit Tests against ${BASE_URL}\n`);
+
+  // 1. Data & Integrity Unit Checks
+  await runTest('Certificates count (41) and unique issuers (10) match data', () => {
+    assert.equal(CERTIFICATES.length, 41);
+    assert.equal(VERIFIED_CERTIFICATES_COUNT, 41);
+    assert.equal(VERIFIED_ISSUER_COUNT, 10);
+    const ids = new Set(CERTIFICATES.map((c) => c.id));
+    assert.equal(ids.size, CERTIFICATES.length, 'Duplicate certificate IDs found');
+    assert.equal(PROOF_METRICS[0]?.value, '41');
+  });
+
+  await runTest('All 41 certificate assets and responsive variants exist on disk', () => {
+    const missing: string[] = [];
+    for (const cert of CERTIFICATES) {
+      const fullWebp = path.join(ROOT, 'public', cert.imageUrl);
+      const fullAvif = fullWebp.replace(/\.webp$/i, '.avif');
+      const thumbWebp = fullWebp.replace('/assets/certificates/', '/assets/certificates/thumbs/');
+      const thumbAvif = thumbWebp.replace(/\.webp$/i, '.avif');
+      const w420Webp = thumbWebp.replace(/\.webp$/i, '-420.webp');
+      const w420Avif = thumbWebp.replace(/\.webp$/i, '-420.avif');
+      const w960Webp = thumbWebp.replace(/\.webp$/i, '-960.webp');
+      const w960Avif = thumbWebp.replace(/\.webp$/i, '-960.avif');
+      for (const file of [fullWebp, fullAvif, thumbWebp, thumbAvif, w420Webp, w420Avif, w960Webp, w960Avif]) {
+        if (!fs.existsSync(file)) missing.push(path.relative(ROOT, file));
+      }
+    }
+    assert.equal(missing.length, 0, `Missing cert files: ${missing.slice(0, 5).join(', ')}`);
+  });
+
+  await runTest('All static /assets/ references across src/ and index.html exist', () => {
+    const scanFiles: string[] = [path.join(ROOT, 'index.html')];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(ts|tsx|css|html)$/.test(entry.name)) scanFiles.push(full);
+      }
+    };
+    walk(path.join(ROOT, 'src'));
+
+    const missing = new Set<string>();
+    const refRe = /\/assets\/[A-Za-z0-9_./-]+\.(?:avif|webp|png|jpe?g|svg|ico|pdf)/gi;
+    for (const file of scanFiles) {
+      const content = fs.readFileSync(file, 'utf8');
+      for (const match of content.matchAll(refRe)) {
+        const ref = match[0];
+        const diskPath = path.join(ROOT, 'public', ref);
+        if (!fs.existsSync(diskPath)) missing.add(`${path.relative(ROOT, file)} -> ${ref}`);
+      }
+    }
+    assert.equal(missing.size, 0, `Missing asset refs: ${Array.from(missing).join('; ')}`);
+  });
+
+  // 2. Regression checks for preserved UI requirements
+  await runTest('Overview verbatim About Me, Career Objective, and non-clickable names preserved', () => {
+    assert.equal(
+      PROFILE.aboutLead,
+      'Second-year B.Tech Artificial Intelligence and Data Science student at Sri Ramakrishna Institute of Technology, passionate about programming, data analysis, and emerging technologies, building skills through certified courses and hands-on practice.'
+    );
+    assert.equal(
+      PROFILE.careerObjective,
+      'To build a successful career in technology by applying my knowledge of programming, data analysis and mathematics to Artificial Intelligence and Data Science, growing through continuous learning, dedication and hands-on practice.'
+    );
+    const overviewSrc = fs.readFileSync(path.join(ROOT, 'src/components/views/OverviewView.tsx'), 'utf8');
+    assert.match(overviewSrc, /data-cursor="text"[\s\S]*Sabarivasan(?:&apos;|')s Profile/);
+    assert.match(overviewSrc, /data-cursor="text"[\s\S]*PROFILE\.name/);
+    assert.doesNotMatch(overviewSrc, /<a\b/);
+  });
+
+  await runTest('Header renders floating glass navbar with non-clickable Sabarivasan G text', () => {
+    const headerSrc = fs.readFileSync(path.join(ROOT, 'src/components/Header.tsx'), 'utf8');
+    assert.match(headerSrc, /backdrop-blur-xl/);
+    assert.match(headerSrc, /<span[^>]*data-cursor="text"[^>]*data-glass-ripple="none"[^>]*>\s*\{PROFILE\.name\}\s*<\/span>/);
+    assert.doesNotMatch(headerSrc, /<a\b/);
+  });
+
+  await runTest('Footer contains exact required text and 3 links in order', () => {
+    const footerSrc = fs.readFileSync(path.join(ROOT, 'src/components/SiteFooter.tsx'), 'utf8');
+    const cIdx = footerSrc.indexOf('© 2026 Sabarivasan’s Portfolio Website. All Rights Reserved.');
+    const pIdx = footerSrc.indexOf('Privacy Policy');
+    const tIdx = footerSrc.indexOf('Terms &amp; Conditions');
+    const kIdx = footerSrc.indexOf('Cookie Preferences');
+    assert.ok(cIdx !== -1 && pIdx > cIdx && tIdx > pIdx && kIdx > tIdx, 'Footer text/order mismatch');
+  });
+
+  await runTest('Strict hyperlink rule: content <a>/href restricted exclusively to ContactView (plus internal footer legal routes)', () => {
+    const allSrcFiles: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(ts|tsx)$/.test(entry.name)) allSrcFiles.push(full);
+      }
+    };
+    walk(path.join(ROOT, 'src'));
+
+    for (const full of allSrcFiles) {
+      const rel = path.relative(ROOT, full).replace(/\\/g, '/');
+      if (rel === 'src/components/views/ContactView.tsx') continue;
+      if (rel === 'src/components/SiteFooter.tsx') continue;
+      const src = fs.readFileSync(full, 'utf8');
+      assert.doesNotMatch(src, /<a\b/, `${rel} contains an unauthorized <a> tag`);
+      if (rel === 'src/components/ChatMarkdown.tsx') {
+        assert.doesNotMatch(src, /\bhref\s*=/, `${rel} contains an unauthorized href attribute`);
+      } else if (rel !== 'src/lib/seo.ts' && rel !== 'src/lib/assetPreloader.ts') {
+        assert.doesNotMatch(src, /\bhref\s*=/, `${rel} contains an unauthorized href attribute`);
+      }
+    }
+
+    const footerSrc = fs.readFileSync(path.join(ROOT, 'src/components/SiteFooter.tsx'), 'utf8');
+    const footerHrefs = Array.from(footerSrc.matchAll(/\bhref=\{([^}]+)\}/g)).map((m) => m[1].trim());
+    assert.deepEqual(
+      footerHrefs,
+      ['FEATURE_PATHS.privacy', 'FEATURE_PATHS.terms'],
+      `Unexpected footer hrefs: ${footerHrefs.join(', ')}`
+    );
+
+    const contactSrc = fs.readFileSync(path.join(ROOT, 'src/components/views/ContactView.tsx'), 'utf8');
+    const contactAnchorCount = (contactSrc.match(/<a\b/g) || []).length;
+    assert.equal(contactAnchorCount, 6, `Expected 6 approved <a> tags on ContactView, found ${contactAnchorCount}`);
+    assert.ok(!contactSrc.includes('after:inset-0'), 'GitHub link must not stretch across the entire card');
+    assert.ok(contactSrc.includes('maxLength={120}'), 'Company name input missing maxLength={120}');
+    assert.ok(contactSrc.includes('maxLength={160}'), 'Email input missing maxLength={160}');
+    assert.ok(contactSrc.includes('maxLength={3000}'), 'Message textarea missing maxLength={3000}');
+  });
+
+  await runTest('Static safety & UX hygiene: zero native tooltips, zero dangerous DOM sinks, zero window.open/alert', () => {
+    const allSrcFiles: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(ts|tsx)$/.test(entry.name)) allSrcFiles.push(full);
+      }
+    };
+    walk(path.join(ROOT, 'src'));
+
+    const bannedPatterns: Array<{ label: string; regex: RegExp }> = [
+      { label: 'native title= attribute', regex: /\btitle\s*=\s*["'{]/ },
+      { label: 'dangerouslySetInnerHTML', regex: /\bdangerouslySetInnerHTML\b/ },
+      { label: 'innerHTML assignment', regex: /\.innerHTML\s*=/ },
+      { label: 'outerHTML assignment', regex: /\.outerHTML\s*=/ },
+      { label: 'document.write', regex: /\bdocument\.write\s*\(/ },
+      { label: 'eval()', regex: /\beval\s*\(/ },
+      { label: 'new Function', regex: /\bnew\s+Function\s*\(/ },
+      { label: 'window.open', regex: /\bwindow\.open\s*\(/ },
+      { label: 'window.alert', regex: /\bwindow\.alert\s*\(/ },
+    ];
+
+    for (const full of allSrcFiles) {
+      const rel = path.relative(ROOT, full).replace(/\\/g, '/');
+      const src = fs.readFileSync(full, 'utf8');
+      for (const { label, regex } of bannedPatterns) {
+        if (label === 'native title= attribute' && rel === 'src/lib/seo.ts') continue;
+        if (label === 'native title= attribute' && src.match(regex)) {
+          // Allow object property `title:` (never JSX `title=`)
+          assert.ok(false, `${rel} contains disallowed ${label}`);
+        } else if (label !== 'native title= attribute') {
+          assert.doesNotMatch(src, regex, `${rel} contains disallowed ${label}`);
+        }
+      }
+    }
+
+    const pdfSrc = fs.readFileSync(path.join(ROOT, 'src/components/views/PortfolioPdfView.tsx'), 'utf8');
+    assert.ok(!pdfSrc.includes('data-tooltip="Standby"'), 'Dead Standby tooltip still present in PortfolioPdfView');
+
+    const netSrc = fs.readFileSync(path.join(ROOT, 'src/components/Projects3DNetwork.tsx'), 'utf8');
+    assert.ok(netSrc.includes('mountEl.replaceChildren()'), 'Projects3DNetwork should use replaceChildren()');
+    assert.ok(netSrc.includes('htmlEl.style.overflow = prevHtmlOverflow'), 'Projects3DNetwork scroll lock cleanup missing');
+    assert.ok(netSrc.includes('window.removeEventListener(\'wheel\', preventBackgroundScroll)'), 'Projects3DNetwork wheel listener cleanup missing');
+  });
+
+  // 3. Server helper unit tests
+  await runTest('livePortfolioAnalyzer resolves live 41 certs, 10 issuers, and GitHub URL', () => {
+    const snapshot = buildLiveWebsiteSnapshot(null, new Date(), 'list all certificates and count');
+    assert.ok(snapshot.includes('41'), 'Snapshot missing live cert count 41');
+    assert.ok(snapshot.includes('10 issuers'), 'Snapshot missing live 10 issuers count');
+    assert.ok(!snapshot.includes('VERIFIED_CERTIFICATES_COUNT'), 'Snapshot leaked literal constant name');
+    assert.ok(snapshot.includes('https://github.com/sabarig0126'), 'Snapshot missing GitHub URL');
+    assert.ok(snapshot.includes('TEDxSRIT'), 'Snapshot missing TEDxSRIT issuer');
+    assert.ok(snapshot.includes('CraffixWeb'), 'Snapshot missing CraffixWeb issuer');
+    assert.ok(snapshot.includes('E-Cell'), 'Snapshot missing E-Cell IIT Bombay issuer');
+  });
+
+  await runTest('extractClientIp respects trusted Express fallback IP and sanitizes headers', () => {
+    const trusted = extractClientIp(
+      { 'x-forwarded-for': '203.0.113.99, 10.0.0.1', 'x-real-ip': '198.51.100.5' },
+      '127.0.0.1',
+      true
+    );
+    assert.equal(trusted, '127.0.0.1');
+
+    const fallbackRejected = extractClientIp(
+      { 'x-forwarded-for': '192.0.2.1<script>, 10.0.0.1' },
+      '10.20.30.40',
+      false
+    );
+    assert.equal(fallbackRejected, '10.20.30.40');
+
+    const validIpv4 = extractClientIp(
+      { 'x-forwarded-for': '192.0.2.1, 10.0.0.1' },
+      undefined,
+      false
+    );
+    assert.equal(validIpv4, '192.0.2.1');
+  });
+
+  await runTest('sanitizeMessages, detectTurnLanguage, and evaluateMathExpression behave cleanly', () => {
+    assert.equal(sanitizeMessages([]), null);
+    assert.equal(sanitizeMessages([{ role: 'assistant', content: 'hi' }]), null);
+    assert.equal(sanitizeMessages([{ role: 'user', content: 'Hello' }])?.length, 1);
+    assert.equal(detectTurnLanguage('Vanakkam epdi irukinga'), 'tanglish');
+    assert.equal(detectTurnLanguage('வணக்கம்'), 'tamil');
+    assert.equal(detectTurnLanguage('What are his skills?'), 'english');
+    const math = evaluateMathExpression('(12 + 8) * 3');
+    assert.equal((math as { result?: number }).result, 60);
+  });
+
+  // 4. Live Server HTTP Route & API Tests
+  const routes = [
+    '/',
+    '/achievements',
+    '/skills',
+    '/certifications',
+    '/education',
+    '/projects',
+    '/resume',
+    '/portfolio-deck',
+    '/contact',
+    '/privacy',
+    '/terms',
+    '/non-existent-route-check',
+  ];
+
+  await runTest('All SPA routes return HTTP 200 HTML shell with security headers', async () => {
+    for (const route of routes) {
+      const res = await fetch(`${BASE_URL}${route}`);
+      assert.equal(res.status, 200, `${route} returned ${res.status}`);
+      const html = await res.text();
+      assert.ok(html.includes('<div id="root">'), `${route} missing root element`);
+      assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+      assert.equal(res.headers.get('x-powered-by'), null);
+    }
+  });
+
+  await runTest('/robots.txt and /sitemap.xml return valid content and sanitize malicious Host headers', async () => {
+    const robots = await fetch(`${BASE_URL}/robots.txt`);
+    assert.equal(robots.status, 200);
+    assert.ok((await robots.text()).includes('Sitemap:'));
+
+    const sitemap = await fetch(`${BASE_URL}/sitemap.xml`);
+    assert.equal(sitemap.status, 200);
+    const xml = await sitemap.text();
+    assert.ok(xml.includes('<urlset'));
+    assert.equal((xml.match(/<loc>/g) || []).length, 11);
+
+    const injectedSitemap = await rawHttpGet(
+      '/sitemap.xml',
+      'evil.com<script>alert(1)</script>'
+    );
+    assert.ok(!injectedSitemap.raw.includes('<script>'), 'Host header not sanitized in sitemap.xml');
+    assert.ok(!injectedSitemap.raw.includes('evil.com'), 'Unsafe Host header reflected in sitemap.xml');
+
+    const injectedRobots = await rawHttpGet(
+      '/robots.txt',
+      'evil.com\r\nX-Injected: yes'
+    );
+    assert.ok(!injectedRobots.raw.includes('X-Injected'), 'Unsafe Host header reflected in robots.txt');
+  });
+
+  await runTest('/api/health returns 200 JSON with security headers on GET and 405 on POST', async () => {
+    const getRes = await fetch(`${BASE_URL}/api/health`);
+    assert.equal(getRes.status, 200);
+    assert.equal(getRes.headers.get('cache-control'), 'no-store');
+    assert.equal(getRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(getRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    const json = (await getRes.json()) as { ok?: boolean; endpoint?: string };
+    assert.equal(json.ok, true);
+    assert.equal(json.endpoint, '/api/chat');
+
+    const postRes = await fetch(`${BASE_URL}/api/health`, { method: 'POST' });
+    assert.equal(postRes.status, 405);
+  });
+
+  await runTest('/api/chat rejects GET (405), invalid JSON (400), empty payload (400), honeypot (400), spam links (400), oversized body (413)', async () => {
+    const getRes = await fetch(`${BASE_URL}/api/chat`);
+    assert.equal(getRes.status, 405);
+
+    const badJson = await fetch(`${BASE_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{bad json',
+    });
+    assert.equal(badJson.status, 400);
+
+    const emptyMsg = await fetch(`${BASE_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [] }),
+    });
+    assert.equal(emptyMsg.status, 400);
+
+    const honeypot = await fetch(`${BASE_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ website: 'http://spam.example', messages: [{ role: 'user', content: 'hi' }] }),
+    });
+    assert.equal(honeypot.status, 400);
+
+    const spamLinks = await fetch(`${BASE_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          {
+            role: 'user',
+            content: 'https://a.test https://b.test https://c.test https://d.test https://e.test',
+          },
+        ],
+      }),
+    });
+    assert.equal(spamLinks.status, 400);
+
+    const oversized = await fetch(`${BASE_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'user', content: 'a'.repeat(110_000) }] }),
+    });
+    assert.equal(oversized.status, 413);
+  });
+
+  // 5. Production bundle size report check (if dist/assets exists)
+  await runTest('Production build dist/assets contains compiled JS and CSS bundles', () => {
+    const assetsDir = path.join(ROOT, 'dist', 'assets');
+    assert.ok(fs.existsSync(assetsDir), 'dist/assets directory missing');
+    const files = fs.readdirSync(assetsDir);
+    const jsFiles = files.filter((f) => f.endsWith('.js'));
+    const cssFiles = files.filter((f) => f.endsWith('.css'));
+    assert.ok(jsFiles.length > 0 && cssFiles.length > 0, 'Missing built JS or CSS assets');
+
+    const totalJsKb = jsFiles.reduce((sum, f) => sum + fs.statSync(path.join(assetsDir, f)).size, 0) / 1024;
+    const totalCssKb = cssFiles.reduce((sum, f) => sum + fs.statSync(path.join(assetsDir, f)).size, 0) / 1024;
+    console.log(`      Bundle stats: ${jsFiles.length} JS chunks (${totalJsKb.toFixed(1)} KB raw), ${cssFiles.length} CSS file(s) (${totalCssKb.toFixed(1)} KB raw)`);
+  });
+
+  const passed = results.filter((r) => r.passed).length;
+  const failed = results.filter((r) => !r.passed).length;
+  console.log(`\nSummary: ${passed} passed, ${failed} failed (${results.length} total)\n`);
+  if (failed > 0) process.exit(1);
+}
+
+main().catch((err) => {
+  console.error('Test runner error:', err);
+  process.exit(1);
+});

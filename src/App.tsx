@@ -329,13 +329,16 @@ export default function App() {
     };
   }, []);
 
-  // Subscribe to consent changes & gate analytics initialization
+  // Subscribe once to consent changes
   useEffect(() => {
-    initializeAnalyticsWithConsent(Boolean(consentPrefs?.analytics));
     return subscribeConsent((updated) => {
       setConsentPrefs(updated);
-      initializeAnalyticsWithConsent(Boolean(updated?.analytics));
     });
+  }, []);
+
+  // Gate analytics initialization whenever consent preference updates
+  useEffect(() => {
+    initializeAnalyticsWithConsent(Boolean(consentPrefs?.analytics));
   }, [consentPrefs?.analytics]);
 
   // Update SEO metadata + consent-gated analytics page view on navigation & ensure background prewarm runs

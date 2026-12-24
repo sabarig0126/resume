@@ -22,6 +22,11 @@ export default defineConfig(() => {
                 priority: 30,
               },
               {
+                name: 'three-vendor',
+                test: /node_modules\/three\//,
+                priority: 28,
+              },
+              {
                 name: 'motion-vendor',
                 test: /node_modules\/(motion|framer-motion)\//,
                 priority: 25,

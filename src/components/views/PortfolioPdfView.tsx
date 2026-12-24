@@ -643,7 +643,6 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                     <SlTvEmblemLogo className="tv-brand-sl-logo h-[12px] w-auto sm:h-[15px] md:h-[17px]" />
                     <span
                       aria-hidden="true"
-                      title="Standby"
                       className="tv-standby-led h-1 w-1 rounded-full bg-[#EC4186] shadow-[0_0_8px_rgba(236,65,134,0.9)] sm:h-1.5 sm:w-1.5"
                     />
                   </div>

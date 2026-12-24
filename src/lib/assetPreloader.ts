@@ -338,20 +338,8 @@ export function scheduleBackgroundPrewarm(): void {
 
   const idleQueue: Array<() => void> = [
     () => soundEffects.preloadIdleBuffers(),
-    () => prefetchModalChunk('chatbot'),
     () => prefetchModalChunk('aboutModal'),
-    () => prefetchModalChunk('projectLightbox'),
-    () => prefetchViewChunk('achievements'),
-    () => prefetchViewChunk('certifications'),
-    () => prefetchViewChunk('skills'),
-    () => prefetchViewChunk('education'),
-    () => prefetchViewChunk('projects'),
-    () => prefetchViewChunk('resume'),
-    () => prefetchViewChunk('portfolioPdf'),
-    () => prefetchViewChunk('contact'),
-    () => prefetchViewChunk('privacy'),
-    () => prefetchViewChunk('terms'),
-    // Low-priority prefetch hints only for lead achievement & assistant avatar
+    // Low-priority prefetch hint only for lead achievement logo; navigation views prefetch on menu hover/focus
     () => warmImage('/assets/organizations/nptel-iit-madras.webp', { priority: 'low' }),
   ];
 

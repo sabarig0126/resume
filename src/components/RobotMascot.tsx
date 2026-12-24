@@ -13,7 +13,7 @@ export function RobotMascot({ className = 'h-7 w-7' }: RobotMascotProps) {
         type="image/webp"
       />
       <img
-        src="/assets/aistudio/luna-moon-logo.png"
+        src="/assets/aistudio/luna-moon-logo-192.webp"
         alt="Luna🌜 logo"
         width={44}
         height={44}

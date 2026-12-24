@@ -13,9 +13,6 @@ import {
   CloseIcon,
   CpuIcon,
   EducationIcon,
-  GitHubOctoIcon,
-  LinkedInModernIcon,
-  MailEnvelopeIcon,
   RocketIcon,
   TrophyIcon,
 } from './NextGenIcons';
@@ -252,7 +249,7 @@ export function AboutMeHighlightModal({
                       type="image/webp"
                     />
                     <img
-                      src="/assets/aistudio/image_f02d2107.png"
+                      src="/assets/aistudio/image_f02d2107-320.webp"
                       alt="Sabarivasan G"
                       width={112}
                       height={112}
@@ -328,35 +325,11 @@ export function AboutMeHighlightModal({
               </div>
             </div>
 
-            {/* Footer: Quick Links */}
+            {/* Footer Note (Content hyperlinks live exclusively on the Contact page) */}
             <div className="relative z-10 flex shrink-0 items-center justify-center border-t border-white/25 bg-[#081C1D]/85 px-5 py-3.5 sm:px-7">
-              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-kalam text-[13.5px] text-[#FFFFFF]/85">
-                <a
-                  href={PROFILE.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="touch-press inline-flex items-center gap-1.5 rounded-md transition-all duration-150 hover:scale-105 hover:text-[#C8FF00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-                >
-                  <GitHubOctoIcon surface="dark" tone="silver" className="h-4.5 w-4.5 shrink-0" />
-                  <span>GitHub</span>
-                </a>
-                <a
-                  href={PROFILE.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="touch-press inline-flex items-center gap-1.5 rounded-md transition-all duration-150 hover:scale-105 hover:text-[#C8FF00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-                >
-                  <LinkedInModernIcon surface="dark" tone="silver" className="h-4.5 w-4.5 shrink-0" />
-                  <span>LinkedIn</span>
-                </a>
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="touch-press inline-flex items-center gap-1.5 rounded-md transition-all duration-150 hover:scale-105 hover:text-[#C8FF00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-                >
-                  <MailEnvelopeIcon surface="dark" tone="silver" className="h-4.5 w-4.5 shrink-0" />
-                  <span>Email</span>
-                </a>
-              </div>
+              <p className="text-center font-kalam text-[13.5px] text-[#FFFFFF]/85">
+                For GitHub, LinkedIn, or direct email links, visit the Contact page.
+              </p>
             </div>
           </motion.div>
         </motion.div>

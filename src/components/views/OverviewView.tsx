@@ -29,7 +29,11 @@ export function OverviewView(_props: OverviewViewProps) {
             className="flex min-w-0 flex-col justify-center lg:col-span-7"
           >
             <div>
-              <h1 className="font-road-rage text-[2.6rem] font-normal leading-[1.03] tracking-[0.02em] text-[#FF3B30] drop-shadow-[0_6px_22px_rgba(8,28,29,0.55)] sm:text-[3.25rem] lg:text-[clamp(3.05rem,4.55vw,4.35rem)] [text-wrap:balance]">
+              <h1
+                data-cursor="text"
+                data-glass-ripple="none"
+                className="font-road-rage text-[2.6rem] font-normal leading-[1.03] tracking-[0.02em] text-[#FF3B30] drop-shadow-[0_6px_22px_rgba(8,28,29,0.55)] sm:text-[3.25rem] lg:text-[clamp(3.05rem,4.55vw,4.35rem)] [text-wrap:balance]"
+              >
                 Sabarivasan&apos;s Profile
               </h1>
 
@@ -77,7 +81,11 @@ export function OverviewView(_props: OverviewViewProps) {
                 <p className="font-caveat text-xl font-normal tracking-wide text-[#FEF309] sm:text-[1.35rem]">
                   Candidate Profile
                 </p>
-                <h2 className="mt-0.5 font-caveat text-3xl font-normal tracking-wide text-[#FEF309] sm:text-[2.2rem]">
+                <h2
+                  data-cursor="text"
+                  data-glass-ripple="none"
+                  className="mt-0.5 font-caveat text-3xl font-normal tracking-wide text-[#FEF309] sm:text-[2.2rem]"
+                >
                   {PROFILE.name}
                 </h2>
 

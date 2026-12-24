@@ -4,6 +4,7 @@ import express from 'express';
 dotenv.config();
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import {
   extractClientIp,
   getRuntimeGroqConfig,
@@ -26,6 +27,34 @@ const SITEMAP_ROUTES = [
   { path: '/terms', changefreq: 'yearly', priority: '0.3' },
 ] as const;
 
+const SAFE_HOST_RE = /^(?:\[[a-fA-F0-9:]+\]|[a-zA-Z0-9.-]+)(?::\d{1,5})?$/;
+const ENV_RELOAD_THROTTLE_MS = 30_000;
+let lastEnvReloadAttemptMs = 0;
+
+function sanitizeHostHeader(rawHost: string | undefined): string {
+  if (!rawHost) return '';
+  const cleaned = rawHost.replace(/[\r\n]/g, '').trim();
+  if (!cleaned || !SAFE_HOST_RE.test(cleaned)) return '';
+  return cleaned;
+}
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function reloadEnvIfMissing(): void {
+  if (process.env.GROQ_API_KEY?.trim()) return;
+  const now = Date.now();
+  if (now - lastEnvReloadAttemptMs < ENV_RELOAD_THROTTLE_MS) return;
+  lastEnvReloadAttemptMs = now;
+  dotenv.config({ override: true });
+}
+
 function isLocalHostname(host: string): boolean {
   const bare = host.split(':')[0]?.toLowerCase() ?? '';
   return (
@@ -39,12 +68,13 @@ function isLocalHostname(host: string): boolean {
 
 function resolveCanonicalBaseUrl(req: express.Request): string {
   const envUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || '')
+    .replace(/[\r\n]/g, '')
     .trim()
     .replace(/\/+$/, '');
-  if (envUrl) return envUrl;
-  const host = req.get('host');
+  if (envUrl && /^https?:\/\/[^\s"'<>]+$/i.test(envUrl)) return envUrl;
+  const host = sanitizeHostHeader(req.get('host'));
   if (!host) return '';
-  const proto = isLocalHostname(host) ? req.protocol || 'http' : 'https';
+  const proto = isLocalHostname(host) ? (req.protocol === 'https' ? 'https' : 'http') : 'https';
   return `${proto}://${host}`;
 }
 
@@ -57,7 +87,7 @@ async function startServer() {
 
   // Force HTTPS in production on public hosts & apply defensive security headers
   app.use((req, res, next) => {
-    const host = req.get('host') || '';
+    const host = sanitizeHostHeader(req.get('host'));
     const forwardedProto = req.get('x-forwarded-proto');
 
     if (
@@ -86,11 +116,75 @@ async function startServer() {
     next();
   });
 
+  app.use((req, res, next) => {
+    const acceptEncoding = String(req.headers['accept-encoding'] ?? '');
+    if (
+      req.method === 'HEAD' ||
+      !/\bgzip\b/i.test(acceptEncoding) ||
+      req.headers.range
+    ) {
+      next();
+      return;
+    }
+
+    const origSend = res.send.bind(res);
+    res.send = (body?: unknown) => {
+      if (res.headersSent || res.getHeader('content-encoding')) {
+        return origSend(body);
+      }
+      const contentType = String(res.getHeader('content-type') ?? '');
+      const isCompressible =
+        /^(text\/|application\/(json|javascript|xml|xhtml\+xml)|image\/svg\+xml)/i.test(
+          contentType
+        ) || (typeof body === 'string' && !contentType);
+
+      if (!isCompressible) {
+        return origSend(body);
+      }
+
+      const rawBuf = Buffer.isBuffer(body)
+        ? body
+        : typeof body === 'string'
+          ? Buffer.from(body)
+          : body !== null && typeof body === 'object'
+            ? Buffer.from(JSON.stringify(body))
+            : null;
+
+      if (!rawBuf || rawBuf.length < 1024) {
+        return origSend(body);
+      }
+
+      try {
+        const compressed = zlib.gzipSync(rawBuf, { level: 6 });
+        if (compressed.length < rawBuf.length) {
+          if (!contentType && typeof body !== 'string' && !Buffer.isBuffer(body)) {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          } else if (!contentType && typeof body === 'string') {
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          }
+          res.setHeader('Content-Encoding', 'gzip');
+          res.setHeader('Vary', 'Accept-Encoding');
+          res.setHeader('Content-Length', String(compressed.length));
+          res.end(compressed);
+          return res;
+        }
+      } catch {
+        // Fall through to uncompressed response if gzip fails
+      }
+
+      return origSend(body);
+    };
+
+    next();
+  });
+
   app.use(express.json({ limit: '96kb' }));
 
   app.get('/robots.txt', (req, res) => {
     const baseUrl = resolveCanonicalBaseUrl(req);
-    const sitemapUrl = baseUrl ? `${baseUrl}/sitemap.xml` : '/sitemap.xml';
+    const sitemapUrl = baseUrl
+      ? `${baseUrl.replace(/[\r\n]/g, '')}/sitemap.xml`
+      : '/sitemap.xml';
     res.type('text/plain; charset=utf-8');
     res.send(
       `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${sitemapUrl}\n`
@@ -101,7 +195,7 @@ async function startServer() {
     const baseUrl = resolveCanonicalBaseUrl(req);
     const urlEntries = SITEMAP_ROUTES.map(
       (entry) =>
-        `  <url>\n    <loc>${baseUrl}${entry.path}</loc>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`
+        `  <url>\n    <loc>${escapeXml(`${baseUrl}${entry.path}`)}</loc>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`
     ).join('\n');
 
     res.type('application/xml; charset=utf-8');
@@ -111,9 +205,7 @@ async function startServer() {
   });
 
   app.get('/api/health', (_req, res) => {
-    if (!process.env.GROQ_API_KEY?.trim()) {
-      dotenv.config({ override: true });
-    }
+    reloadEnvIfMissing();
     const { groqKeyConfigured, baseUrl, model } = getRuntimeGroqConfig();
     res.setHeader('Cache-Control', 'no-store');
     res.json({
@@ -136,13 +228,11 @@ async function startServer() {
   });
 
   app.post('/api/chat', async (req, res) => {
-    if (!process.env.GROQ_API_KEY?.trim()) {
-      dotenv.config({ override: true });
-    }
+    reloadEnvIfMissing();
     const requestId = `e-${Date.now().toString(36)}-${Math.random()
       .toString(36)
       .slice(2, 6)}`;
-    const clientIp = extractClientIp(req.headers, req.ip || req.socket.remoteAddress);
+    const clientIp = extractClientIp(req.headers, req.ip || req.socket.remoteAddress, true);
     const result = await processGroqChat(req.body, requestId, clientIp);
     res.setHeader('Cache-Control', 'no-store');
     if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
@@ -236,35 +326,99 @@ async function startServer() {
   } else {
     const distDir = path.resolve(import.meta.dirname, 'dist');
     const indexHtmlPath = path.join(distDir, 'index.html');
+    const gzipStaticCache = new Map<string, { mtimeMs: number; buf: Buffer; mime: string }>();
+    const MAX_GZIP_CACHE_ENTRIES = 64;
+    const COMPRESSIBLE_EXT_MIME: Record<string, string> = {
+      '.html': 'text/html; charset=utf-8',
+      '.js': 'application/javascript; charset=utf-8',
+      '.mjs': 'application/javascript; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.svg': 'image/svg+xml',
+      '.json': 'application/json; charset=utf-8',
+      '.xml': 'application/xml; charset=utf-8',
+      '.txt': 'text/plain; charset=utf-8',
+    };
+
+    const setStaticCacheHeader = (res: express.Response, filePath: string) => {
+      const normalized = filePath.replace(/\\/g, '/');
+      if (normalized.endsWith('/index.html')) {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+        return;
+      }
+      if (/\/assets\/[^/]+-[a-zA-Z0-9_-]{6,}\.(js|css|woff2?)$/i.test(normalized)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        return;
+      }
+      if (/\.(avif|webp|png|jpe?g|svg|ico|pdf)$/i.test(normalized)) {
+        res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
+      }
+    };
+
+    const sendGzippedFile = (
+      req: express.Request,
+      res: express.Response,
+      candidatePath: string
+    ): boolean => {
+      if (
+        req.method !== 'GET' ||
+        req.headers.range ||
+        !/\bgzip\b/i.test(String(req.headers['accept-encoding'] ?? ''))
+      ) {
+        return false;
+      }
+      const resolved = path.resolve(candidatePath);
+      if (resolved !== distDir && !resolved.startsWith(`${distDir}${path.sep}`)) {
+        return false;
+      }
+      const ext = path.extname(resolved).toLowerCase();
+      const mime = COMPRESSIBLE_EXT_MIME[ext];
+      if (!mime) return false;
+
+      try {
+        const stat = fs.statSync(resolved);
+        if (!stat.isFile() || stat.size < 1024 || stat.size > 4 * 1024 * 1024) {
+          return false;
+        }
+        let cached = gzipStaticCache.get(resolved);
+        if (!cached || cached.mtimeMs !== stat.mtimeMs) {
+          const raw = fs.readFileSync(resolved);
+          const gz = zlib.gzipSync(raw, { level: 6 });
+          if (gz.length >= raw.length) return false;
+          if (gzipStaticCache.size >= MAX_GZIP_CACHE_ENTRIES) {
+            const oldestKey = gzipStaticCache.keys().next().value;
+            if (oldestKey) gzipStaticCache.delete(oldestKey);
+          }
+          cached = { mtimeMs: stat.mtimeMs, buf: gz, mime };
+          gzipStaticCache.set(resolved, cached);
+        }
+        setStaticCacheHeader(res, resolved);
+        res.setHeader('Content-Type', cached.mime);
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('Content-Length', String(cached.buf.length));
+        res.end(cached.buf);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || req.path.startsWith('/api/')) {
+        next();
+        return;
+      }
+      const relativeReqPath = req.path === '/' ? 'index.html' : req.path.replace(/^\/+/, '');
+      const candidate = path.join(distDir, relativeReqPath);
+      if (sendGzippedFile(req, res, candidate)) return;
+      next();
+    });
 
     app.use(
       express.static(distDir, {
         etag: true,
         lastModified: true,
-        setHeaders: (res, filePath) => {
-          const normalized = filePath.replace(/\\/g, '/');
-          if (normalized.endsWith('/index.html')) {
-            res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-            return;
-          }
-          if (
-            /\/assets\/[^/]+-[a-zA-Z0-9_-]{6,}\.(js|css|woff2?)$/i.test(
-              normalized
-            )
-          ) {
-            res.setHeader(
-              'Cache-Control',
-              'public, max-age=31536000, immutable'
-            );
-            return;
-          }
-          if (/\.(avif|webp|png|jpe?g|svg|ico|pdf)$/i.test(normalized)) {
-            res.setHeader(
-              'Cache-Control',
-              'public, max-age=604800, stale-while-revalidate=2592000'
-            );
-          }
-        },
+        setHeaders: setStaticCacheHeader,
       })
     );
     app.use((req, res, next) => {
@@ -273,6 +427,7 @@ async function startServer() {
         return;
       }
       if (fs.existsSync(indexHtmlPath)) {
+        if (sendGzippedFile(req, res, indexHtmlPath)) return;
         res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         res.sendFile(indexHtmlPath);
       } else {

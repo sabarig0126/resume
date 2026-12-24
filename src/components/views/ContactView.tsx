@@ -131,16 +131,22 @@ export function ContactView() {
 
     if (!trimmedCompany) {
       errors.companyName = 'Please enter your company name.';
+    } else if (trimmedCompany.length > 120) {
+      errors.companyName = 'Company name must be 120 characters or fewer.';
     }
 
     if (!trimmedEmail) {
       errors.email = 'Please enter your email address.';
+    } else if (trimmedEmail.length > 160) {
+      errors.email = 'Email address must be 160 characters or fewer.';
     } else if (!EMAIL_PATTERN.test(trimmedEmail)) {
       errors.email = 'Please enter a valid email address.';
     }
 
     if (!trimmedMessage) {
       errors.message = 'Please enter your message.';
+    } else if (trimmedMessage.length > 3000) {
+      errors.message = 'Message must be 3,000 characters or fewer.';
     }
 
     return {
@@ -551,7 +557,7 @@ export function ContactView() {
                   href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#23484B] bg-[#061415] px-4 py-2.5 font-kalam text-[17px] font-bold tracking-wide text-[#FFFFFF] transition-colors duration-150 ease-out group-hover/github-card:border-[#C8FF00] group-hover/github-card:bg-[#113134] group-hover/github-card:text-[#C8FF00] active:scale-[0.99] motion-reduce:active:scale-100 sm:px-5 sm:text-lg lg:text-[1.15rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00] after:absolute after:inset-0 after:rounded-2xl"
+                  className="flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#23484B] bg-[#061415] px-4 py-2.5 font-kalam text-[17px] font-bold tracking-wide text-[#FFFFFF] transition-colors duration-150 ease-out hover:border-[#C8FF00] hover:bg-[#113134] hover:text-[#C8FF00] active:scale-[0.99] motion-reduce:active:scale-100 sm:px-5 sm:text-lg lg:text-[1.15rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
                 >
                   <span>GitHub</span>
                 </a>
@@ -638,6 +644,7 @@ export function ContactView() {
                     name="company_name"
                     type="text"
                     required
+                    maxLength={120}
                     disabled={isSubmitting}
                     value={companyName}
                     onChange={(e) => {
@@ -675,6 +682,7 @@ export function ContactView() {
                     name="email"
                     type="email"
                     required
+                    maxLength={160}
                     disabled={isSubmitting}
                     value={email}
                     onChange={(e) => {
@@ -712,6 +720,7 @@ export function ContactView() {
                     name="message"
                     required
                     rows={4}
+                    maxLength={3000}
                     disabled={isSubmitting}
                     value={message}
                     onChange={(e) => {

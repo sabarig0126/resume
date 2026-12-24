@@ -23,7 +23,7 @@ const ALLOWLISTED_VIEW_FILES = [
 ] as const;
 
 const DETAILED_CERT_QUERY_RE =
-  /\b(?:certif|certificates?|courses?|badges?|issu(?:er|ed)|dates?|codes?|list|all|every|total|count|nptel|matlab|mathworks|mongodb|infosys|springboard|ibm|simplilearn|tech\s*mahindra|cybersecurity|tedx|illuminate|bootcamp|excel|vba|sql|mysql|linux|unix|ethical|vector|rag|agent|symbolic|coder|statistic|probabilit|linear|grouped|subsets|tables|machine\s*learning|\bml\b|11133234|37)\b/i;
+  /\b(?:certif|certificates?|courses?|badges?|issu(?:er|ed)|dates?|codes?|list|all|every|total|count|nptel|matlab|mathworks|mongodb|infosys|springboard|ibm|simplilearn|tech\s*mahindra|cybersecurity|tedx|illuminate|bootcamp|excel|vba|sql|mysql|linux|unix|ethical|vector|rag|agent|symbolic|coder|statistic|probabilit|linear|grouped|subsets|tables|machine\s*learning|\bml\b|11133234)\b/i;
 
 const MAX_CLIENT_FIELD_CHARS = 1200;
 const MAX_DEFAULT_SNAPSHOT_CHARS = 4400;
@@ -275,12 +275,57 @@ function extractStringArray(src: string, exportName: string): string[] {
 function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
   const parts: string[] = [];
 
+  // Parse certificates.ts first so Key Metrics always resolve live VERIFIED_CERTIFICATES_COUNT & VERIFIED_ISSUER_COUNT
+  const certsSrc = readWorkspaceFileFresh(ALLOWLISTED_DATA_FILES[1]);
+  const certsByIssuer = new Map<string, string[]>();
+  const normalizedIssuers = new Set<string>();
+  let totalCerts = 0;
+
+  if (certsSrc) {
+    const certBlocks = certsSrc.split(/\{\s*id:\s*'cert-/).slice(1);
+    for (const block of certBlocks) {
+      const titleMatch = block.match(/title:\s*'((?:\\.|[^'\\])*)'/);
+      const issuerFullMatch = block.match(/issuer:\s*'((?:\\.|[^'\\])*)'/);
+      const issuerShortMatch = block.match(/issuerShort:\s*'((?:\\.|[^'\\])*)'/);
+      const dateMatch = block.match(/issuedDate:\s*'((?:\\.|[^'\\])*)'/);
+      const codeMatch = block.match(/certificateCode:\s*'((?:\\.|[^'\\])*)'/);
+      if (titleMatch) {
+        totalCerts += 1;
+        const issuerFull = issuerFullMatch?.[1]?.trim() || '';
+        const issuerShort = issuerShortMatch?.[1]?.trim() || '';
+        const displayIssuer = (issuerShort || issuerFull || 'Other').trim();
+        const canonicalIssuerKey = (issuerFull || issuerShort || 'Other')
+          .replace(/\s*\|\s*/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+        normalizedIssuers.add(canonicalIssuerKey);
+
+        const title = decodeHtmlEntities(titleMatch[1]);
+        const date = dateMatch?.[1]?.trim();
+        const code = codeMatch?.[1]?.trim();
+        const arr = certsByIssuer.get(displayIssuer) ?? [];
+        if (includeDetailedCerts) {
+          const metaParts = [date, code ? `Code: ${code}` : ''].filter(Boolean);
+          arr.push(metaParts.length > 0 ? `${title} (${metaParts.join(', ')})` : title);
+        } else {
+          arr.push(title);
+        }
+        certsByIssuer.set(displayIssuer, arr);
+      }
+    }
+  }
+
+  const liveIssuerCount = normalizedIssuers.size;
+
   const projectsSrc = readWorkspaceFileFresh(ALLOWLISTED_DATA_FILES[0]);
   if (projectsSrc) {
     const structuredLines: string[] = [];
+    let profileGithubUrl: string | null = null;
 
     const profileBlock = projectsSrc.match(/export const PROFILE\s*=\s*\{([\s\S]*?)\n\};/)?.[1];
     if (profileBlock) {
+      profileGithubUrl = extractConstStringValue(profileBlock, 'githubUrl');
       const fields = [
         ['Name', extractConstStringValue(profileBlock, 'name')],
         ['Degree', extractConstStringValue(profileBlock, 'degree')],
@@ -291,7 +336,7 @@ function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
         ['Email', extractConstStringValue(profileBlock, 'email')],
         ['Mobile', extractConstStringValue(profileBlock, 'mobile')],
         ['LinkedIn', extractConstStringValue(profileBlock, 'linkedinUrl')],
-        ['GitHub', extractConstStringValue(profileBlock, 'githubUrl')],
+        ['GitHub', profileGithubUrl],
       ]
         .filter(([, v]) => Boolean(v))
         .map(([k, v]) => `${k}: ${v}`);
@@ -310,7 +355,8 @@ function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
     const contactSrc = readWorkspaceFileFresh('src/components/views/ContactView.tsx');
     if (contactSrc) {
       const calendlyUrl = contactSrc.match(/CALENDLY_BOOKING_URL\s*=\s*'([^']+)'/)?.[1];
-      const githubUrl = contactSrc.match(/href="(https:\/\/github\.com\/[^"]+)"/)?.[1];
+      const githubUrl =
+        profileGithubUrl || contactSrc.match(/href="(https:\/\/github\.com\/[^"]+)"/)?.[1];
       const extraContacts = [
         githubUrl ? `GitHub: ${githubUrl}` : '',
         calendlyUrl ? `Meeting Booking (Calendly): ${calendlyUrl}` : '',
@@ -383,13 +429,15 @@ function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
       }
     }
 
-    // Proof metrics (compact single line)
-    const parsedCertCount = Number(
-      projectsSrc.match(/VERIFIED_CERTIFICATES_COUNT\s*=\s*(\d+)/)?.[1] ?? ''
-    );
-    const parsedIssuerCount = Number(
-      projectsSrc.match(/VERIFIED_ISSUER_COUNT\s*=\s*(\d+)/)?.[1] ?? ''
-    );
+    // Proof metrics (compact single line, synced dynamically with certificates.ts)
+    const parsedCertCount =
+      totalCerts > 0
+        ? totalCerts
+        : Number(projectsSrc.match(/VERIFIED_CERTIFICATES_COUNT\s*=\s*(\d+)/)?.[1] ?? '');
+    const parsedIssuerCount =
+      liveIssuerCount > 0
+        ? liveIssuerCount
+        : Number(projectsSrc.match(/VERIFIED_ISSUER_COUNT\s*=\s*(\d+)/)?.[1] ?? '');
     const metricsBlock = projectsSrc.match(/export const PROOF_METRICS[^=]*=\s*\[([\s\S]*?)\n\];/)?.[1];
     if (metricsBlock) {
       const metricItems = metricsBlock.split(/\{(?=\s*value:)/).slice(1);
@@ -406,9 +454,10 @@ function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
         }
       }
       if (parsedMetrics.length > 0) {
+        const issuerNames = Array.from(certsByIssuer.keys()).join(', ');
         const issuerNote =
           Number.isFinite(parsedIssuerCount) && parsedIssuerCount > 0
-            ? ` across ${parsedIssuerCount} issuers (MathWorks, Infosys, MongoDB, IBM, NPTEL, Skill India, Simplilearn, Tech Mahindra)`
+            ? ` across ${parsedIssuerCount} issuers${issuerNames ? ` (${issuerNames})` : ''}`
             : '';
         structuredLines.push(`Key Metrics: ${parsedMetrics.join(' | ')}${issuerNote}`);
       }
@@ -465,52 +514,22 @@ function extractLiveDataFilesFromDisk(includeDetailedCerts: boolean): string {
     }
   }
 
-  const certsSrc = readWorkspaceFileFresh(ALLOWLISTED_DATA_FILES[1]);
-  if (certsSrc) {
-    const certBlocks = certsSrc.split(/\{\s*id:\s*'cert-/).slice(1);
-    const certsByIssuer = new Map<string, string[]>();
-    let totalCerts = 0;
-
-    for (const block of certBlocks) {
-      const titleMatch = block.match(/title:\s*'((?:\\.|[^'\\])*)'/);
-      const issuerMatch =
-        block.match(/issuerShort:\s*'((?:\\.|[^'\\])*)'/) ||
-        block.match(/issuer:\s*'((?:\\.|[^'\\])*)'/);
-      const dateMatch = block.match(/issuedDate:\s*'((?:\\.|[^'\\])*)'/);
-      const codeMatch = block.match(/certificateCode:\s*'((?:\\.|[^'\\])*)'/);
-      if (titleMatch) {
-        totalCerts += 1;
-        const issuer = (issuerMatch?.[1] ?? 'Other').trim();
-        const title = decodeHtmlEntities(titleMatch[1]);
-        const date = dateMatch?.[1]?.trim();
-        const code = codeMatch?.[1]?.trim();
-        const arr = certsByIssuer.get(issuer) ?? [];
-        if (includeDetailedCerts) {
-          const metaParts = [date, code ? `Code: ${code}` : ''].filter(Boolean);
-          arr.push(metaParts.length > 0 ? `${title} (${metaParts.join(', ')})` : title);
-        } else {
-          arr.push(title);
-        }
-        certsByIssuer.set(issuer, arr);
-      }
-    }
-
-    if (totalCerts > 0) {
-      if (includeDetailedCerts) {
-        const groupedLines = Array.from(certsByIssuer.entries()).map(
-          ([issuer, list]) => `- ${issuer} (${list.length}): ${list.join('; ')}`
-        );
-        parts.push(
-          `[Live Certificates: ${totalCerts} total across ${certsByIssuer.size} organizations]\n${groupedLines.join('\n')}`
-        );
-      } else {
-        const compactCounts = Array.from(certsByIssuer.entries())
-          .map(([issuer, list]) => `${issuer} (${list.length})`)
-          .join(', ');
-        parts.push(
-          `[Live Certificates: ${totalCerts} verified across ${certsByIssuer.size} organizations] ${compactCounts}`
-        );
-      }
+  if (totalCerts > 0) {
+    const displayOrgCount = liveIssuerCount > 0 ? liveIssuerCount : certsByIssuer.size;
+    if (includeDetailedCerts) {
+      const groupedLines = Array.from(certsByIssuer.entries()).map(
+        ([issuer, list]) => `- ${issuer} (${list.length}): ${list.join('; ')}`
+      );
+      parts.push(
+        `[Live Certificates: ${totalCerts} total across ${displayOrgCount} organizations]\n${groupedLines.join('\n')}`
+      );
+    } else {
+      const compactCounts = Array.from(certsByIssuer.entries())
+        .map(([issuer, list]) => `${issuer} (${list.length})`)
+        .join(', ');
+      parts.push(
+        `[Live Certificates: ${totalCerts} verified across ${displayOrgCount} organizations] ${compactCounts}`
+      );
     }
   }
 

@@ -81,6 +81,10 @@ export function teardownAnalytics(): void {
   if (typeof document === 'undefined') return;
   document.getElementById('consent-ga-script')?.remove();
   document.getElementById('consent-plausible-script')?.remove();
+  if (typeof window !== 'undefined') {
+    delete window.gtag;
+    delete window.plausible;
+  }
   loadedProvider = 'none';
 }
 

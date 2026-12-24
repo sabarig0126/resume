@@ -24,6 +24,7 @@ import {
 } from '../lib/assetPreloader';
 import { triggerCrystalBurst } from '../lib/glassEffects';
 import { soundEffects } from '../lib/soundEffects';
+import { PROFILE } from '../data/projects';
 import { FeatureId } from '../types/portfolio';
 
 export interface MenuFeatureItem {
@@ -124,10 +125,21 @@ export function Header({
   onOpenAboutCard,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuDialogRef = useRef<HTMLDivElement | null>(null);
   const wasMenuOpenRef = useRef(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 12;
+      setIsScrolled((prev) => (prev === next ? prev : next));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const extraLabels: Partial<Record<FeatureId, string>> = {
     privacy: 'Privacy Policy',
@@ -235,42 +247,53 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-[#EC4186]/30 bg-gradient-to-r from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/12 shadow-[0_8px_28px_-10px_rgba(8,28,29,0.82),inset_0_-1px_0_rgba(255,255,255,0.2)] backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-[96%] items-center justify-between gap-3 px-3 py-2.5 sm:max-w-[94%] sm:gap-6 sm:px-5 sm:py-3 lg:max-w-[90%] lg:px-6 xl:max-w-[min(88%,1520px)]">
+      <header className="pointer-events-none sticky top-0 z-30 w-full px-1.5 pt-[max(0.625rem,env(safe-area-inset-top))] pb-1 sm:px-0 sm:pt-3.5 sm:pb-1.5 lg:pt-4">
+        <div
+          className={`pointer-events-auto mx-auto flex w-full max-w-[96%] items-center justify-between gap-3 rounded-2xl border bg-gradient-to-r px-3.5 py-2 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-200 sm:max-w-[94%] sm:gap-6 sm:rounded-[20px] sm:px-5 sm:py-2.5 lg:max-w-[90%] lg:px-6 xl:max-w-[min(88%,1520px)] ${
+            isScrolled
+              ? 'border-[#EC4186]/45 from-[#081C1D]/92 via-[#081C1D]/88 to-[#EC4186]/18 shadow-[0_18px_42px_-12px_rgba(0,0,0,0.78),0_0_28px_-12px_rgba(236,65,134,0.34),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(255,255,255,0.1)]'
+              : 'border-[#EC4186]/35 from-[#081C1D]/84 via-[#081C1D]/78 to-[#EC4186]/14 shadow-[0_14px_34px_-12px_rgba(8,28,29,0.72),0_0_22px_-12px_rgba(236,65,134,0.24),inset_0_1px_0_rgba(255,255,255,0.24),inset_0_-1px_0_rgba(255,255,255,0.08)]'
+          }`}
+        >
           {/* Left: App Logo & Active Feature Context */}
           <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.95 }}
-              data-sfx="custom"
-              onPointerEnter={() => {
-                prefetchModalChunk('aboutModal');
-                warmImage(pickAboutPortraitWarmUrl(), { priority: 'low' });
-              }}
-              onFocus={() => {
-                prefetchModalChunk('aboutModal');
-                warmImage(pickAboutPortraitWarmUrl(), { priority: 'low' });
-              }}
-              onClick={onOpenAboutCard}
-              aria-expanded={isAboutOpen}
-              aria-label="Open Sabarivasan G About Me Highlight Card"
-              title="About Me"
-              className="touch-press group relative inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#EC4186]/55 bg-gradient-to-br from-white/15 via-[#EC4186]/14 to-[#081C1D]/90 shadow-[0_6px_18px_-4px_rgba(8,28,29,0.78),inset_0_1px_0_rgba(255,255,255,0.52)] transition-all duration-200 hover:border-[#C8FF00] hover:shadow-[0_0_20px_-2px_rgba(200,255,0,0.48)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+            <span
+              className="relative inline-flex shrink-0"
+              data-tooltip="About Me"
+              data-tooltip-pos="bottom-start"
             >
-              <picture className="contents">
-                <source srcSet="/assets/portal-logo.webp" type="image/webp" />
-                <img
-                  src="/assets/portal-logo.png"
-                  alt="Sabarivasan G App Logo"
-                  width={32}
-                  height={32}
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                  className="header-logo-pulse h-8 w-8 select-none object-contain drop-shadow-[0_0_8px_rgba(200,255,0,0.45)] transition-transform duration-200 group-hover:scale-105"
-                />
-              </picture>
-            </motion.button>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.95 }}
+                data-sfx="custom"
+                onPointerEnter={() => {
+                  prefetchModalChunk('aboutModal');
+                  warmImage(pickAboutPortraitWarmUrl(), { priority: 'low' });
+                }}
+                onFocus={() => {
+                  prefetchModalChunk('aboutModal');
+                  warmImage(pickAboutPortraitWarmUrl(), { priority: 'low' });
+                }}
+                onClick={onOpenAboutCard}
+                aria-expanded={isAboutOpen}
+                aria-label="Open Sabarivasan G About Me Highlight Card"
+                className="touch-press group relative inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#EC4186]/55 bg-gradient-to-br from-white/15 via-[#EC4186]/14 to-[#081C1D]/90 shadow-[0_6px_18px_-4px_rgba(8,28,29,0.78),inset_0_1px_0_rgba(255,255,255,0.52)] transition-all duration-200 hover:border-[#C8FF00] hover:shadow-[0_0_20px_-2px_rgba(200,255,0,0.48)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+              >
+                <picture className="contents">
+                  <source srcSet="/assets/portal-logo.webp" type="image/webp" />
+                  <img
+                    src="/assets/portal-logo.png"
+                    alt="Sabarivasan G App Logo"
+                    width={32}
+                    height={32}
+                    loading="eager"
+                    decoding="async"
+                    draggable={false}
+                    className="header-logo-pulse h-8 w-8 select-none object-contain drop-shadow-[0_0_8px_rgba(200,255,0,0.45)] transition-transform duration-200 group-hover:scale-105"
+                  />
+                </picture>
+              </motion.button>
+            </span>
 
             <span
               aria-hidden="true"
@@ -284,8 +307,15 @@ export function Header({
             </div>
           </div>
 
-          {/* Right: Primary Navigation CTA (Neon Lime Liquid Glass Pill) */}
-          <div className="flex shrink-0 items-center">
+          {/* Right: Name (plain non-clickable text) & Primary Navigation CTA */}
+          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+            <span
+              data-cursor="text"
+              data-glass-ripple="none"
+              className="hidden select-text cursor-text whitespace-nowrap font-kalam text-[15px] font-semibold tracking-wide text-[#FFFFFF] no-underline drop-shadow-[0_1px_4px_rgba(8,28,29,0.75)] sm:inline sm:text-base"
+            >
+              {PROFILE.name}
+            </span>
             <motion.button
               ref={menuButtonRef}
               type="button"
@@ -327,9 +357,9 @@ export function Header({
             />
 
             {/* Aligned Overlay Layer */}
-            <div className="pointer-events-none relative z-10 mx-auto w-full max-w-[96%] px-3 py-2.5 sm:max-w-[94%] sm:px-5 sm:py-3 lg:max-w-[90%] lg:px-6 xl:max-w-[min(88%,1520px)]">
-              {/* Top-Right Close Button aligned with Header Menu button */}
-              <div className="flex justify-end">
+            <div className="pointer-events-none relative z-10 w-full px-1.5 pt-[max(0.625rem,env(safe-area-inset-top))] pb-1 sm:px-0 sm:pt-3.5 sm:pb-1.5 lg:pt-4">
+              {/* Top-Right Close Button aligned with Floating Header Menu button */}
+              <div className="mx-auto flex w-full max-w-[96%] justify-end rounded-2xl border border-transparent px-3.5 py-2 sm:max-w-[94%] sm:rounded-[20px] sm:px-5 sm:py-2.5 lg:max-w-[90%] lg:px-6 xl:max-w-[min(88%,1520px)]">
                 <motion.button
                   ref={closeButtonRef}
                   type="button"
@@ -349,7 +379,7 @@ export function Header({
               </div>
 
               {/* Animated Liquid Glass Menu Panel */}
-              <div className="mt-3 flex justify-end">
+              <div className="mx-auto mt-3 flex w-full max-w-[96%] justify-end sm:max-w-[94%] lg:max-w-[90%] xl:max-w-[min(88%,1520px)]">
                 <motion.nav
                   id="top-right-feature-menu"
                   aria-label="Portfolio sections menu"
@@ -357,7 +387,7 @@ export function Header({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.985 }}
                   transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
-                  className="glass-surface-strong glass-accent-pink pointer-events-auto flex max-h-[calc(100dvh-5rem)] w-full flex-col overflow-hidden rounded-2xl p-2.5 sm:max-w-sm"
+                  className="glass-surface-strong glass-accent-pink pointer-events-auto flex max-h-[calc(100dvh-6.25rem)] w-full flex-col overflow-hidden rounded-2xl p-2.5 sm:max-w-sm"
                 >
                   <div className="shrink-0 border-b border-white/25 px-3 py-2.5">
                     <p className="font-caveat text-xl font-normal tracking-wide text-[#FEF309]">

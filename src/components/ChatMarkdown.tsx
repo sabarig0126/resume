@@ -151,15 +151,12 @@ function renderPlainTextWithLinks(text: string, keyPrefix: string): ReactNode[] 
     const safeLink = getSafeMarkdownHref(rawUrl);
     if (safeLink) {
       nodes.push(
-        <a
+        <span
           key={`${keyPrefix}-u-${idx}`}
-          href={safeLink.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="break-all font-medium text-[#C8FF00] underline decoration-[#EC4186]/80 underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
+          className="break-all font-medium text-[#C8FF00]"
         >
           {rawUrl}
-        </a>
+        </span>
       );
       if (trailing) {
         nodes.push(<Fragment key={`${keyPrefix}-tr-${idx}`}>{trailing}</Fragment>);
@@ -235,15 +232,12 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
       const safeLink = getSafeMarkdownHref(innerUrl);
       if (safeLink) {
         nodes.push(
-          <a
+          <span
             key={tokenKey}
-            href={safeLink.href}
-            target={safeLink.external ? '_blank' : undefined}
-            rel={safeLink.external ? 'noopener noreferrer' : undefined}
-            className="break-all font-medium text-[#C8FF00] underline decoration-[#EC4186]/80 underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
+            className="break-all font-medium text-[#C8FF00]"
           >
             {innerUrl.replace(/^mailto:/i, '')}
-          </a>
+          </span>
         );
       } else {
         nodes.push(...renderPlainTextWithLinks(token, `${tokenKey}-autofb`));
@@ -264,15 +258,12 @@ export function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode
         const safeLink = getSafeMarkdownHref(linkMatch[2]);
         if (safeLink) {
           nodes.push(
-            <a
+            <span
               key={tokenKey}
-              href={safeLink.href}
-              target={safeLink.external ? '_blank' : undefined}
-              rel={safeLink.external ? 'noopener noreferrer' : undefined}
-              className="font-medium text-[#C8FF00] underline decoration-[#EC4186]/80 underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
+              className="font-medium text-[#C8FF00]"
             >
               {renderInlineMarkdown(label, `${tokenKey}-lbl`)}
-            </a>
+            </span>
           );
         } else {
           nodes.push(
