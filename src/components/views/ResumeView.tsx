@@ -1,178 +1,20 @@
-import { useCallback, useLayoutEffect, useRef } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import {
-  PROFILE,
-  VERIFIED_CERTIFICATES_COUNT,
-  VERIFIED_ISSUER_COUNT,
-} from '../../data/projects';
+import { Download } from 'lucide-react';
+import { getWebsiteResumeContent } from '../../data/websiteResumeContent';
 import { FeatureId } from '../../types/portfolio';
+import { ResumeDownloadPanel } from '../ResumeDownloadPanel';
+import { SmartTooltip } from '../SmartTooltip';
 
 interface ResumeViewProps {
   onNavigateFeature?: (feature: FeatureId) => void;
 }
 
-const INTEREST_ITEMS = [
-  'Artificial Intelligence',
-  'Machine Learning',
-  'Data Science',
-  'Python',
-  'Data Analytics',
-  'Databases',
-  'Math Computing',
-  'Emerging Tech',
-] as const;
-
-const SOFT_SKILL_ITEMS = [
-  'Communication',
-  'Problem-Solving',
-  'Teamwork',
-  'Time Management',
-  'Critical Thinking',
-  'Adaptability',
-  'Quick Learning',
-  'Self-Motivation',
-] as const;
-
-const STRENGTH_ITEMS = [
-  'Self-Motivated',
-  'Hardworking',
-  'Quick Learner',
-  'Positive Attitude',
-  'Adaptability',
-  'Willingness to Learn',
-] as const;
-
-const HOBBY_ITEMS = [
-  'Exploring new technologies',
-  'Learning programming',
-  'Listening to music',
-  'Improving technical knowledge',
-  'Exploring new ideas',
-] as const;
-
-const EDUCATION_ITEMS = [
-  {
-    title: 'B.Tech Artificial Intelligence & Data Science',
-    institution: 'Sri Ramakrishna Institute of Technology',
-    score: '2nd Year',
-  },
-  {
-    title: 'Higher Secondary',
-    institution: 'Thanappa Gounder Matric Higher Secondary School, Dharmapuri',
-    score: '85.5%',
-  },
-  {
-    title: 'SSLC',
-    institution: 'Thanappa Gounder Matric Higher Secondary School, Dharmapuri',
-    score: '81%',
-  },
-] as const;
-
-const ACHIEVEMENT_ITEMS = [
-  {
-    label: 'NPTEL Elite:',
-    detail: 'Design Thinking – A Primer, IIT Madras (63%)',
-  },
-  {
-    label: 'Smart India Hackathon:',
-    detail: 'Internal round, college level (SRIT)',
-  },
-  {
-    label: 'INNOVATHON 2026:',
-    detail: 'Hackathon participant — CraffixWeb & Tekace, SRIT (Dec 21–22, 2026)',
-  },
-  {
-    label: 'E-Cell, IIT Bombay:',
-    detail: 'Illuminate Entrepreneurship Bootcamp (at SRIT)',
-  },
-  {
-    label: 'TEDxSRIT:',
-    detail: 'Participant, theme “Human in the Loop”',
-  },
-] as const;
-
-const PROJECT_HIGHLIGHTS = [
-  {
-    label: 'Pearl AI:',
-    detail:
-      'Personal AI assistant web app (Python/Flask, JS, SQLAlchemy, AI APIs) with auth, chat history & image generation',
-  },
-  {
-    label: 'AGAMPANI:',
-    detail:
-      'On-demand home services platform (FastAPI, Neon PostgreSQL, Razorpay, Groq) — Coming Soon',
-  },
-  {
-    label: 'AI Portfolio & Luna🌜:',
-    detail:
-      `Full-stack portfolio (React, TypeScript, Express, Groq API) with live search & ${VERIFIED_CERTIFICATES_COUNT} verified certificates`,
-  },
-] as const;
-
-const TECHNICAL_SKILL_GROUPS = [
-  { label: 'Programming', items: 'Python · C' },
-  { label: 'Databases', items: 'SQL · DBMS · MongoDB' },
-  { label: 'Tools', items: 'MATLAB · Excel' },
-  {
-    label: 'Knowledge',
-    items: 'Data Analysis · AI Fundamentals · DSA · Mathematical Computing',
-  },
-] as const;
-
-const CERTIFICATION_ITEMS = [
-  {
-    label: 'MATLAB MathWorks:',
-    detail:
-      'Onramp, Symbolic Math, Coder, Writing Functions, Linear Algebra, Vectors & Matrices, Statistics, Programming Constructs, Make & Manipulate Matrices, Desktop Tools & Troubleshooting Scripts',
-  },
-  {
-    label: 'Python & Data Science (Infosys):',
-    detail:
-      'ML Bootcamp, Intro to Data Science, Data Science Foundation, Linear Algebra, Probability & Statistics, Statistical Inference, Probability Distribution',
-  },
-  {
-    label: 'MongoDB & Databases:',
-    detail:
-      'MongoDB (Basics, AI Agents, RAG, Vector Search, AI Data Strategy), Project on MySQL',
-  },
-  {
-    label: 'Data Analysis (MathWorks):',
-    detail:
-      'Analysis Techniques, Grouped Data, Subsets, Cleaning & Preparing Data, Tables',
-  },
-  {
-    label: 'IBM Career Education:',
-    detail: 'Clean Coding, DevOps, Agile & Design Thinking',
-  },
-  {
-    label: 'Systems, AI & Security:',
-    detail:
-      'Unix Fundamentals, Ethical AI (Infosys), Excel Macros/VBA, SQL, Business Analytics & ML Using Python (Simplilearn), Cybersecurity (Tech Mahindra, 10 hrs)',
-  },
-] as const;
-
-const ACADEMIC_LEARNING_TOPICS = [
-  'Programming Fundamentals',
-  'Database Management Systems',
-  'Data Structures and Algorithms',
-  'Linear Algebra',
-  'Probability and Statistics',
-  'Python for Scientific Computing',
-  'Fundamentals of AI',
-  'Data Analysis Techniques',
-] as const;
-
-const EDITORIAL_STATS = [
-  `${VERIFIED_CERTIFICATES_COUNT} Verified Certificates (${VERIFIED_ISSUER_COUNT} Orgs)`,
-  '85.5% Higher Secondary (HSC)',
-  '63% NPTEL Elite (IIT Madras)',
-  '81% SSLC Qualification',
-] as const;
-
 const PORTFOLIO_APP_LOGO_WEBP = '/assets/portal-logo.webp';
-const PORTFOLIO_APP_LOGO_PNG = '/assets/portal-logo.png';
 
 export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
+  const resume = getWebsiteResumeContent();
+  const [isDownloadPanelOpen, setIsDownloadPanelOpen] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
   const deskRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -319,6 +161,10 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
     };
   }, [fitResumePreview, scheduleFit]);
 
+  useEffect(() => {
+    scheduleFit();
+  }, [isDownloadPanelOpen, scheduleFit]);
+
   return (
     <section
       ref={sectionRef}
@@ -329,7 +175,28 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
         <p className="font-kalam text-sm text-[#C8FF00] tabular-nums sm:text-[15px]">
           07 · Official Resume
         </p>
+
+        <SmartTooltip text="Download Resume PDF" suppressed={isDownloadPanelOpen}>
+          {(tooltipProps) => (
+            <button
+              {...tooltipProps}
+              type="button"
+              onClick={() => setIsDownloadPanelOpen((open) => !open)}
+              aria-expanded={isDownloadPanelOpen}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#C8FF00]/65 bg-[#081C1D]/85 px-3.5 py-1.5 font-kalam text-sm font-bold text-[#C8FF00] shadow-[0_6px_18px_-8px_rgba(200,255,0,0.4)] backdrop-blur-md transition-all duration-150 hover:border-[#C8FF00] hover:bg-[#C8FF00] hover:text-[#081C1D] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+            >
+              <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Download</span>
+            </button>
+          )}
+        </SmartTooltip>
       </div>
+
+      {/* Floating Resume PDF Studio Modal (Strictly opened from Resume section) */}
+      <ResumeDownloadPanel
+        isOpen={isDownloadPanelOpen}
+        onClose={() => setIsDownloadPanelOpen(false)}
+      />
 
       {/* Liquid Glass Desk Framing the Full-Width Tilted Newspaper Stack */}
       <div
@@ -361,6 +228,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
               aria-label="Sabarivasan G Single-Page Newspaper Resume"
+              data-resume-live-root="true"
               className="newspaper-sheet-front relative rounded-[2px] px-3 py-2 text-[#141414] sm:px-5 sm:py-3 md:-rotate-[0.2deg] lg:rotate-0 lg:px-[clamp(1rem,1.4vw,1.5rem)] lg:py-[clamp(0.4rem,0.75dvh,0.7rem)]"
             >
               {/* Subtle Newsprint Grain Overlay */}
@@ -389,12 +257,18 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                 <div className="border-t-[2px] border-[#1A1A1A] pt-[2px]">
                   <div className="border-t border-[#1A1A1A] border-b border-[#1A1A1A]/75 py-0.5 lg:py-[clamp(0.15rem,0.35dvh,0.3rem)]">
                     <div className="flex items-center justify-between gap-2 text-[#222222]">
-                      <span className="font-news-body text-[9.5px] sm:text-[11px] lg:text-[clamp(10.5px,min(1.32dvh,0.82vw),12.5px)]">
-                        {PROFILE.location}, {PROFILE.academicYear}
+                      <span
+                        data-resume-field="datelineLeft"
+                        className="font-news-body text-[9.5px] sm:text-[11px] lg:text-[clamp(10.5px,min(1.32dvh,0.82vw),12.5px)]"
+                      >
+                        {resume.copy.datelineLeft}
                       </span>
 
-                      <span className="font-news-body text-[9.5px] italic sm:text-[11px] lg:text-[clamp(10.5px,min(1.32dvh,0.82vw),12.5px)]">
-                        Sabarivasan&apos;s Newspaper Resume
+                      <span
+                        data-resume-field="datelineRight"
+                        className="font-news-body text-[9.5px] italic sm:text-[11px] lg:text-[clamp(10.5px,min(1.32dvh,0.82vw),12.5px)]"
+                      >
+                        {resume.copy.datelineRight}
                       </span>
                     </div>
                   </div>
@@ -402,13 +276,19 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
 
                 {/* Prominent Newspaper Masthead */}
                 <header className="text-center">
-                  <h1 className="font-news-masthead pt-1 pb-0.5 text-[1.6rem] font-black tracking-[0.04em] text-[#111111] uppercase leading-[0.94] sm:text-[2.25rem] lg:pt-[clamp(0.2rem,0.55dvh,0.45rem)] lg:pb-[clamp(0.15rem,0.4dvh,0.3rem)] lg:text-[clamp(1.9rem,min(4.1dvh,2.75vw),2.75rem)]">
-                    SABARIVASAN G
+                  <h1
+                    data-resume-field="masthead"
+                    className="font-news-masthead pt-1 pb-0.5 text-[1.6rem] font-black tracking-[0.04em] text-[#111111] uppercase leading-[0.94] sm:text-[2.25rem] lg:pt-[clamp(0.2rem,0.55dvh,0.45rem)] lg:pb-[clamp(0.15rem,0.4dvh,0.3rem)] lg:text-[clamp(1.9rem,min(4.1dvh,2.75vw),2.75rem)]"
+                  >
+                    {resume.copy.masthead}
                   </h1>
 
                   <div className="border-t border-[#1A1A1A] border-b border-[#1A1A1A] py-0.5 lg:py-[clamp(0.12rem,0.3dvh,0.25rem)]">
-                    <p className="font-news-body text-[9.5px] italic text-[#252525] sm:text-[11px] lg:text-[clamp(10.5px,min(1.42dvh,0.85vw),12.5px)]">
-                      {PROFILE.degree} · {PROFILE.college} · {PROFILE.yearLabel}
+                    <p
+                      data-resume-field="subtitle"
+                      className="font-news-body text-[9.5px] italic text-[#252525] sm:text-[11px] lg:text-[clamp(10.5px,min(1.42dvh,0.85vw),12.5px)]"
+                    >
+                      {resume.copy.subtitle}
                     </p>
                   </div>
                 </header>
@@ -425,36 +305,48 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       className="col-span-2 grid grid-cols-12 items-center gap-2.5 border-b border-[#1A1A1A]/25 pb-2 sm:gap-3.5 sm:pb-2.5 lg:items-start lg:gap-2.5 lg:pb-[clamp(0.32rem,0.7dvh,0.55rem)]"
                     >
                       <div className="col-span-8 sm:col-span-9">
-                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase sm:text-[9.5px] lg:text-[clamp(9px,min(1.15dvh,0.68vw),10.5px)]">
-                          PORTFOLIO CHRONICLE
+                        <p
+                          data-resume-field="leadEyebrow"
+                          className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase sm:text-[9.5px] lg:text-[clamp(9px,min(1.15dvh,0.68vw),10.5px)]"
+                        >
+                          {resume.copy.leadEyebrow}
                         </p>
                         <h2
                           id="editorial-lead-heading"
+                          data-resume-field="leadHeadline"
                           className="font-news-headline mt-0.5 text-[12.5px] font-extrabold tracking-[-0.02em] text-[#111111] uppercase leading-[1.08] sm:text-[16px] lg:text-[clamp(15px,min(2.05dvh,1.25vw),20px)]"
                         >
-                          AI &amp; DATA SCIENCE STUDENT BUILDS TECHNICAL DEPTH
+                          {resume.copy.leadHeadline}
                         </h2>
-                        <p className="font-news-body mt-0.5 text-[8.5px] italic text-[#4D4D4D] sm:text-[10px] lg:mt-0.5 lg:text-[clamp(9.5px,min(1.22dvh,0.74vw),11.5px)]">
-                          By {PROFILE.name} | {PROFILE.yearLabel} ·{' '}
-                          {PROFILE.location}
+                        <p
+                          data-resume-field="leadByline"
+                          className="font-news-body mt-0.5 text-[8.5px] italic text-[#4D4D4D] sm:text-[10px] lg:mt-0.5 lg:text-[clamp(9.5px,min(1.22dvh,0.74vw),11.5px)]"
+                        >
+                          {resume.copy.leadByline}
                         </p>
 
                         <p className="font-news-body mt-1 text-[9.5px] leading-[1.34] text-[#1D1D1D] sm:text-[10.5px] sm:leading-[1.38] lg:mt-[clamp(0.2rem,0.45dvh,0.35rem)] lg:text-[clamp(10.5px,min(1.36dvh,0.78vw),12.5px)] lg:leading-[1.34]">
-                          <strong className="font-bold text-[#111111]">
-                            Career Objective:
+                          <strong
+                            data-resume-field="careerObjectiveLabel"
+                            className="font-bold text-[#111111]"
+                          >
+                            {resume.copy.careerObjectiveLabel}
                           </strong>{' '}
-                          To build a successful career in technology by applying
-                          my knowledge of programming, data analysis and
-                          mathematics to Artificial Intelligence and Data
-                          Science, growing through continuous learning,
-                          dedication and hands-on practice.
+                          <span data-resume-field="careerObjectiveText">
+                            {resume.copy.careerObjectiveText}
+                          </span>
                         </p>
 
                         <p className="font-news-body mt-1 hidden text-[10px] leading-[1.36] text-[#2B2B2B] sm:block lg:mt-[clamp(0.18rem,0.38dvh,0.3rem)] lg:text-[clamp(10px,min(1.3dvh,0.75vw),12px)] lg:leading-[1.32]">
-                          <strong className="font-bold text-[#111111]">
-                            Academic Focus:
+                          <strong
+                            data-resume-field="academicFocusLabel"
+                            className="font-bold text-[#111111]"
+                          >
+                            {resume.copy.academicFocusLabel}
                           </strong>{' '}
-                          {PROFILE.aboutLead}
+                          <span data-resume-field="academicFocusText">
+                            {resume.copy.academicFocusText}
+                          </span>
                         </p>
                       </div>
 
@@ -463,8 +355,9 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                           <picture className="contents">
                             <source srcSet={PORTFOLIO_APP_LOGO_WEBP} type="image/webp" />
                             <img
-                              src={PORTFOLIO_APP_LOGO_PNG}
-                              alt="Sabarivasan G official portfolio app logo"
+                              data-resume-logo-img="true"
+                              src={resume.logoSrc}
+                              alt={resume.copy.logoAlt}
                               width={120}
                               height={120}
                               loading="eager"
@@ -474,8 +367,11 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                             />
                           </picture>
                         </div>
-                        <figcaption className="font-news-body mt-1 text-center text-[8px] italic leading-tight text-[#4D4D4D] sm:text-[9px] lg:text-[clamp(8.5px,min(1.08dvh,0.66vw),10.5px)]">
-                          Fig. 1 — Official Portfolio App Logo
+                        <figcaption
+                          data-resume-field="logoCaption"
+                          className="font-news-body mt-1 text-center text-[8px] italic leading-tight text-[#4D4D4D] sm:text-[9px] lg:text-[clamp(8.5px,min(1.08dvh,0.66vw),10.5px)]"
+                        >
+                          {resume.copy.logoCaption}
                         </figcaption>
                       </figure>
                     </section>
@@ -484,31 +380,45 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                     <div className="col-span-1 space-y-2 border-r border-[#1A1A1A]/20 pr-2 sm:pr-3 lg:mt-[clamp(0.28rem,0.65dvh,0.5rem)] lg:flex lg:flex-1 lg:flex-col lg:justify-between lg:space-y-[clamp(0.3rem,0.65dvh,0.55rem)] lg:border-r-0 lg:pr-0">
                       {/* EDUCATION */}
                       <section aria-labelledby="resume-education-heading">
-                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
-                          ACADEMIC RECORD
+                        <p
+                          data-resume-field="educationEyebrow"
+                          className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]"
+                        >
+                          {resume.headings.educationEyebrow}
                         </p>
                         <h2
                           id="resume-education-heading"
+                          data-resume-field="educationHeading"
                           className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                         >
-                          EDUCATION
+                          {resume.headings.educationHeading}
                         </h2>
 
                         <div className="mt-1 divide-y divide-dotted divide-[#1A1A1A]/30 lg:mt-[clamp(0.18rem,0.4dvh,0.32rem)]">
-                          {EDUCATION_ITEMS.map((edu) => (
+                          {resume.education.map((edu) => (
                             <div
                               key={edu.title}
+                              data-resume-edu-row="true"
                               className="flex items-start justify-between gap-2 py-1 first:pt-0 last:pb-0 lg:py-[clamp(0.16rem,0.38dvh,0.3rem)]"
                             >
                               <div className="min-w-0">
-                                <h3 className="font-news-masthead text-[9.5px] font-bold leading-snug text-[#111111] sm:text-[11px] lg:text-[clamp(10.5px,min(1.36dvh,0.82vw),12.5px)]">
+                                <h3
+                                  data-resume-edu-heading="true"
+                                  className="font-news-masthead text-[9.5px] font-bold leading-snug text-[#111111] sm:text-[11px] lg:text-[clamp(10.5px,min(1.36dvh,0.82vw),12.5px)]"
+                                >
                                   {edu.title}
                                 </h3>
-                                <p className="font-news-body text-[8px] italic leading-snug text-[#454545] sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                                <p
+                                  data-resume-edu-institution="true"
+                                  className="font-news-body text-[8px] italic leading-snug text-[#454545] sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]"
+                                >
                                   {edu.institution}
                                 </p>
                               </div>
-                              <span className="font-news-body shrink-0 border border-[#1A1A1A]/35 bg-[#EBE7DD] px-1.5 py-0.5 text-[8.5px] font-bold text-[#111111] tabular-nums sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
+                              <span
+                                data-resume-edu-score="true"
+                                className="font-news-body shrink-0 border border-[#1A1A1A]/35 bg-[#EBE7DD] px-1.5 py-0.5 text-[8.5px] font-bold text-[#111111] tabular-nums sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]"
+                              >
                                 {edu.score}
                               </span>
                             </div>
@@ -521,20 +431,28 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                         aria-labelledby="resume-achievements-heading"
                         className="hidden border-t border-[#1A1A1A]/20 pt-[clamp(0.25rem,0.58dvh,0.45rem)] lg:block"
                       >
-                        <p className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
-                          MILESTONES
+                        <p
+                          data-resume-field="achievementsEyebrow"
+                          className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]"
+                        >
+                          {resume.headings.achievementsEyebrow}
                         </p>
                         <h2
                           id="resume-achievements-heading"
+                          data-resume-field="achievementsHeading"
                           className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 font-extrabold tracking-tight text-[#111111] uppercase lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                         >
-                          ACHIEVEMENTS
+                          {resume.headings.achievementsHeading}
                         </h2>
 
-                        <ul className="font-news-body mt-[clamp(0.18rem,0.4dvh,0.32rem)] space-y-[clamp(0.14rem,0.32dvh,0.26rem)] text-[#1D1D1D] lg:text-[clamp(10px,min(1.32dvh,0.78vw),12px)] lg:leading-[1.32]">
-                          {ACHIEVEMENT_ITEMS.map((item) => (
+                        <ul
+                          data-resume-list="achievements"
+                          className="font-news-body mt-[clamp(0.18rem,0.4dvh,0.32rem)] space-y-[clamp(0.14rem,0.32dvh,0.26rem)] text-[#1D1D1D] lg:text-[clamp(10px,min(1.32dvh,0.78vw),12px)] lg:leading-[1.32]"
+                        >
+                          {resume.achievements.map((item) => (
                             <li
                               key={item.label}
+                              data-resume-labeled-row="true"
                               className="flex items-start gap-1.5"
                             >
                               <span
@@ -544,10 +462,13 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                                 ▪
                               </span>
                               <span>
-                                <strong className="font-bold text-[#111111]">
+                                <strong
+                                  data-resume-label="true"
+                                  className="font-bold text-[#111111]"
+                                >
                                   {item.label}
                                 </strong>{' '}
-                                <span>{item.detail}</span>
+                                <span data-resume-detail="true">{item.detail}</span>
                               </span>
                             </li>
                           ))}
@@ -559,20 +480,28 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                         aria-labelledby="resume-projects-heading"
                         className="hidden border-t border-[#1A1A1A]/20 pt-[clamp(0.22rem,0.5dvh,0.4rem)] lg:block"
                       >
-                        <p className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
-                          APPLIED BUILDS
+                        <p
+                          data-resume-field="projectsEyebrow"
+                          className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]"
+                        >
+                          {resume.headings.projectsEyebrow}
                         </p>
                         <h2
                           id="resume-projects-heading"
+                          data-resume-field="projectsHeading"
                           className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 font-extrabold tracking-tight text-[#111111] uppercase lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                         >
-                          PROJECTS
+                          {resume.headings.projectsHeading}
                         </h2>
 
-                        <ul className="font-news-body mt-[clamp(0.16rem,0.36dvh,0.28rem)] space-y-[clamp(0.12rem,0.28dvh,0.22rem)] text-[#1D1D1D] lg:text-[clamp(9.8px,min(1.26dvh,0.75vw),11.5px)] lg:leading-[1.28]">
-                          {PROJECT_HIGHLIGHTS.map((project) => (
+                        <ul
+                          data-resume-list="projects"
+                          className="font-news-body mt-[clamp(0.16rem,0.36dvh,0.28rem)] space-y-[clamp(0.12rem,0.28dvh,0.22rem)] text-[#1D1D1D] lg:text-[clamp(9.8px,min(1.26dvh,0.75vw),11.5px)] lg:leading-[1.28]"
+                        >
+                          {resume.projects.map((project) => (
                             <li
                               key={project.label}
+                              data-resume-labeled-row="true"
                               className="flex items-start gap-1.5"
                             >
                               <span
@@ -582,10 +511,13 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                                 ▪
                               </span>
                               <span>
-                                <strong className="font-bold text-[#111111]">
+                                <strong
+                                  data-resume-label="true"
+                                  className="font-bold text-[#111111]"
+                                >
                                   {project.label}
                                 </strong>{' '}
-                                <span>{project.detail}</span>
+                                <span data-resume-detail="true">{project.detail}</span>
                               </span>
                             </li>
                           ))}
@@ -597,20 +529,28 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                         aria-labelledby="resume-certifications-mobile-heading"
                         className="border-t border-[#1A1A1A]/20 pt-1.5 lg:hidden"
                       >
-                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase">
-                          VERIFIED TRAINING
+                        <p
+                          data-resume-field="certificationsEyebrow"
+                          className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase"
+                        >
+                          {resume.headings.certificationsEyebrow}
                         </p>
                         <h2
                           id="resume-certifications-mobile-heading"
+                          data-resume-field="certificationsHeading"
                           className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px]"
                         >
-                          CERTIFICATIONS &amp; COURSES
+                          {resume.headings.certificationsHeading}
                         </h2>
 
-                        <ul className="font-news-body mt-1 space-y-0.5 text-[8.5px] leading-[1.3] text-[#1D1D1D] sm:text-[9.5px]">
-                          {CERTIFICATION_ITEMS.map((cert) => (
+                        <ul
+                          data-resume-list="certifications"
+                          className="font-news-body mt-1 space-y-0.5 text-[8.5px] leading-[1.3] text-[#1D1D1D] sm:text-[9.5px]"
+                        >
+                          {resume.certifications.map((cert) => (
                             <li
                               key={cert.label}
+                              data-resume-labeled-row="true"
                               className="flex items-start gap-1"
                             >
                               <span
@@ -620,10 +560,16 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                                 ▪
                               </span>
                               <span>
-                                <strong className="font-bold text-[#111111]">
+                                <strong
+                                  data-resume-label="true"
+                                  className="font-bold text-[#111111]"
+                                >
                                   {cert.label}
                                 </strong>{' '}
-                                <span className="text-[#2D2D2D]">
+                                <span
+                                  data-resume-detail="true"
+                                  className="text-[#2D2D2D]"
+                                >
                                   {cert.detail}
                                 </span>
                               </span>
@@ -636,18 +582,25 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                         aria-labelledby="resume-learning-mobile-heading"
                         className="border-t border-[#1A1A1A]/20 pt-1.5 lg:hidden"
                       >
-                        <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase">
-                          COURSEWORK
+                        <p
+                          data-resume-field="learningEyebrow"
+                          className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase"
+                        >
+                          {resume.headings.learningEyebrow}
                         </p>
                         <h2
                           id="resume-learning-mobile-heading"
+                          data-resume-field="learningHeading"
                           className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px]"
                         >
-                          ACADEMIC LEARNING
+                          {resume.headings.learningHeading}
                         </h2>
 
-                        <ul className="font-news-body mt-1 grid grid-cols-1 gap-x-2 gap-y-0.5 text-[8.5px] leading-[1.32] text-[#1D1D1D] sm:grid-cols-2 sm:text-[9.5px]">
-                          {ACADEMIC_LEARNING_TOPICS.map((topic) => (
+                        <ul
+                          data-resume-list="academicLearning"
+                          className="font-news-body mt-1 grid grid-cols-1 gap-x-2 gap-y-0.5 text-[8.5px] leading-[1.32] text-[#1D1D1D] sm:grid-cols-2 sm:text-[9.5px]"
+                        >
+                          {resume.academicLearningTopics.map((topic) => (
                             <li key={topic} className="flex items-start gap-1">
                               <span
                                 aria-hidden="true"
@@ -655,7 +608,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                               >
                                 ▪
                               </span>
-                              <span>{topic}</span>
+                              <span data-resume-item="true">{topic}</span>
                             </li>
                           ))}
                         </ul>
@@ -670,20 +623,28 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-certifications-heading"
                       className="hidden lg:block"
                     >
-                      <p className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
-                        VERIFIED TRAINING
+                      <p
+                        data-resume-field="certificationsEyebrow"
+                        className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]"
+                      >
+                        {resume.headings.certificationsEyebrow}
                       </p>
                       <h2
                         id="resume-certifications-heading"
+                        data-resume-field="certificationsHeading"
                         className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 font-extrabold tracking-tight text-[#111111] uppercase lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
-                        CERTIFICATIONS &amp; COURSES
+                        {resume.headings.certificationsHeading}
                       </h2>
 
-                      <ul className="font-news-body mt-[clamp(0.18rem,0.42dvh,0.35rem)] divide-y divide-dotted divide-[#1A1A1A]/25 text-[#1D1D1D] lg:text-[clamp(10px,min(1.32dvh,0.78vw),12px)] lg:leading-[1.34]">
-                        {CERTIFICATION_ITEMS.map((cert) => (
+                      <ul
+                        data-resume-list="certifications"
+                        className="font-news-body mt-[clamp(0.18rem,0.42dvh,0.35rem)] divide-y divide-dotted divide-[#1A1A1A]/25 text-[#1D1D1D] lg:text-[clamp(10px,min(1.32dvh,0.78vw),12px)] lg:leading-[1.34]"
+                      >
+                        {resume.certifications.map((cert) => (
                           <li
                             key={cert.label}
+                            data-resume-labeled-row="true"
                             className="flex items-start gap-1.5 py-[clamp(0.16rem,0.38dvh,0.32rem)] first:pt-0 last:pb-0"
                           >
                             <span
@@ -693,10 +654,16 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                               ▪
                             </span>
                             <span>
-                              <strong className="font-bold text-[#111111]">
+                              <strong
+                                data-resume-label="true"
+                                className="font-bold text-[#111111]"
+                              >
                                 {cert.label}
                               </strong>{' '}
-                              <span className="text-[#2D2D2D]">
+                              <span
+                                data-resume-detail="true"
+                                className="text-[#2D2D2D]"
+                              >
                                 {cert.detail}
                               </span>
                             </span>
@@ -710,18 +677,25 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-learning-heading"
                       className="hidden border-t border-[#1A1A1A]/20 pt-[clamp(0.25rem,0.58dvh,0.45rem)] lg:block"
                     >
-                      <p className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
-                        COURSEWORK
+                      <p
+                        data-resume-field="learningEyebrow"
+                        className="font-news-headline text-[9px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]"
+                      >
+                        {resume.headings.learningEyebrow}
                       </p>
                       <h2
                         id="resume-learning-heading"
+                        data-resume-field="learningHeading"
                         className="font-news-headline border-b border-[#1A1A1A]/70 pb-0.5 font-extrabold tracking-tight text-[#111111] uppercase lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
-                        ACADEMIC LEARNING
+                        {resume.headings.learningHeading}
                       </h2>
 
-                      <ul className="font-news-body mt-[clamp(0.18rem,0.42dvh,0.35rem)] grid grid-cols-2 gap-x-2.5 gap-y-[clamp(0.14rem,0.32dvh,0.26rem)] text-[#1D1D1D] lg:text-[clamp(10px,min(1.28dvh,0.76vw),12px)] lg:leading-[1.3]">
-                        {ACADEMIC_LEARNING_TOPICS.map((topic) => (
+                      <ul
+                        data-resume-list="academicLearning"
+                        className="font-news-body mt-[clamp(0.18rem,0.42dvh,0.35rem)] grid grid-cols-2 gap-x-2.5 gap-y-[clamp(0.14rem,0.32dvh,0.26rem)] text-[#1D1D1D] lg:text-[clamp(10px,min(1.28dvh,0.76vw),12px)] lg:leading-[1.3]"
+                      >
+                        {resume.academicLearningTopics.map((topic) => (
                           <li key={topic} className="flex items-start gap-1.5">
                             <span
                               aria-hidden="true"
@@ -729,7 +703,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                             >
                               ▪
                             </span>
-                            <span>{topic}</span>
+                            <span data-resume-item="true">{topic}</span>
                           </li>
                         ))}
                       </ul>
@@ -743,95 +717,113 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                   >
                     {/* PORTFOLIO SECTIONS & CONTACT */}
                     <section aria-labelledby="resume-quicklinks-heading">
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
-                        PORTFOLIO SECTIONS
+                      <p
+                        data-resume-field="channelsEyebrow"
+                        className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]"
+                      >
+                        {resume.headings.channelsEyebrow}
                       </p>
                       <h2
                         id="resume-quicklinks-heading"
+                        data-resume-field="channelsHeading"
                         className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
-                        RESUME &amp; CHANNELS
+                        {resume.headings.channelsHeading}
                       </h2>
 
                       {onNavigateFeature && (
                         <div className="font-news-body mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[8.5px] font-bold text-[#111111] sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.22dvh,0.74vw),11.5px)]">
-                          <button
-                            type="button"
-                            onClick={() => onNavigateFeature('achievements')}
-                            className="font-news-body cursor-pointer transition-colors hover:text-[#EC4186] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
-                          >
-                            Achievements
-                          </button>
-                          <span aria-hidden="true" className="text-[#1A1A1A]/40">·</span>
-                          <button
-                            type="button"
-                            onClick={() => onNavigateFeature('certifications')}
-                            className="font-news-body cursor-pointer transition-colors hover:text-[#EC4186] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
-                          >
-                            Certificates
-                          </button>
-                          <span aria-hidden="true" className="text-[#1A1A1A]/40">·</span>
-                          <button
-                            type="button"
-                            onClick={() => onNavigateFeature('skills')}
-                            className="font-news-body cursor-pointer transition-colors hover:text-[#EC4186] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
-                          >
-                            Skills
-                          </button>
-                          <span aria-hidden="true" className="text-[#1A1A1A]/40">·</span>
-                          <button
-                            type="button"
-                            onClick={() => onNavigateFeature('projects')}
-                            className="font-news-body cursor-pointer transition-colors hover:text-[#EC4186] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
-                          >
-                            Projects
-                          </button>
+                          {resume.navLinks.map((nav, idx) => (
+                            <Fragment key={nav.feature}>
+                              {idx > 0 && (
+                                <span aria-hidden="true" className="text-[#1A1A1A]/40">
+                                  ·
+                                </span>
+                              )}
+                              <button
+                                type="button"
+                                data-resume-nav-label="true"
+                                onClick={() => onNavigateFeature(nav.feature)}
+                                className="font-news-body cursor-pointer transition-colors hover:text-[#EC4186] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
+                              >
+                                {nav.label}
+                              </button>
+                            </Fragment>
+                          ))}
                         </div>
                       )}
 
                       <dl className="font-news-body mt-1 space-y-0.5 border-t border-dotted border-[#1A1A1A]/30 pt-1 text-[8px] text-[#262626] sm:text-[9px] lg:text-[clamp(9.5px,min(1.2dvh,0.73vw),11.2px)]">
                         <div className="flex flex-wrap items-baseline gap-1">
-                          <dt className="font-bold text-[#111111] uppercase">
-                            Email:
+                          <dt
+                            data-resume-field="emailLabel"
+                            className="font-bold text-[#111111] uppercase"
+                          >
+                            {resume.copy.emailLabel}
                           </dt>
                           <dd className="min-w-0 break-all">
-                            <span>{PROFILE.email}</span>
+                            <span data-resume-field="emailValue">
+                              {resume.copy.emailValue}
+                            </span>
                           </dd>
                         </div>
                         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                           <div className="flex items-baseline gap-1">
-                            <dt className="font-bold text-[#111111] uppercase">
-                              Phone:
+                            <dt
+                              data-resume-field="phoneLabel"
+                              className="font-bold text-[#111111] uppercase"
+                            >
+                              {resume.copy.phoneLabel}
                             </dt>
-                            <dd className="tabular-nums">
-                              {PROFILE.mobile}
+                            <dd
+                              data-resume-field="phoneValue"
+                              className="tabular-nums"
+                            >
+                              {resume.copy.phoneValue}
                             </dd>
                           </div>
                           <div className="flex items-baseline gap-1">
-                            <dt className="font-bold text-[#111111] uppercase">
-                              Location:
+                            <dt
+                              data-resume-field="locationLabel"
+                              className="font-bold text-[#111111] uppercase"
+                            >
+                              {resume.copy.locationLabel}
                             </dt>
-                            <dd>{PROFILE.location}</dd>
+                            <dd data-resume-field="locationValue">
+                              {resume.copy.locationValue}
+                            </dd>
                           </div>
                         </div>
                         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                           <div className="flex items-baseline gap-1">
-                            <dt className="font-bold text-[#111111] uppercase">
-                              GitHub:
+                            <dt
+                              data-resume-field="githubLabel"
+                              className="font-bold text-[#111111] uppercase"
+                            >
+                              {resume.copy.githubLabel}
                             </dt>
                             <dd>
-                              <span className="font-bold text-[#111111]">
-                                sabarig0126
+                              <span
+                                data-resume-field="githubHandle"
+                                className="font-bold text-[#111111]"
+                              >
+                                {resume.copy.githubHandle}
                               </span>
                             </dd>
                           </div>
                           <div className="flex items-baseline gap-1">
-                            <dt className="font-bold text-[#111111] uppercase">
-                              LinkedIn:
+                            <dt
+                              data-resume-field="linkedinLabel"
+                              className="font-bold text-[#111111] uppercase"
+                            >
+                              {resume.copy.linkedinLabel}
                             </dt>
                             <dd>
-                              <span className="font-bold text-[#111111]">
-                                {PROFILE.name}
+                              <span
+                                data-resume-field="linkedinValue"
+                                className="font-bold text-[#111111]"
+                              >
+                                {resume.copy.linkedinValue}
                               </span>
                             </dd>
                           </div>
@@ -844,18 +836,27 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-stats-heading"
                       className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.2rem,0.48dvh,0.38rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
-                        STATS
+                      <p
+                        data-resume-field="statsEyebrow"
+                        className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]"
+                      >
+                        {resume.headings.statsEyebrow}
                       </p>
                       <h2
                         id="resume-stats-heading"
+                        data-resume-field="statsHeading"
                         className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
-                        BY THE NUMBERS
+                        {resume.headings.statsHeading}
                       </h2>
-                      <ul className="font-news-body mt-0.5 space-y-0.5 text-[8.5px] font-bold text-[#151515] tabular-nums sm:text-[9.5px] lg:text-[clamp(10px,min(1.26dvh,0.75vw),11.5px)] lg:leading-[1.3]">
-                        {EDITORIAL_STATS.map((stat) => (
-                          <li key={stat}>{stat}</li>
+                      <ul
+                        data-resume-list="editorialStats"
+                        className="font-news-body mt-0.5 space-y-0.5 text-[8.5px] font-bold text-[#151515] tabular-nums sm:text-[9.5px] lg:text-[clamp(10px,min(1.26dvh,0.75vw),11.5px)] lg:leading-[1.3]"
+                      >
+                        {resume.editorialStats.map((stat) => (
+                          <li key={stat} data-resume-item="true">
+                            {stat}
+                          </li>
                         ))}
                       </ul>
                     </section>
@@ -865,26 +866,37 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-skills-heading"
                       className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.2rem,0.48dvh,0.38rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
-                        CAPABILITIES
+                      <p
+                        data-resume-field="skillsEyebrow"
+                        className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]"
+                      >
+                        {resume.headings.skillsEyebrow}
                       </p>
                       <h2
                         id="resume-skills-heading"
+                        data-resume-field="skillsHeading"
                         className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
-                        TECHNICAL SKILLS
+                        {resume.headings.skillsHeading}
                       </h2>
 
                       <dl className="mt-0.5 space-y-0.5 lg:space-y-[clamp(0.1rem,0.24dvh,0.2rem)]">
-                        {TECHNICAL_SKILL_GROUPS.map((group) => (
+                        {resume.technicalSkillGroups.map((group) => (
                           <div
                             key={group.label}
+                            data-resume-skill-row="true"
                             className="font-news-body text-[8.5px] leading-[1.32] text-[#171717] sm:text-[9.5px] lg:text-[clamp(10px,min(1.26dvh,0.75vw),11.5px)] lg:leading-[1.3]"
                           >
-                            <dt className="inline font-bold text-[#111111] uppercase">
+                            <dt
+                              data-resume-skill-label="true"
+                              className="inline font-bold text-[#111111] uppercase"
+                            >
                               {group.label}:{' '}
                             </dt>
-                            <dd className="inline text-[#262626]">
+                            <dd
+                              data-resume-skill-items="true"
+                              className="inline text-[#262626]"
+                            >
                               {group.items}
                             </dd>
                           </div>
@@ -897,19 +909,30 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-achievements-mobile-heading"
                       className="border-t border-[#1A1A1A]/25 pt-1.5 lg:hidden"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase">
-                        MILESTONES
+                      <p
+                        data-resume-field="achievementsEyebrow"
+                        className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase"
+                      >
+                        {resume.headings.achievementsEyebrow}
                       </p>
                       <h2
                         id="resume-achievements-mobile-heading"
+                        data-resume-field="achievementsHeading"
                         className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px]"
                       >
-                        ACHIEVEMENTS
+                        {resume.headings.achievementsHeading}
                       </h2>
 
-                      <ul className="font-news-body mt-0.5 space-y-0.5 text-[8.5px] leading-[1.3] text-[#1D1D1D] sm:text-[9.5px]">
-                        {ACHIEVEMENT_ITEMS.map((item) => (
-                          <li key={item.label} className="flex items-start gap-1">
+                      <ul
+                        data-resume-list="achievements"
+                        className="font-news-body mt-0.5 space-y-0.5 text-[8.5px] leading-[1.3] text-[#1D1D1D] sm:text-[9.5px]"
+                      >
+                        {resume.achievements.map((item) => (
+                          <li
+                            key={item.label}
+                            data-resume-labeled-row="true"
+                            className="flex items-start gap-1"
+                          >
                             <span
                               aria-hidden="true"
                               className="text-[#EC4186]"
@@ -917,10 +940,13 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                               ▪
                             </span>
                             <span>
-                              <strong className="font-bold text-[#111111]">
+                              <strong
+                                data-resume-label="true"
+                                className="font-bold text-[#111111]"
+                              >
                                 {item.label}
                               </strong>{' '}
-                              <span>{item.detail}</span>
+                              <span data-resume-detail="true">{item.detail}</span>
                             </span>
                           </li>
                         ))}
@@ -932,19 +958,30 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-projects-mobile-heading"
                       className="border-t border-[#1A1A1A]/25 pt-1.5 lg:hidden"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase">
-                        APPLIED BUILDS
+                      <p
+                        data-resume-field="projectsEyebrow"
+                        className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase"
+                      >
+                        {resume.headings.projectsEyebrow}
                       </p>
                       <h2
                         id="resume-projects-mobile-heading"
+                        data-resume-field="projectsHeading"
                         className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px]"
                       >
-                        PROJECTS
+                        {resume.headings.projectsHeading}
                       </h2>
 
-                      <ul className="font-news-body mt-0.5 space-y-0.5 text-[8.5px] leading-[1.3] text-[#1D1D1D] sm:text-[9.5px]">
-                        {PROJECT_HIGHLIGHTS.map((project) => (
-                          <li key={project.label} className="flex items-start gap-1">
+                      <ul
+                        data-resume-list="projects"
+                        className="font-news-body mt-0.5 space-y-0.5 text-[8.5px] leading-[1.3] text-[#1D1D1D] sm:text-[9.5px]"
+                      >
+                        {resume.projects.map((project) => (
+                          <li
+                            key={project.label}
+                            data-resume-labeled-row="true"
+                            className="flex items-start gap-1"
+                          >
                             <span
                               aria-hidden="true"
                               className="text-[#EC4186]"
@@ -952,10 +989,13 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                               ▪
                             </span>
                             <span>
-                              <strong className="font-bold text-[#111111]">
+                              <strong
+                                data-resume-label="true"
+                                className="font-bold text-[#111111]"
+                              >
                                 {project.label}
                               </strong>{' '}
-                              <span>{project.detail}</span>
+                              <span data-resume-detail="true">{project.detail}</span>
                             </span>
                           </li>
                         ))}
@@ -967,40 +1007,64 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-traits-heading"
                       className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.2rem,0.48dvh,0.38rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
-                        PROFILE TRAITS
+                      <p
+                        data-resume-field="traitsEyebrow"
+                        className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]"
+                      >
+                        {resume.headings.traitsEyebrow}
                       </p>
                       <h2
                         id="resume-traits-heading"
+                        data-resume-field="traitsHeading"
                         className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
-                        STRENGTHS &amp; INTERESTS
+                        {resume.headings.traitsHeading}
                       </h2>
 
                       <div className="font-news-body mt-0.5 space-y-0.5 text-[8px] leading-[1.3] text-[#1D1D1D] sm:text-[9px] lg:space-y-[clamp(0.1rem,0.24dvh,0.2rem)] lg:text-[clamp(9.5px,min(1.2dvh,0.72vw),11.5px)] lg:leading-[1.28]">
                         <p>
-                          <strong className="font-bold text-[#111111] uppercase">
-                            Soft Skills:
+                          <strong
+                            data-resume-field="softSkillsLabel"
+                            className="font-bold text-[#111111] uppercase"
+                          >
+                            {resume.copy.softSkillsLabel}
                           </strong>{' '}
-                          {SOFT_SKILL_ITEMS.join(' · ')}
+                          <span data-resume-traits="softSkills">
+                            {resume.softSkills.join(' · ')}
+                          </span>
                         </p>
                         <p>
-                          <strong className="font-bold text-[#111111] uppercase">
-                            Strengths:
+                          <strong
+                            data-resume-field="strengthsLabel"
+                            className="font-bold text-[#111111] uppercase"
+                          >
+                            {resume.copy.strengthsLabel}
                           </strong>{' '}
-                          {STRENGTH_ITEMS.join(' · ')}
+                          <span data-resume-traits="strengths">
+                            {resume.strengths.join(' · ')}
+                          </span>
                         </p>
                         <p>
-                          <strong className="font-bold text-[#111111] uppercase">
-                            Interests:
+                          <strong
+                            data-resume-field="interestsLabel"
+                            className="font-bold text-[#111111] uppercase"
+                          >
+                            {resume.copy.interestsLabel}
                           </strong>{' '}
-                          {INTEREST_ITEMS.join(' · ')}
+                          <span data-resume-traits="interests">
+                            {resume.interests.join(' · ')}
+                          </span>
                         </p>
                         <p>
-                          <strong className="font-bold text-[#111111] uppercase">
-                            Hobbies:
+                          <strong
+                            data-resume-field="hobbiesLabel"
+                            className="font-bold text-[#111111] uppercase"
+                          >
+                            {resume.copy.hobbiesLabel}
                           </strong>{' '}
-                          {HOBBY_ITEMS.join(' · ')}
+                          <span data-resume-traits="hobbies">
+                            {resume.hobbies.join(' · ')}
+                          </span>
                         </p>
                       </div>
                     </section>
@@ -1010,20 +1074,25 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       aria-labelledby="resume-quote-heading"
                       className="border-t border-[#1A1A1A]/25 pt-1.5 lg:pt-[clamp(0.2rem,0.48dvh,0.38rem)]"
                     >
-                      <p className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]">
-                        QUOTE
+                      <p
+                        data-resume-field="quoteEyebrow"
+                        className="font-news-headline text-[8.5px] font-bold tracking-[0.12em] text-[#EC4186] uppercase lg:text-[clamp(9px,min(1.12dvh,0.68vw),10.5px)]"
+                      >
+                        {resume.headings.quoteEyebrow}
                       </p>
                       <h2
                         id="resume-quote-heading"
+                        data-resume-field="quoteHeading"
                         className="font-news-headline text-[10.5px] font-extrabold tracking-tight text-[#111111] uppercase sm:text-[12px] lg:text-[clamp(11.5px,min(1.45dvh,0.88vw),13.5px)]"
                       >
-                        LEARNING PHILOSOPHY
+                        {resume.headings.quoteHeading}
                       </h2>
 
-                      <blockquote className="font-news-body mt-0.5 border-t border-[#1A1A1A]/20 pt-1 text-[8.5px] italic leading-[1.34] text-[#1A1A1A] sm:text-[9.5px] lg:text-[clamp(9.8px,min(1.24dvh,0.74vw),11.5px)] lg:leading-[1.32]">
-                        &ldquo;To strengthen my theoretical foundation and turn
-                        it into practical technical skills through continuous,
-                        hands-on learning.&rdquo;
+                      <blockquote
+                        data-resume-field="quoteText"
+                        className="font-news-body mt-0.5 border-t border-[#1A1A1A]/20 pt-1 text-[8.5px] italic leading-[1.34] text-[#1A1A1A] sm:text-[9.5px] lg:text-[clamp(9.8px,min(1.24dvh,0.74vw),11.5px)] lg:leading-[1.32]"
+                      >
+                        {resume.copy.quoteText}
                       </blockquote>
                     </section>
                   </aside>
@@ -1032,11 +1101,17 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                 {/* Bottom Closing Double Ink Rule */}
                 <footer className="mt-2 border-t border-[#1A1A1A] pt-[2px] lg:mt-[clamp(0.3rem,0.65dvh,0.5rem)]">
                   <div className="flex items-center justify-between gap-2 border-t-[2px] border-[#1A1A1A] pt-1 text-[8.5px] text-[#3D3D3D] sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.18dvh,0.72vw),11px)]">
-                    <span className="font-news-body italic">
-                      {PROFILE.name} · {PROFILE.location} · {PROFILE.degree}
+                    <span
+                      data-resume-field="footerLeft"
+                      className="font-news-body italic"
+                    >
+                      {resume.copy.footerLeft}
                     </span>
-                    <span className="font-news-body font-bold tracking-wider uppercase">
-                      Official Resume Edition
+                    <span
+                      data-resume-field="footerRight"
+                      className="font-news-body font-bold tracking-wider uppercase"
+                    >
+                      {resume.copy.footerRight}
                     </span>
                   </div>
                 </footer>

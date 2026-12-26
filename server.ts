@@ -10,6 +10,7 @@ import {
   getRuntimeGroqConfig,
   processGroqChat,
 } from './server/groqChatService.ts';
+import { processLunaDocumentGeneration } from './server/lunaDocumentService.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -258,6 +259,40 @@ async function startServer() {
     }
     res.status(405).json({
       error: 'Method not allowed. Use POST /api/chat.',
+      code: 'METHOD_NOT_ALLOWED',
+    });
+  });
+
+  app.post('/api/generate-document', async (req, res) => {
+    reloadEnvIfMissing();
+    const requestId = `d-${Date.now().toString(36)}-${Math.random()
+      .toString(36)
+      .slice(2, 6)}`;
+    const clientIp = extractClientIp(req.headers, req.ip || req.socket.remoteAddress, true);
+    const result = await processLunaDocumentGeneration(req.body, requestId, clientIp);
+    res.setHeader('Cache-Control', 'no-store');
+    if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+      res.setHeader('Retry-After', String(result.retryAfterSeconds));
+    }
+    const safeStatus =
+      result.status === 504
+        ? 408
+        : result.status === 502 || result.status === 503
+          ? 500
+          : result.status;
+    res.status(safeStatus).json(result.body);
+  });
+
+  app.all('/api/generate-document', (req, res) => {
+    res.setHeader('Allow', 'POST, OPTIONS');
+    res.setHeader('Cache-Control', 'no-store');
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    res.status(405).json({
+      ok: false,
+      error: 'Method not allowed. Use POST /api/generate-document.',
       code: 'METHOD_NOT_ALLOWED',
     });
   });

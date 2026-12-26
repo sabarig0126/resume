@@ -10,11 +10,14 @@ import {
   useState,
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Download } from 'lucide-react';
 import {
-  PROFILE,
-  VERIFIED_CERTIFICATES_COUNT,
-  VERIFIED_ISSUER_COUNT,
-} from '../../data/projects';
+  getWebsitePortfolioSlides,
+  PORTFOLIO_SLIDE_WATERMARK_PNG,
+  type WebsitePortfolioSlideData,
+} from '../../data/websitePortfolioSlides';
+import { PortfolioPptxDownloadPanel } from '../PortfolioPptxDownloadPanel';
+import { SmartTooltip } from '../SmartTooltip';
 
 interface PortfolioPdfViewProps {
   onReturnPreviousView?: () => void;
@@ -137,6 +140,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
   const [slideIndex, setSlideIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [isDesktopAutoPlay, setIsDesktopAutoPlay] = useState(true);
+  const [isPptxPanelOpen, setIsPptxPanelOpen] = useState(false);
 
   const [digitBuffer, setDigitBuffer] = useState('');
   const [remoteError, setRemoteError] = useState<string | null>(null);
@@ -528,7 +532,28 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
         <p className="font-kalam text-sm text-[#C8FF00] tabular-nums sm:text-[15px]">
           08 · Portfolio Presentation
         </p>
+
+        <SmartTooltip text="Download Portfolio PPTX" suppressed={isPptxPanelOpen}>
+          {(tooltipProps) => (
+            <button
+              {...tooltipProps}
+              type="button"
+              onClick={() => setIsPptxPanelOpen((open) => !open)}
+              aria-expanded={isPptxPanelOpen}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#C8FF00]/65 bg-[#081C1D]/85 px-3.5 py-1.5 font-kalam text-sm font-bold text-[#C8FF00] shadow-[0_6px_18px_-8px_rgba(200,255,0,0.4)] backdrop-blur-md transition-all duration-150 hover:border-[#C8FF00] hover:bg-[#C8FF00] hover:text-[#081C1D] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
+            >
+              <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Download</span>
+            </button>
+          )}
+        </SmartTooltip>
       </div>
+
+      {/* Floating Portfolio PPTX Studio Modal (Strictly opened from Portfolio section) */}
+      <PortfolioPptxDownloadPanel
+        isOpen={isPptxPanelOpen}
+        onClose={() => setIsPptxPanelOpen(false)}
+      />
 
       {/* Physical 55-Inch Liquid Glass Smart TV Display Stage (+ Compact SL TV Remote Beside the Right Side on Desktop/Laptop) */}
       <div
@@ -583,7 +608,8 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                   <picture className="contents">
                     <source srcSet="/assets/portal-logo.webp" type="image/webp" />
                     <img
-                      src="/assets/portal-logo.png"
+                      data-portfolio-watermark="true"
+                      src={PORTFOLIO_SLIDE_WATERMARK_PNG}
                       alt=""
                       aria-hidden="true"
                       width={48}
@@ -603,6 +629,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                     <AnimatePresence mode="wait" custom={direction}>
                       <motion.article
                         key={slideIndex}
+                        data-portfolio-slide-index={slideIndex}
                         custom={direction}
                         variants={SLIDE_MOTION_VARIANTS}
                         initial="enter"
@@ -614,7 +641,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                         }}
                         className="flex h-full w-full flex-col justify-between font-kalam"
                       >
-                        {renderSlideContent(slideIndex)}
+                        {renderSlideContent(getWebsitePortfolioSlides().slides[slideIndex])}
                       </motion.article>
                     </AnimatePresence>
                   </div>
@@ -878,230 +905,246 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
 function SlideHeading({ children }: { children: string }) {
   return (
     <header className="shrink-0 border-b border-white/25 pb-3 pr-14">
-      <h1 className="font-road-rage text-[2.25rem] leading-tight font-normal tracking-wide text-[#FF3B30]">
+      <h1
+        data-slide-field="heading"
+        className="font-road-rage text-[2.25rem] leading-tight font-normal tracking-wide text-[#FF3B30]"
+      >
         {children}
       </h1>
     </header>
   );
 }
 
-function renderSlideContent(index: number) {
-  switch (index) {
-    case 0:
+function renderSlideContent(slide: WebsitePortfolioSlideData) {
+  switch (slide.kind) {
+    case 'cover':
       return (
         <div className="flex h-full flex-col justify-center px-2">
-          <p className="pr-14 font-kalam text-[1.05rem] font-bold tracking-[0.16em] text-[#C8FF00] uppercase">
-            Department of Artificial Intelligence &amp; Data Science
+          <p
+            data-slide-field="eyebrow"
+            className="pr-14 font-kalam text-[1.05rem] font-bold tracking-[0.16em] text-[#C8FF00] uppercase"
+          >
+            {slide.eyebrow}
           </p>
-          <h1 className="mt-3 font-road-rage text-[4.35rem] leading-[1.05] font-normal tracking-wide text-[#FF3B30]">
-            Resume
+          <h1
+            data-slide-field="heading"
+            className="mt-3 font-road-rage text-[4.35rem] leading-[1.05] font-normal tracking-wide text-[#FF3B30]"
+          >
+            {slide.heading}
           </h1>
           <div className="my-6 h-px w-full bg-white/25" />
-          <p className="font-kalam text-[2.25rem] leading-tight font-bold text-[#FFFFFF]">
-            {PROFILE.name}
+          <p
+            data-slide-field="name"
+            className="font-kalam text-[2.25rem] leading-tight font-bold text-[#FFFFFF]"
+          >
+            {slide.name}
           </p>
-          <p className="mt-2 font-kalam text-[1.35rem] text-[#FFFFFF]/88">
-            {PROFILE.college}
+          <p
+            data-slide-field="college"
+            className="mt-2 font-kalam text-[1.35rem] text-[#FFFFFF]/88"
+          >
+            {slide.college}
           </p>
-          <p className="mt-5 font-kalam text-[1.05rem] font-bold tracking-wide text-[#C8FF00]">
-            {PROFILE.yearLabel} · Academic Year {PROFILE.academicYear}
+          <p
+            data-slide-field="meta"
+            className="mt-5 font-kalam text-[1.05rem] font-bold tracking-wide text-[#C8FF00]"
+          >
+            {slide.meta}
           </p>
         </div>
       );
 
-    case 1:
+    case 'about':
       return (
         <div className="flex h-full flex-col">
-          <SlideHeading>About Me</SlideHeading>
+          <SlideHeading>{slide.heading}</SlideHeading>
           <div className="mt-6 grid flex-1 grid-cols-12 items-center gap-8 py-2">
             <div className="col-span-7 space-y-6 font-kalam text-[1.32rem] leading-[1.65] text-[#FFFFFF]">
-              <p>
-                2nd-year B.Tech AI &amp; DS student at {PROFILE.college}.
-              </p>
-              <p className="text-[#FFFFFF]/88">
-                Focused on programming, data analysis, certified learning &amp; hands-on AI.
-              </p>
+              {slide.paragraphs.map((paragraph, pIdx) => (
+                <p
+                  key={pIdx}
+                  data-slide-field="paragraph"
+                  className={pIdx > 0 ? 'text-[#FFFFFF]/88' : undefined}
+                >
+                  {paragraph}
+                </p>
+              ))}
             </div>
 
             <div className="col-span-5 flex h-full flex-col justify-center border-l border-white/25 pl-8">
-              <h2 className="font-kalam text-[1.15rem] font-bold tracking-[0.12em] text-[#C8FF00] uppercase">
-                Personal Details
+              <h2
+                data-slide-field="detailsHeading"
+                className="font-kalam text-[1.15rem] font-bold tracking-[0.12em] text-[#C8FF00] uppercase"
+              >
+                {slide.detailsHeading}
               </h2>
               <dl className="mt-4 space-y-4 font-kalam text-[1.08rem]">
-                <div>
-                  <dt className="text-sm text-[#FFFFFF]/88">Name</dt>
-                  <dd className="font-bold text-[#FFFFFF]">{PROFILE.name}</dd>
-                </div>
-                <div>
-                  <dt className="text-sm text-[#FFFFFF]/88">Department</dt>
-                  <dd className="font-bold text-[#FFFFFF]">
-                    Artificial Intelligence &amp; Data Science
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-sm text-[#FFFFFF]/88">Year</dt>
-                  <dd className="font-bold text-[#C8FF00]">{PROFILE.yearLabel}</dd>
-                </div>
-                <div>
-                  <dt className="text-sm text-[#FFFFFF]/88">College</dt>
-                  <dd className="font-bold text-[#FFFFFF]">{PROFILE.college}</dd>
-                </div>
+                {slide.details.map((detail) => (
+                  <div key={detail.label}>
+                    <dt
+                      data-slide-field="detailLabel"
+                      className="text-sm text-[#FFFFFF]/88"
+                    >
+                      {detail.label}
+                    </dt>
+                    <dd
+                      data-slide-field="detailValue"
+                      className={`font-bold ${detail.highlight ? 'text-[#C8FF00]' : 'text-[#FFFFFF]'}`}
+                    >
+                      {detail.value}
+                    </dd>
+                  </div>
+                ))}
               </dl>
             </div>
           </div>
         </div>
       );
 
-    case 2:
+    case 'objective':
       return (
         <div className="flex h-full flex-col">
-          <SlideHeading>Career Objective</SlideHeading>
+          <SlideHeading>{slide.heading}</SlideHeading>
           <div className="my-auto space-y-7 py-4 font-kalam">
-            <p className="text-[1.85rem] leading-[1.52] text-[#FFFFFF]">
-              Apply programming, data analysis &amp; math to AI and Data Science.
+            <p
+              data-slide-field="primaryText"
+              className="text-[1.85rem] leading-[1.52] text-[#FFFFFF]"
+            >
+              {slide.primaryText}
             </p>
             <div className="h-px w-full bg-white/25" />
-            <p className="text-[1.35rem] leading-[1.6] text-[#FFFFFF]/88">
-              Grow continuously through dedication and hands-on practice.
+            <p
+              data-slide-field="secondaryText"
+              className="text-[1.35rem] leading-[1.6] text-[#FFFFFF]/88"
+            >
+              {slide.secondaryText}
             </p>
           </div>
         </div>
       );
 
-    case 3:
+    case 'education':
       return (
         <div className="flex h-full flex-col">
-          <SlideHeading>Educational Qualification</SlideHeading>
+          <SlideHeading>{slide.heading}</SlideHeading>
           <div className="mt-6 grid flex-1 grid-cols-2 items-stretch gap-8 py-2">
             <div className="flex flex-col justify-between">
-              <h2 className="font-kalam text-[1.45rem] font-bold text-[#C8FF00]">
-                Undergraduate Education
+              <h2
+                data-slide-field="ugHeading"
+                className="font-kalam text-[1.45rem] font-bold text-[#C8FF00]"
+              >
+                {slide.ugHeading}
               </h2>
               <dl className="mt-4 flex flex-1 flex-col justify-evenly font-kalam text-[1.15rem]">
-                <div>
-                  <dt className="text-[0.95rem] text-[#FFFFFF]/88">Degree</dt>
-                  <dd className="font-bold text-[#FFFFFF]">B.Tech</dd>
-                </div>
-                <div>
-                  <dt className="text-[0.95rem] text-[#FFFFFF]/88">Department</dt>
-                  <dd className="font-bold text-[#FFFFFF]">
-                    Artificial Intelligence &amp; Data Science
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[0.95rem] text-[#FFFFFF]/88">Institution</dt>
-                  <dd className="font-bold text-[#FFFFFF]">{PROFILE.college}</dd>
-                </div>
-                <div>
-                  <dt className="text-[0.95rem] text-[#FFFFFF]/88">Current Year</dt>
-                  <dd className="font-bold text-[#C8FF00]">{PROFILE.yearLabel}</dd>
-                </div>
+                {slide.ugItems.map((item) => (
+                  <div key={item.label}>
+                    <dt
+                      data-slide-field="ugLabel"
+                      className="text-[0.95rem] text-[#FFFFFF]/88"
+                    >
+                      {item.label}
+                    </dt>
+                    <dd
+                      data-slide-field="ugValue"
+                      className={`font-bold ${item.highlight ? 'text-[#C8FF00]' : 'text-[#FFFFFF]'}`}
+                    >
+                      {item.value}
+                    </dd>
+                  </div>
+                ))}
               </dl>
             </div>
 
             <div className="flex flex-col justify-between border-l border-white/25 pl-8">
-              <h2 className="font-kalam text-[1.45rem] font-bold text-[#C8FF00]">
-                School Education
+              <h2
+                data-slide-field="schoolHeading"
+                className="font-kalam text-[1.45rem] font-bold text-[#C8FF00]"
+              >
+                {slide.schoolHeading}
               </h2>
               <ul className="mt-4 flex flex-1 flex-col justify-evenly font-kalam text-[1.15rem]">
-                <li className="flex items-start gap-2.5">
-                  <span aria-hidden="true" className="text-[#EC4186]">
-                    •
-                  </span>
-                  <div>
-                    <p className="font-bold text-[#FFFFFF]">
-                      Higher Secondary -{' '}
-                      <span className="text-[#C8FF00] tabular-nums">85.5%</span>
-                    </p>
-                    <p className="mt-1.5 text-[1.02rem] leading-relaxed text-[#FFFFFF]/88">
-                      Thanappa Gounder Matric Higher Secondary School, Dharmapuri
-                    </p>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2.5 border-t border-white/20 pt-6">
-                  <span aria-hidden="true" className="text-[#EC4186]">
-                    •
-                  </span>
-                  <div>
-                    <p className="font-bold text-[#FFFFFF]">
-                      SSLC –{' '}
-                      <span className="text-[#C8FF00] tabular-nums">81%</span>
-                    </p>
-                    <p className="mt-1.5 text-[1.02rem] leading-relaxed text-[#FFFFFF]/88">
-                      Thanappa Gounder Matric Higher Secondary School, Dharmapuri
-                    </p>
-                  </div>
-                </li>
+                {slide.schoolItems.map((item, idx) => (
+                  <li
+                    key={item.label}
+                    className={`flex items-start gap-2.5 ${idx > 0 ? 'border-t border-white/20 pt-6' : ''}`}
+                  >
+                    <span aria-hidden="true" className="text-[#EC4186]">
+                      •
+                    </span>
+                    <div>
+                      <p className="font-bold text-[#FFFFFF]">
+                        <span data-slide-field="schoolLabel">{item.label}</span>{' '}
+                        <span
+                          data-slide-field="schoolScore"
+                          className="text-[#C8FF00] tabular-nums"
+                        >
+                          {item.score}
+                        </span>
+                      </p>
+                      <p
+                        data-slide-field="schoolName"
+                        className="mt-1.5 text-[1.02rem] leading-relaxed text-[#FFFFFF]/88"
+                      >
+                        {item.school}
+                      </p>
+                    </div>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
         </div>
       );
 
-    case 4:
+    case 'technical-skills':
       return (
         <div className="flex h-full flex-col">
-          <SlideHeading>Technical Skills</SlideHeading>
+          <SlideHeading>{slide.heading}</SlideHeading>
           <div className="mt-6 grid flex-1 grid-cols-2 grid-rows-2 items-stretch gap-x-10 gap-y-6 py-2">
-            <div className="flex flex-col justify-center border-b border-white/20 pb-4">
-              <h2 className="font-kalam text-[1.4rem] font-bold text-[#C8FF00]">
-                Programming Languages
-              </h2>
-              <ul className="mt-2.5 space-y-2 font-kalam text-[1.18rem] text-[#FFFFFF]">
-                <li>• Python Programming</li>
-                <li>• C Programming</li>
-              </ul>
-            </div>
-
-            <div className="flex flex-col justify-center border-b border-white/20 pb-4">
-              <h2 className="font-kalam text-[1.4rem] font-bold text-[#C8FF00]">
-                Database Technologies
-              </h2>
-              <ul className="mt-2.5 space-y-1.5 font-kalam text-[1.18rem] text-[#FFFFFF]">
-                <li>• SQL</li>
-                <li>• DBMS</li>
-                <li>• MongoDB</li>
-              </ul>
-            </div>
-
-            <div className="flex flex-col justify-center">
-              <h2 className="font-kalam text-[1.4rem] font-bold text-[#C8FF00]">
-                Technical Tools
-              </h2>
-              <ul className="mt-2.5 space-y-2 font-kalam text-[1.18rem] text-[#FFFFFF]">
-                <li>• MATLAB</li>
-                <li>• Microsoft Excel</li>
-              </ul>
-            </div>
-
-            <div className="flex flex-col justify-center">
-              <h2 className="font-kalam text-[1.4rem] font-bold text-[#C8FF00]">
-                Technical Knowledge
-              </h2>
-              <ul className="mt-2.5 space-y-2 font-kalam text-[1.15rem] leading-snug text-[#FFFFFF]">
-                <li>• Data Analysis · AI Fundamentals</li>
-                <li>• Data Structures and Algorithms · Mathematical Computing</li>
-              </ul>
-            </div>
+            {slide.groups.map((group, idx) => {
+              const isTopRow = idx < 2;
+              const isCompactList = idx === 1;
+              const isWideKnowledge = idx === 3;
+              return (
+                <div
+                  key={group.heading}
+                  className={`flex flex-col justify-center ${
+                    isTopRow ? 'border-b border-white/20 pb-4' : ''
+                  }`}
+                >
+                  <h2
+                    data-slide-field="groupHeading"
+                    className="font-kalam text-[1.4rem] font-bold text-[#C8FF00]"
+                  >
+                    {group.heading}
+                  </h2>
+                  <ul
+                    data-slide-field="groupList"
+                    className={`mt-2.5 ${
+                      isCompactList
+                        ? 'space-y-1.5 text-[1.18rem]'
+                        : isWideKnowledge
+                          ? 'space-y-2 text-[1.15rem] leading-snug'
+                          : 'space-y-2 text-[1.18rem]'
+                    } font-kalam text-[#FFFFFF]`}
+                  >
+                    {group.items.map((item) => (
+                      <li key={item}>• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         </div>
       );
 
-    case 5:
+    case 'soft-skills':
       return (
         <div className="flex h-full flex-col">
-          <SlideHeading>Soft Skills</SlideHeading>
+          <SlideHeading>{slide.heading}</SlideHeading>
           <div className="mt-6 grid flex-1 grid-cols-2 grid-rows-4 gap-x-10 gap-y-4 py-2">
-            {[
-              'Communication Skills',
-              'Problem-Solving Skills',
-              'Teamwork and Collaboration',
-              'Time Management',
-              'Critical Thinking',
-              'Adaptability',
-              'Quick Learning',
-              'Self-Motivation',
-            ].map((skill) => (
+            {slide.skills.map((skill) => (
               <div
                 key={skill}
                 className="flex items-center gap-3 border-b border-white/20 py-2 font-kalam text-[1.32rem] text-[#FFFFFF]"
@@ -1109,56 +1152,45 @@ function renderSlideContent(index: number) {
                 <span aria-hidden="true" className="text-[#EC4186]">
                   •
                 </span>
-                <span>{skill}</span>
+                <span data-slide-field="softSkillItem">{skill}</span>
               </div>
             ))}
           </div>
         </div>
       );
 
-    case 6:
+    case 'interests':
       return (
         <div className="flex h-full flex-col">
-          <SlideHeading>Areas of Interest</SlideHeading>
+          <SlideHeading>{slide.heading}</SlideHeading>
           <div className="mt-6 grid flex-1 grid-cols-2 grid-rows-4 gap-x-10 gap-y-4 py-2">
-            {[
-              ['01', 'Artificial Intelligence'],
-              ['02', 'Machine Learning'],
-              ['03', 'Data Science'],
-              ['04', 'Python Programming'],
-              ['05', 'Data Analytics'],
-              ['06', 'Database Management'],
-              ['07', 'Mathematical Computing'],
-              ['08', 'Emerging Technologies'],
-            ].map(([num, label]) => (
+            {slide.areas.map((area) => (
               <div
-                key={num}
+                key={area.number}
                 className="flex items-center gap-3.5 border-b border-white/20 py-2 font-kalam text-[1.32rem]"
               >
-                <span className="font-bold text-[#C8FF00] tabular-nums">{num}</span>
-                <span className="text-[#FFFFFF]">{label}</span>
+                <span
+                  data-slide-field="areaNum"
+                  className="font-bold text-[#C8FF00] tabular-nums"
+                >
+                  {area.number}
+                </span>
+                <span data-slide-field="areaLabel" className="text-[#FFFFFF]">
+                  {area.label}
+                </span>
               </div>
             ))}
           </div>
         </div>
       );
 
-    case 7:
+    case 'academic':
       return (
         <div className="flex h-full flex-col justify-between">
-          <SlideHeading>Academic Learning</SlideHeading>
+          <SlideHeading>{slide.heading}</SlideHeading>
 
           <ul className="my-auto grid grid-cols-4 gap-x-6 gap-y-8 py-4 font-kalam text-[1.08rem] leading-snug text-[#FFFFFF]">
-            {[
-              'Programming Fundamentals',
-              'Database Management Systems',
-              'Data Structures and Algorithms',
-              'Linear Algebra',
-              'Probability and Statistics',
-              'Python for Scientific Computing',
-              'Fundamentals of Artificial Intelligence',
-              'Data Analysis Techniques',
-            ].map((subject) => (
+            {slide.subjects.map((subject) => (
               <li
                 key={subject}
                 className="flex items-start gap-2.5 border-b border-white/20 pb-4"
@@ -1166,288 +1198,360 @@ function renderSlideContent(index: number) {
                 <span aria-hidden="true" className="text-[#EC4186]">
                   •
                 </span>
-                <span>{subject}</span>
+                <span data-slide-field="subjectItem">{subject}</span>
               </li>
             ))}
           </ul>
 
           <div className="border-t border-white/25 pt-4">
-            <h2 className="font-kalam text-[1rem] font-bold tracking-[0.12em] text-[#C8FF00] uppercase">
-              Learning Goal
+            <h2
+              data-slide-field="goalHeading"
+              className="font-kalam text-[1rem] font-bold tracking-[0.12em] text-[#C8FF00] uppercase"
+            >
+              {slide.goalHeading}
             </h2>
-            <p className="mt-1.5 font-kalam text-[1.22rem] leading-relaxed text-[#FFFFFF]/88">
-              {PROFILE.learningGoal}
+            <p
+              data-slide-field="goalText"
+              className="mt-1.5 font-kalam text-[1.22rem] leading-relaxed text-[#FFFFFF]/88"
+            >
+              {slide.goalText}
             </p>
           </div>
         </div>
       );
 
-    case 8:
+    case 'certs-part1':
       return (
         <div className="flex h-full flex-col">
-          <SlideHeading>Certifications &amp; Technical Courses</SlideHeading>
+          <SlideHeading>{slide.heading}</SlideHeading>
           <div className="mt-6 grid flex-1 grid-cols-12 items-stretch gap-8 py-2">
             <div className="col-span-5 flex flex-col justify-evenly">
               <div>
-                <h2 className="font-kalam text-[1.3rem] font-bold text-[#C8FF00]">
-                  1. NPTEL – IIT Madras
+                <h2
+                  data-slide-field="nptelHeading"
+                  className="font-kalam text-[1.3rem] font-bold text-[#C8FF00]"
+                >
+                  {slide.nptel.heading}
                 </h2>
-                <ul className="mt-2.5 font-kalam text-[1.1rem] text-[#FFFFFF]">
-                  <li>• Design Thinking – A Primer (Elite, 63%)</li>
+                <ul
+                  data-slide-field="nptelList"
+                  className="mt-2.5 font-kalam text-[1.1rem] text-[#FFFFFF]"
+                >
+                  {slide.nptel.items.map((item) => (
+                    <li key={item}>• {item}</li>
+                  ))}
                 </ul>
               </div>
 
               <div className="border-t border-white/20 pt-5">
-                <h2 className="font-kalam text-[1.3rem] font-bold text-[#C8FF00]">
-                  2. IBM Career Education Program
+                <h2
+                  data-slide-field="ibmHeading"
+                  className="font-kalam text-[1.3rem] font-bold text-[#C8FF00]"
+                >
+                  {slide.ibm.heading}
                 </h2>
-                <ul className="mt-2.5 space-y-2 font-kalam text-[1.1rem] text-[#FFFFFF]">
-                  <li>• Clean Coding</li>
-                  <li>• DevOps, Agile &amp; Design Thinking</li>
+                <ul
+                  data-slide-field="ibmList"
+                  className="mt-2.5 space-y-2 font-kalam text-[1.1rem] text-[#FFFFFF]"
+                >
+                  {slide.ibm.items.map((item) => (
+                    <li key={item}>• {item}</li>
+                  ))}
                 </ul>
               </div>
             </div>
 
             <div className="col-span-7 flex flex-col justify-center border-l border-white/25 pl-8">
-              <h2 className="font-kalam text-[1.3rem] font-bold text-[#C8FF00]">
-                3. MATLAB – MathWorks
+              <h2
+                data-slide-field="matlabHeading"
+                className="font-kalam text-[1.3rem] font-bold text-[#C8FF00]"
+              >
+                {slide.matlab.heading}
               </h2>
-              <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 font-kalam text-[0.98rem] leading-snug text-[#FFFFFF]">
-                <li>• MATLAB Onramp</li>
-                <li>• Symbolic Math Onramp</li>
-                <li>• MATLAB Coder Onramp</li>
-                <li>• The How and Why of Writing Functions</li>
-                <li>• Introduction to Linear Algebra with MATLAB</li>
-                <li>• Calculations with Vectors and Matrices</li>
-                <li>• Statistics Onramp</li>
-                <li>• Programming Constructs</li>
-                <li>• Make and Manipulate Matrices</li>
-                <li>• MATLAB Desktop Tools and Troubleshooting Scripts</li>
-                <li>• + 5 Data Analysis Courses (Slide 10)</li>
+              <ul
+                data-slide-field="matlabList"
+                className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 font-kalam text-[0.98rem] leading-snug text-[#FFFFFF]"
+              >
+                {slide.matlab.items.map((item) => (
+                  <li key={item}>• {item}</li>
+                ))}
               </ul>
             </div>
           </div>
         </div>
       );
 
-    case 9:
+    case 'certs-part2':
       return (
         <div className="flex h-full flex-col">
-          <SlideHeading>Technical Courses &amp; Data Specializations</SlideHeading>
+          <SlideHeading>{slide.heading}</SlideHeading>
           <div className="mt-5 grid flex-1 grid-cols-3 items-stretch gap-6 divide-x divide-white/25 py-1">
             <div className="flex flex-col justify-between pr-4">
-              <h2 className="font-kalam text-[1.15rem] font-bold text-[#C8FF00]">
-                4. Python &amp; Data Science (Infosys)
+              <h2
+                data-slide-field="infosysHeading"
+                className="font-kalam text-[1.15rem] font-bold text-[#C8FF00]"
+              >
+                {slide.infosys.heading}
               </h2>
-              <ul className="mt-3 flex flex-1 flex-col justify-evenly font-kalam text-[0.98rem] leading-snug text-[#FFFFFF]">
-                <li>• Python for Data Science and Machine Learning Bootcamp</li>
-                <li>• Introduction to Data Science</li>
-                <li>• Data Science Foundation</li>
-                <li>• Basics of Linear Algebra using Python</li>
-                <li>• Probability and Statistics using Python</li>
-                <li>• Statistical Inference using Python</li>
-                <li>• Probability Distribution using Python</li>
+              <ul
+                data-slide-field="infosysList"
+                className="mt-3 flex flex-1 flex-col justify-evenly font-kalam text-[0.98rem] leading-snug text-[#FFFFFF]"
+              >
+                {slide.infosys.items.map((item) => (
+                  <li key={item}>• {item}</li>
+                ))}
               </ul>
             </div>
 
             <div className="flex flex-col justify-between px-4">
               <div className="flex flex-1 flex-col">
-                <h2 className="font-kalam text-[1.15rem] font-bold text-[#C8FF00]">
-                  5. Databases &amp; Systems
+                <h2
+                  data-slide-field="databasesHeading"
+                  className="font-kalam text-[1.15rem] font-bold text-[#C8FF00]"
+                >
+                  {slide.databases.heading}
                 </h2>
-                <ul className="mt-3 flex flex-1 flex-col justify-evenly font-kalam text-[0.96rem] leading-snug text-[#FFFFFF]">
-                  <li>• Project on MySQL</li>
-                  <li>
-                    • MongoDB: Basics, AI Agents, RAG, Vector Search &amp; AI Data Strategy
-                  </li>
-                  <li>• Unix Linux OS – Unix Fundamentals</li>
-                  <li>• Ethical AI (Infosys Springboard)</li>
-                  <li>• Simplilearn: Excel Macros &amp; VBA, Database SQL, Business Analytics &amp; ML Using Python</li>
+                <ul
+                  data-slide-field="databasesList"
+                  className="mt-3 flex flex-1 flex-col justify-evenly font-kalam text-[0.96rem] leading-snug text-[#FFFFFF]"
+                >
+                  {slide.databases.items.map((item) => (
+                    <li key={item}>• {item}</li>
+                  ))}
                 </ul>
               </div>
 
               <div className="mt-3 border-t border-white/20 pt-3">
-                <h2 className="font-kalam text-[1.15rem] font-bold text-[#C8FF00]">
-                  7. Cybersecurity
+                <h2
+                  data-slide-field="cybersecurityHeading"
+                  className="font-kalam text-[1.15rem] font-bold text-[#C8FF00]"
+                >
+                  {slide.cybersecurity.heading}
                 </h2>
-                <p className="mt-1.5 font-kalam text-[0.96rem] leading-snug text-[#FFFFFF]/88">
-                  • Tech Mahindra Foundation (Skill India Digital Hub, 10 Hours)
-                </p>
+                <div data-slide-field="cybersecurityList">
+                  {slide.cybersecurity.items.map((item) => (
+                    <p
+                      key={item}
+                      className="mt-1.5 font-kalam text-[0.96rem] leading-snug text-[#FFFFFF]/88"
+                    >
+                      • {item}
+                    </p>
+                  ))}
+                </div>
               </div>
             </div>
 
             <div className="flex flex-col justify-between pl-4">
-              <h2 className="font-kalam text-[1.15rem] font-bold text-[#C8FF00]">
-                6. Data Analysis (MathWorks)
+              <h2
+                data-slide-field="dataAnalysisHeading"
+                className="font-kalam text-[1.15rem] font-bold text-[#C8FF00]"
+              >
+                {slide.dataAnalysis.heading}
               </h2>
-              <ul className="mt-3 flex flex-1 flex-col justify-evenly font-kalam text-[0.98rem] leading-snug text-[#FFFFFF]">
-                <li>• Common Data Analysis Techniques</li>
-                <li>• Calculations on Grouped Data</li>
-                <li>• Find and Extract Subsets of Data</li>
-                <li>• Clean and Prepare Data for Analysis</li>
-                <li>• Tables</li>
+              <ul
+                data-slide-field="dataAnalysisList"
+                className="mt-3 flex flex-1 flex-col justify-evenly font-kalam text-[0.98rem] leading-snug text-[#FFFFFF]"
+              >
+                {slide.dataAnalysis.items.map((item) => (
+                  <li key={item}>• {item}</li>
+                ))}
               </ul>
             </div>
           </div>
         </div>
       );
 
-    case 10:
+    case 'achievements':
       return (
         <div className="flex h-full flex-col">
-          <SlideHeading>Achievements &amp; Participation</SlideHeading>
+          <SlideHeading>{slide.heading}</SlideHeading>
           <ul className="mt-5 grid flex-1 grid-cols-2 content-evenly gap-x-10 gap-y-5 font-kalam text-[1.08rem] leading-snug">
-            <li className="border-b border-white/20 pb-3.5">
-              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF00]">
-                • NPTEL Elite Certification
-              </h2>
-              <p className="mt-1 text-[#FFFFFF]/88">
-                Design Thinking – A Primer (Elite, 63%) · IIT Madras.
-              </p>
-            </li>
-
-            <li className="border-b border-white/20 pb-3.5">
-              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF00]">
-                • TEDxSRIT Participation
-              </h2>
-              <p className="mt-1 text-[#FFFFFF]/88">
-                1st Edition · Theme: “Human in the Loop”.
-              </p>
-            </li>
-
-            <li className="border-b border-white/20 pb-3.5">
-              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF00]">
-                • Technical Learning
-              </h2>
-              <p className="mt-1 text-[#FFFFFF]/88">
-                {VERIFIED_CERTIFICATES_COUNT - 3} courses &amp; 3 events · {VERIFIED_ISSUER_COUNT} organizations.
-              </p>
-            </li>
-
-            <li className="border-b border-white/20 pb-3.5">
-              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF00]">
-                • Entrepreneurship Participation
-              </h2>
-              <p className="mt-1 text-[#FFFFFF]/88">
-                Illuminate Bootcamp · E-Cell IIT Bombay at SRIT.
-              </p>
-            </li>
-
-            <li className="border-b border-white/20 pb-3.5 lg:border-b-0 lg:pb-0">
-              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF00]">
-                • Hackathons (SIH &amp; INNOVATHON 2026)
-              </h2>
-              <p className="mt-1 text-[#FFFFFF]/88">
-                SIH (Internal Round) &amp; INNOVATHON 2026 (Dec 21–22, 2026).
-              </p>
-            </li>
-
-            <li>
-              <h2 className="font-kalam text-[1.18rem] font-bold text-[#C8FF00]">
-                • Featured Project — Pearl AI
-              </h2>
-              <p className="mt-1 text-[#FFFFFF]/88">
-                Personal AI Assistant · Basic Model (Flask, JS, SQLAlchemy, AI APIs).
-              </p>
-            </li>
+            {slide.items.map((item, idx) => {
+              const isLast = idx === slide.items.length - 1;
+              const isSecondLast = idx === slide.items.length - 2;
+              return (
+                <li
+                  key={item.heading}
+                  className={
+                    isLast
+                      ? undefined
+                      : isSecondLast
+                        ? 'border-b border-white/20 pb-3.5 lg:border-b-0 lg:pb-0'
+                        : 'border-b border-white/20 pb-3.5'
+                  }
+                >
+                  <h2
+                    data-slide-field="achHeading"
+                    className="font-kalam text-[1.18rem] font-bold text-[#C8FF00]"
+                  >
+                    • {item.heading}
+                  </h2>
+                  <p
+                    data-slide-field="achDetail"
+                    className="mt-1 text-[#FFFFFF]/88"
+                  >
+                    {item.detail}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         </div>
       );
 
-    case 11:
+    case 'strengths-hobbies':
       return (
         <div className="flex h-full flex-col">
-          <SlideHeading>Strengths &amp; Hobbies</SlideHeading>
+          <SlideHeading>{slide.heading}</SlideHeading>
           <div className="mt-6 grid flex-1 grid-cols-2 items-stretch gap-8 py-2">
             <div className="flex flex-col justify-between">
-              <h2 className="font-kalam text-[1.45rem] font-bold text-[#C8FF00]">
-                My Strengths
+              <h2
+                data-slide-field="strengthsHeading"
+                className="font-kalam text-[1.45rem] font-bold text-[#C8FF00]"
+              >
+                {slide.strengthsHeading}
               </h2>
-              <ul className="mt-4 flex flex-1 flex-col justify-evenly font-kalam text-[1.24rem] text-[#FFFFFF]">
-                <li>• Self-Motivated</li>
-                <li>• Hardworking</li>
-                <li>• Quick Learner</li>
-                <li>• Positive Attitude</li>
-                <li>• Adaptability</li>
-                <li>• Willingness to Learn</li>
+              <ul
+                data-slide-field="strengthsList"
+                className="mt-4 flex flex-1 flex-col justify-evenly font-kalam text-[1.24rem] text-[#FFFFFF]"
+              >
+                {slide.strengths.map((item) => (
+                  <li key={item}>• {item}</li>
+                ))}
               </ul>
             </div>
 
             <div className="flex flex-col justify-between border-l border-white/25 pl-8">
-              <h2 className="font-kalam text-[1.45rem] font-bold text-[#C8FF00]">
-                My Hobbies
+              <h2
+                data-slide-field="hobbiesHeading"
+                className="font-kalam text-[1.45rem] font-bold text-[#C8FF00]"
+              >
+                {slide.hobbiesHeading}
               </h2>
-              <ul className="mt-4 flex flex-1 flex-col justify-evenly font-kalam text-[1.24rem] text-[#FFFFFF]">
-                <li>• Exploring New Technologies</li>
-                <li>• Learning Programming</li>
-                <li>• Listening to Music</li>
-                <li>• Improving Technical Knowledge</li>
-                <li>• Exploring New Ideas</li>
+              <ul
+                data-slide-field="hobbiesList"
+                className="mt-4 flex flex-1 flex-col justify-evenly font-kalam text-[1.24rem] text-[#FFFFFF]"
+              >
+                {slide.hobbies.map((item) => (
+                  <li key={item}>• {item}</li>
+                ))}
               </ul>
             </div>
           </div>
         </div>
       );
 
-    case 12:
+    case 'closing':
     default:
       return (
         <div className="flex h-full flex-col justify-center px-2">
           <div className="grid grid-cols-12 items-center gap-8">
             <div className="col-span-7">
-              <h1 className="font-road-rage text-[4.35rem] leading-[1.05] font-normal tracking-wide text-[#FF3B30]">
-                Thank You!
+              <h1
+                data-slide-field="heading"
+                className="font-road-rage text-[4.35rem] leading-[1.05] font-normal tracking-wide text-[#FF3B30]"
+              >
+                {slide.heading}
               </h1>
               <div className="my-5 h-px w-full bg-white/25" />
-              <p className="font-kalam text-[2rem] font-bold text-[#FFFFFF]">
-                {PROFILE.name}
+              <p
+                data-slide-field="name"
+                className="font-kalam text-[2rem] font-bold text-[#FFFFFF]"
+              >
+                {slide.name}
               </p>
-              <p className="mt-2 font-kalam text-[1.12rem] text-[#FFFFFF]/88">
-                {PROFILE.degree} · {PROFILE.college}
+              <p
+                data-slide-field="degreeLine"
+                className="mt-2 font-kalam text-[1.12rem] text-[#FFFFFF]/88"
+              >
+                {slide.degreeLine}
               </p>
             </div>
 
             <div className="col-span-5 border-l border-white/25 pl-8">
-              <h2 className="font-kalam text-[1.18rem] font-bold tracking-[0.14em] text-[#C8FF00] uppercase">
-                Contact Details
+              <h2
+                data-slide-field="contactHeading"
+                className="font-kalam text-[1.18rem] font-bold tracking-[0.14em] text-[#C8FF00] uppercase"
+              >
+                {slide.contactHeading}
               </h2>
               <dl className="mt-3 space-y-3 font-kalam text-[1.02rem]">
                 <div>
-                  <dt className="text-sm text-[#FFFFFF]/88">Email</dt>
+                  <dt
+                    data-slide-field="emailLabel"
+                    className="text-sm text-[#FFFFFF]/88"
+                  >
+                    {slide.emailLabel}
+                  </dt>
                   <dd className="mt-0.5">
-                    <span className="break-all font-bold text-[#FFFFFF]">
-                      {PROFILE.email}
+                    <span
+                      data-slide-field="emailValue"
+                      className="break-all font-bold text-[#FFFFFF]"
+                    >
+                      {slide.emailValue}
                     </span>
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-[#FFFFFF]/88">Mobile</dt>
+                  <dt
+                    data-slide-field="mobileLabel"
+                    className="text-sm text-[#FFFFFF]/88"
+                  >
+                    {slide.mobileLabel}
+                  </dt>
                   <dd className="mt-0.5 tabular-nums">
-                    <span className="font-bold text-[#FFFFFF]">
-                      {PROFILE.mobile}
+                    <span
+                      data-slide-field="mobileValue"
+                      className="font-bold text-[#FFFFFF]"
+                    >
+                      {slide.mobileValue}
                     </span>
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-[#FFFFFF]/88">Location</dt>
-                  <dd className="mt-0.5 font-bold text-[#FFFFFF]">
-                    {PROFILE.location}
+                  <dt
+                    data-slide-field="locationLabel"
+                    className="text-sm text-[#FFFFFF]/88"
+                  >
+                    {slide.locationLabel}
+                  </dt>
+                  <dd
+                    data-slide-field="locationValue"
+                    className="mt-0.5 font-bold text-[#FFFFFF]"
+                  >
+                    {slide.locationValue}
                   </dd>
                 </div>
                 <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/20 pt-2.5">
                   <div>
-                    <dt className="text-xs text-[#FFFFFF]/80">GitHub</dt>
+                    <dt
+                      data-slide-field="githubLabel"
+                      className="text-xs text-[#FFFFFF]/80"
+                    >
+                      {slide.githubLabel}
+                    </dt>
                     <dd className="mt-0.5">
-                      <span className="font-bold text-[#FFFFFF]">
-                        sabarig0126
+                      <span
+                        data-slide-field="githubValue"
+                        className="font-bold text-[#FFFFFF]"
+                      >
+                        {slide.githubValue}
                       </span>
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#FFFFFF]/80">LinkedIn</dt>
+                    <dt
+                      data-slide-field="linkedinLabel"
+                      className="text-xs text-[#FFFFFF]/80"
+                    >
+                      {slide.linkedinLabel}
+                    </dt>
                     <dd className="mt-0.5">
-                      <span className="font-bold text-[#FFFFFF]">
-                        {PROFILE.name}
+                      <span
+                        data-slide-field="linkedinValue"
+                        className="font-bold text-[#FFFFFF]"
+                      >
+                        {slide.linkedinValue}
                       </span>
                     </dd>
                   </div>

@@ -1,44 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 interface CursorGlowProps {
   disabled?: boolean;
 }
 
-const GLOW_RADIUS_PX = 125;
-const RING_RADIUS_PX = 16;
-const DOT_RADIUS_PX = 6;
+type CursorMode = 'default' | 'button' | 'link' | 'card' | 'text' | 'disabled';
+type SurfaceContrast = 'dark' | 'light';
 
-// Frame-rate-independent exponential smoothing speeds (1/s)
-const DOT_FOLLOW_SPEED = 60;
-const RING_FOLLOW_SPEED = 20;
-const GLOW_FOLLOW_SPEED = 11;
+// Single unified 3D multi-layer cursor geometry (all layers locked to one exact center)
+const CURSOR_RADIUS_PX = 22; // 44px unified assembly containing outer ring, inner glow & core orb
 
-const INTERACTIVE_SELECTOR =
-  'button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"]), label[for], [data-cursor-dim="true"], .glass-interactive, .cursor-pointer';
+// Crisp, responsive frame-rate-independent smoothing speed (1/s)
+const FOLLOW_SPEED = 46;
 
-const NATIVE_TEXT_SELECTOR =
-  'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"], .select-all, .select-text, [data-cursor="text"]';
+// Above modals (z-[120]), tooltips (z-[91]), IntroLoader (z-50), and click ripples (z-[9998])
+const CURSOR_Z_INDEX = 2147483000;
 
-const SPECIAL_NATIVE_CURSORS = new Set([
-  'text',
-  'vertical-text',
-  'grab',
-  'grabbing',
-  'col-resize',
-  'row-resize',
-  'ew-resize',
-  'ns-resize',
-  'nesw-resize',
-  'nwse-resize',
-  'all-scroll',
-  'move',
-  'crosshair',
-  'not-allowed',
-  'wait',
-  'progress',
-  'zoom-in',
-  'zoom-out',
-]);
+const EDITABLE_TEXT_SELECTOR =
+  'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"]';
+
+const DISABLED_SELECTOR =
+  'button:disabled, select:disabled, input:disabled, textarea:disabled, [aria-disabled="true"]';
+
+const LINK_SELECTOR = 'a[href]';
+
+const BUTTON_SELECTOR =
+  'button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="tab"]:not([aria-disabled="true"]), [role="menuitem"]:not([aria-disabled="true"]), [role="option"]:not([aria-disabled="true"]), [role="slider"]:not([aria-disabled="true"]), summary, label[for], select:not(:disabled), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled), input[type="reset"]:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), input[type="range"]:not(:disabled), [data-cursor-magnetic="true"]';
+
+const CARD_SELECTOR =
+  '.glass-interactive, [data-tilt-card="true"], [data-cursor-dim="true"], .cursor-grab, .cursor-grabbing, [draggable="true"]';
 
 function formatTranslate(x: number, y: number, offset: number): string {
   return `translate3d(${(x - offset).toFixed(2)}px, ${(y - offset).toFixed(2)}px, 0)`;
@@ -51,13 +42,41 @@ function detectDesktopPointer(): boolean {
   return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 
+function parseRgbAlpha(colorStr: string): [number, number, number, number] | null {
+  const match = colorStr.match(
+    /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+))?\s*\)/i
+  );
+  if (!match) return null;
+  const r = Number(match[1]);
+  const g = Number(match[2]);
+  const b = Number(match[3]);
+  const a = match[4] !== undefined ? Number(match[4]) : 1;
+  if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b) || !Number.isFinite(a)) {
+    return null;
+  }
+  return [r, g, b, a];
+}
+
+function detectSurfaceContrast(el: Element | null): SurfaceContrast {
+  let curr: Element | null = el;
+  let depth = 0;
+  while (curr && depth < 10) {
+    const bg = window.getComputedStyle(curr).backgroundColor;
+    const parsed = parseRgbAlpha(bg);
+    if (parsed && parsed[3] >= 0.45) {
+      const [r, g, b] = parsed;
+      const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      return luminance >= 0.52 ? 'light' : 'dark';
+    }
+    curr = curr.parentElement;
+    depth += 1;
+  }
+  return 'dark';
+}
+
 export function CursorGlow({ disabled = false }: CursorGlowProps) {
   const [hasDesktopPointer, setHasDesktopPointer] = useState<boolean>(detectDesktopPointer);
-  const glowRef = useRef<HTMLDivElement | null>(null);
-  const ringRef = useRef<HTMLDivElement | null>(null);
-  const ringVisualRef = useRef<HTMLSpanElement | null>(null);
-  const dotRef = useRef<HTMLDivElement | null>(null);
-  const dotVisualRef = useRef<HTMLSpanElement | null>(null);
+  const cursorHostRef = useRef<HTMLDivElement | null>(null);
   const disabledRef = useRef(disabled);
   const syncVisualRef = useRef<(() => void) | null>(null);
   disabledRef.current = disabled;
@@ -77,52 +96,42 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       return;
     }
 
-    const glowEl = glowRef.current;
-    const ringEl = ringRef.current;
-    const ringVisualEl = ringVisualRef.current;
-    const dotEl = dotRef.current;
-    const dotVisualEl = dotVisualRef.current;
-    if (!glowEl || !ringEl || !ringVisualEl || !dotEl || !dotVisualEl) return;
+    const hostEl = cursorHostRef.current;
+    if (!hostEl) return;
 
     const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const nav = navigator as Navigator & { deviceMemory?: number };
-    const lowSpecDevice =
-      (nav.hardwareConcurrency ?? 4) <= 2 || (nav.deviceMemory ?? 4) <= 2;
 
     let canUseCustomCursor = hoverQuery.matches;
     let prefersReducedMotion = motionQuery.matches;
-    let canAnimateAmbientGlow =
-      canUseCustomCursor && !prefersReducedMotion && !lowSpecDevice;
 
-    let targetX = window.innerWidth * 0.5;
-    let targetY = window.innerHeight * 0.5;
-    let dotX = targetX;
-    let dotY = targetY;
-    let ringX = targetX;
-    let ringY = targetY;
-    let glowX = targetX;
-    let glowY = targetY;
+    let pointerX = window.innerWidth * 0.5;
+    let pointerY = window.innerHeight * 0.5;
+    let currX = pointerX;
+    let currY = pointerY;
 
     let isVisible = false;
-    let isNativeCursorMode = false;
-    let isHoveringInteractive = false;
     let isPressed = false;
+    let mode: CursorMode = 'default';
+    let surface: SurfaceContrast = 'dark';
     let hasCustomCursorClass = false;
     let pendingTarget: EventTarget | null = null;
     let lastInspectedEl: Element | null = null;
     let needsScrollInspect = false;
     let lastScrollInspectTime = 0;
+    let lastContrastCheckTime = 0;
     let scrollSettleTimer = 0;
 
     let rafId = 0;
     let lastFrameTime = 0;
 
-    // Cached visual state to avoid redundant DOM writes
-    let prevShowCursor: boolean | null = null;
-    let prevShowGlowOpacity: string | null = null;
-    let prevReducedMotion: boolean | null = null;
-    let prevInteractionState: string | null = null;
+    // Cached DOM attribute/style state to avoid unnecessary writes
+    let prevOpacity: string | null = null;
+    let prevModeAttr: string | null = null;
+    let prevSurfaceAttr: string | null = null;
+    let prevPressedAttr: string | null = null;
+    let prevMotionAttr: string | null = null;
+    let prevGlowDimAttr: string | null = null;
 
     const setHtmlCursorClass = (active: boolean) => {
       if (hasCustomCursorClass === active) return;
@@ -131,136 +140,107 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
     };
 
     const applyVisualStates = () => {
-      const showCursor =
-        canUseCustomCursor && isVisible && !isNativeCursorMode && !document.hidden;
+      const showCursor = canUseCustomCursor && isVisible && !document.hidden;
 
-      if (prevShowCursor !== showCursor) {
-        prevShowCursor = showCursor;
-        const opacityStr = showCursor ? '1' : '0';
-        dotEl.style.opacity = opacityStr;
-        ringEl.style.opacity = opacityStr;
-      }
-
-      const showGlow =
-        canAnimateAmbientGlow &&
-        !disabledRef.current &&
-        isVisible &&
-        !document.hidden;
-
-      const nextGlowOpacity = showGlow
-        ? isHoveringInteractive
-          ? '0.18'
-          : '0.40'
+      const nextOpacity = showCursor
+        ? mode === 'text'
+          ? '0.32'
+          : mode === 'disabled'
+            ? '0.58'
+            : '1'
         : '0';
 
-      if (prevShowGlowOpacity !== nextGlowOpacity) {
-        prevShowGlowOpacity = nextGlowOpacity;
-        glowEl.style.opacity = nextGlowOpacity;
+      if (prevOpacity !== nextOpacity) {
+        prevOpacity = nextOpacity;
+        hostEl.style.opacity = nextOpacity;
       }
 
-      if (prevReducedMotion !== prefersReducedMotion) {
-        prevReducedMotion = prefersReducedMotion;
-        if (prefersReducedMotion) {
-          ringVisualEl.style.transition = 'none';
-          dotVisualEl.style.transition = 'none';
-        } else {
-          ringVisualEl.style.transition =
-            'transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease';
-          dotVisualEl.style.transition =
-            'transform 140ms cubic-bezier(0.16, 1, 0.3, 1)';
-        }
+      if (prevModeAttr !== mode) {
+        prevModeAttr = mode;
+        hostEl.dataset.cursorState = mode;
       }
 
-      const interactionKey = `${isPressed ? 1 : 0}:${isHoveringInteractive ? 1 : 0}`;
-      if (prevInteractionState !== interactionKey) {
-        prevInteractionState = interactionKey;
+      if (prevSurfaceAttr !== surface) {
+        prevSurfaceAttr = surface;
+        hostEl.dataset.cursorSurface = surface;
+      }
 
-        if (isPressed) {
-          ringVisualEl.style.transform = 'scale(0.88)';
-          dotVisualEl.style.transform = 'scale(1.12)';
-        } else if (isHoveringInteractive) {
-          ringVisualEl.style.transform = 'scale(1.16)';
-          dotVisualEl.style.transform = 'scale(0.9)';
-        } else {
-          ringVisualEl.style.transform = 'scale(1)';
-          dotVisualEl.style.transform = 'scale(1)';
-        }
+      const pressedStr = isPressed ? 'true' : 'false';
+      if (prevPressedAttr !== pressedStr) {
+        prevPressedAttr = pressedStr;
+        hostEl.dataset.cursorPressed = pressedStr;
+      }
 
-        if (isHoveringInteractive) {
-          ringVisualEl.style.borderColor = 'rgba(0, 0, 0, 0.9)';
-          ringVisualEl.style.backgroundColor = 'rgba(0, 0, 0, 0.08)';
-          ringVisualEl.style.boxShadow =
-            '0 0 8px rgba(0, 0, 0, 0.3), inset 0 0 4px rgba(0, 0, 0, 0.18)';
-        } else {
-          ringVisualEl.style.borderColor = 'rgba(0, 0, 0, 0.68)';
-          ringVisualEl.style.backgroundColor = 'rgba(0, 0, 0, 0.14)';
-          ringVisualEl.style.boxShadow =
-            '0 0 6px rgba(0, 0, 0, 0.22), inset 0 0 4px rgba(0, 0, 0, 0.12)';
-        }
+      const motionStr = prefersReducedMotion ? 'reduce' : 'full';
+      if (prevMotionAttr !== motionStr) {
+        prevMotionAttr = motionStr;
+        hostEl.dataset.cursorMotion = motionStr;
+      }
+
+      const glowDimStr = disabledRef.current ? 'true' : 'false';
+      if (prevGlowDimAttr !== glowDimStr) {
+        prevGlowDimAttr = glowDimStr;
+        hostEl.dataset.cursorIntro = glowDimStr;
       }
     };
 
     syncVisualRef.current = () => {
-      if (!disabledRef.current && isVisible && canAnimateAmbientGlow) {
-        glowX = targetX;
-        glowY = targetY;
-        glowEl.style.transform = formatTranslate(glowX, glowY, GLOW_RADIUS_PX);
-      }
       applyVisualStates();
     };
 
-    const inspectElement = (el: Element | null) => {
-      if (el === lastInspectedEl) return;
-      lastInspectedEl = el;
+    const inspectElement = (el: Element | null, forceContrast = false) => {
+      const now = performance.now();
+      const changed = el !== lastInspectedEl;
+      if (changed) {
+        lastInspectedEl = el;
+      }
 
       if (!el) {
-        isNativeCursorMode = false;
-        isHoveringInteractive = false;
+        mode = 'default';
+        surface = 'dark';
         return;
       }
 
-      if (el.closest(NATIVE_TEXT_SELECTOR)) {
-        isNativeCursorMode = true;
-        isHoveringInteractive = false;
-        return;
+      if (changed) {
+        if (el.closest(EDITABLE_TEXT_SELECTOR)) {
+          mode = 'text';
+        } else if (el.closest(DISABLED_SELECTOR)) {
+          mode = 'disabled';
+        } else {
+          const linkMatch = el.closest(LINK_SELECTOR);
+          const buttonMatch = el.closest(BUTTON_SELECTOR);
+          const inlineCursor = el instanceof HTMLElement ? el.style.cursor : '';
+          const hasInteractiveInlineCursor =
+            inlineCursor === 'pointer' ||
+            inlineCursor === 'grab' ||
+            inlineCursor === 'grabbing';
+
+          if (linkMatch) {
+            mode = 'link';
+          } else if (buttonMatch) {
+            mode = 'button';
+          } else if (
+            hasInteractiveInlineCursor ||
+            el.closest(CARD_SELECTOR) ||
+            el.tagName === 'CANVAS'
+          ) {
+            mode = 'card';
+          } else {
+            mode = 'default';
+          }
+        }
       }
 
-      if (el.closest('button:disabled, [aria-disabled="true"]')) {
-        isNativeCursorMode = true;
-        isHoveringInteractive = false;
-        return;
+      if (forceContrast || (changed && now - lastContrastCheckTime >= 60)) {
+        lastContrastCheckTime = now;
+        surface = detectSurfaceContrast(el);
       }
-
-      const inlineCursor =
-        el instanceof HTMLElement ? el.style.cursor : '';
-      if (inlineCursor && SPECIAL_NATIVE_CURSORS.has(inlineCursor)) {
-        isNativeCursorMode = true;
-        isHoveringInteractive = false;
-        return;
-      }
-
-      const computedCursor = window.getComputedStyle(el).cursor;
-      if (SPECIAL_NATIVE_CURSORS.has(computedCursor)) {
-        isNativeCursorMode = true;
-        isHoveringInteractive = false;
-        return;
-      }
-
-      isNativeCursorMode = false;
-      isHoveringInteractive = Boolean(el.closest(INTERACTIVE_SELECTOR));
     };
 
-    const snapAllToTarget = () => {
-      dotX = targetX;
-      dotY = targetY;
-      ringX = targetX;
-      ringY = targetY;
-      glowX = targetX;
-      glowY = targetY;
-
-      dotEl.style.transform = formatTranslate(dotX, dotY, DOT_RADIUS_PX);
-      ringEl.style.transform = formatTranslate(ringX, ringY, RING_RADIUS_PX);
-      glowEl.style.transform = formatTranslate(glowX, glowY, GLOW_RADIUS_PX);
+    const snapToTarget = () => {
+      currX = pointerX;
+      currY = pointerY;
+      hostEl.style.transform = formatTranslate(currX, currY, CURSOR_RADIUS_PX);
     };
 
     const stopLoop = () => {
@@ -283,18 +263,18 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       if (needsScrollInspect) {
         needsScrollInspect = false;
         lastScrollInspectTime = now;
-        pendingTarget = document.elementFromPoint(targetX, targetY);
-      }
-
-      if (pendingTarget !== undefined) {
+        const under = document.elementFromPoint(pointerX, pointerY);
+        pendingTarget = under;
+        inspectElement(under, true);
+      } else if (pendingTarget !== undefined) {
         const el = pendingTarget instanceof Element ? pendingTarget : null;
-        inspectElement(el);
+        inspectElement(el, false);
       }
 
       applyVisualStates();
 
       if (prefersReducedMotion) {
-        snapAllToTarget();
+        snapToTarget();
         lastFrameTime = 0;
         return;
       }
@@ -303,56 +283,22 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
       lastFrameTime = now;
 
-      // Smooth frame-rate-independent interpolation for dot, ring, and glow
-      const dotFactor = 1 - Math.exp(-DOT_FOLLOW_SPEED * dt);
-      const ringFactor = 1 - Math.exp(-RING_FOLLOW_SPEED * dt);
+      const factor = 1 - Math.exp(-FOLLOW_SPEED * dt);
+      const dx = pointerX - currX;
+      const dy = pointerY - currY;
+      const settled = Math.abs(dx) <= 0.04 && Math.abs(dy) <= 0.04;
 
-      const dotDx = targetX - dotX;
-      const dotDy = targetY - dotY;
-      const dotSettled = Math.abs(dotDx) <= 0.04 && Math.abs(dotDy) <= 0.04;
-      if (dotSettled) {
-        dotX = targetX;
-        dotY = targetY;
+      if (settled) {
+        currX = pointerX;
+        currY = pointerY;
       } else {
-        dotX += dotDx * dotFactor;
-        dotY += dotDy * dotFactor;
-      }
-      dotEl.style.transform = formatTranslate(dotX, dotY, DOT_RADIUS_PX);
-
-      const ringDx = targetX - ringX;
-      const ringDy = targetY - ringY;
-      const ringSettled = Math.abs(ringDx) <= 0.06 && Math.abs(ringDy) <= 0.06;
-      if (ringSettled) {
-        ringX = targetX;
-        ringY = targetY;
-      } else {
-        ringX += ringDx * ringFactor;
-        ringY += ringDy * ringFactor;
-      }
-      ringEl.style.transform = formatTranslate(ringX, ringY, RING_RADIUS_PX);
-
-      let glowSettled = true;
-      if (canAnimateAmbientGlow) {
-        if (disabledRef.current) {
-          glowX = targetX;
-          glowY = targetY;
-        } else {
-          const glowFactor = 1 - Math.exp(-GLOW_FOLLOW_SPEED * dt);
-          const glowDx = targetX - glowX;
-          const glowDy = targetY - glowY;
-          glowSettled = Math.abs(glowDx) <= 0.1 && Math.abs(glowDy) <= 0.1;
-          if (glowSettled) {
-            glowX = targetX;
-            glowY = targetY;
-          } else {
-            glowX += glowDx * glowFactor;
-            glowY += glowDy * glowFactor;
-          }
-          glowEl.style.transform = formatTranslate(glowX, glowY, GLOW_RADIUS_PX);
-        }
+        currX += dx * factor;
+        currY += dy * factor;
       }
 
-      if (!dotSettled || !ringSettled || !glowSettled) {
+      hostEl.style.transform = formatTranslate(currX, currY, CURSOR_RADIUS_PX);
+
+      if (!settled) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         lastFrameTime = 0;
@@ -370,8 +316,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       setHtmlCursorClass(false);
       isVisible = false;
       isPressed = false;
-      isHoveringInteractive = false;
-      isNativeCursorMode = false;
+      mode = 'default';
       lastInspectedEl = null;
       pendingTarget = null;
       stopLoop();
@@ -386,17 +331,16 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
         return;
       }
 
-      setHtmlCursorClass(true);
-
-      targetX = e.clientX;
-      targetY = e.clientY;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
       pendingTarget = e.target;
 
       if (!isVisible) {
         isVisible = true;
-        snapAllToTarget();
+        snapToTarget();
       }
 
+      setHtmlCursorClass(true);
       scheduleTick();
     };
 
@@ -407,22 +351,22 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       }
       if (!canUseCustomCursor) return;
 
-      targetX = e.clientX;
-      targetY = e.clientY;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
       pendingTarget = e.target;
       if (!isVisible) {
         isVisible = true;
-        snapAllToTarget();
+        snapToTarget();
       }
-      inspectElement(e.target instanceof Element ? e.target : null);
+      setHtmlCursorClass(true);
+      inspectElement(e.target instanceof Element ? e.target : null, true);
 
-      if (!isNativeCursorMode) {
-        isPressed = true;
-      }
+      isPressed = true;
       applyVisualStates();
+      scheduleTick();
     };
 
-    const handlePointerUp = (e: PointerEvent) => {
+    const handlePointerRelease = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       if (isPressed) {
         isPressed = false;
@@ -449,7 +393,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
     const handleScroll = () => {
       if (!canUseCustomCursor || !isVisible || document.hidden) return;
       const now = performance.now();
-      if (now - lastScrollInspectTime >= 110) {
+      if (now - lastScrollInspectTime >= 90) {
         needsScrollInspect = true;
         scheduleTick();
       }
@@ -467,16 +411,14 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
 
     const handleResize = () => {
       if (!isVisible) return;
-      targetX = Math.min(Math.max(targetX, 0), window.innerWidth);
-      targetY = Math.min(Math.max(targetY, 0), window.innerHeight);
+      pointerX = Math.min(Math.max(pointerX, 0), window.innerWidth);
+      pointerY = Math.min(Math.max(pointerY, 0), window.innerHeight);
       scheduleTick();
     };
 
     const handleCapabilityChange = () => {
       canUseCustomCursor = hoverQuery.matches;
       prefersReducedMotion = motionQuery.matches;
-      canAnimateAmbientGlow =
-        canUseCustomCursor && !prefersReducedMotion && !lowSpecDevice;
 
       if (!canUseCustomCursor) {
         deactivateForTouch();
@@ -496,8 +438,9 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
-    window.addEventListener('pointerup', handlePointerUp, { passive: true });
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('pointerup', handlePointerRelease, { passive: true });
+    window.addEventListener('pointercancel', handlePointerRelease, { passive: true });
+    window.addEventListener('scroll', handleScroll, { capture: true, passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('blur', handleMouseLeave);
     document.addEventListener('pointerout', handlePointerOut, { passive: true });
@@ -515,8 +458,9 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       }
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('pointerup', handlePointerRelease);
+      window.removeEventListener('pointercancel', handlePointerRelease);
+      window.removeEventListener('scroll', handleScroll, { capture: true });
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('blur', handleMouseLeave);
       document.removeEventListener('pointerout', handlePointerOut);
@@ -532,65 +476,38 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
     syncVisualRef.current?.();
   }, [disabled, hasDesktopPointer]);
 
-  if (!hasDesktopPointer) {
+  if (!hasDesktopPointer || typeof document === 'undefined') {
     return null;
   }
 
-  return (
-    <>
-      {/* Subtle ambient background glow behind foreground UI */}
-      <div
-        ref={glowRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-20 opacity-0 transition-opacity duration-300 select-none"
-        style={{
-          width: `${GLOW_RADIUS_PX * 2}px`,
-          height: `${GLOW_RADIUS_PX * 2}px`,
-          transform: 'translate3d(-999px, -999px, 0)',
-          willChange: 'transform, opacity',
-          backfaceVisibility: 'hidden',
-          background:
-            'radial-gradient(circle, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.08) 36%, rgba(0, 0, 0, 0.04) 56%, transparent 70%)',
-        }}
-      />
-
-      {/* Smooth trailing transparent outer ring */}
-      <div
-        ref={ringRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[70] opacity-0 transition-opacity duration-150 select-none"
-        style={{
-          width: `${RING_RADIUS_PX * 2}px`,
-          height: `${RING_RADIUS_PX * 2}px`,
-          transform: 'translate3d(-999px, -999px, 0)',
-          willChange: 'transform, opacity',
-          backfaceVisibility: 'hidden',
-        }}
-      >
-        <span
-          ref={ringVisualRef}
-          className="block h-full w-full rounded-full border border-[#000000]/70 bg-[#000000]/15"
-        />
-      </div>
-
-      {/* Smooth precision Liquid Glass cursor dot */}
-      <div
-        ref={dotRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[70] opacity-0 transition-opacity duration-100 select-none"
-        style={{
-          width: `${DOT_RADIUS_PX * 2}px`,
-          height: `${DOT_RADIUS_PX * 2}px`,
-          transform: 'translate3d(-999px, -999px, 0)',
-          willChange: 'transform, opacity',
-          backfaceVisibility: 'hidden',
-        }}
-      >
-        <span
-          ref={dotVisualRef}
-          className="block h-full w-full rounded-full bg-[#000000] shadow-[0_0_5px_rgba(0,0,0,0.42)]"
-        />
-      </div>
-    </>
+  return createPortal(
+    <div
+      ref={cursorHostRef}
+      data-global-cursor="unified"
+      data-cursor-state="default"
+      data-cursor-surface="dark"
+      data-cursor-pressed="false"
+      data-cursor-motion="full"
+      data-cursor-intro={disabled ? 'true' : 'false'}
+      aria-hidden="true"
+      className="futuristic-cursor-host pointer-events-none fixed left-0 top-0 opacity-0 select-none"
+      style={{
+        zIndex: CURSOR_Z_INDEX,
+        width: `${CURSOR_RADIUS_PX * 2}px`,
+        height: `${CURSOR_RADIUS_PX * 2}px`,
+        transform: 'translate3d(-999px, -999px, 0)',
+        willChange: 'transform, opacity',
+        backfaceVisibility: 'hidden',
+      }}
+    >
+      <span className="futuristic-cursor-shell">
+        <span className="futuristic-cursor-inner-glow" />
+        <span className="futuristic-cursor-glass-disc" />
+        <span className="futuristic-cursor-energy-outer" />
+        <span className="futuristic-cursor-energy-inner" />
+        <span className="futuristic-cursor-core-orb" />
+      </span>
+    </div>,
+    document.body
   );
 }

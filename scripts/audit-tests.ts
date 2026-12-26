@@ -204,7 +204,7 @@ async function main() {
     walk(path.join(ROOT, 'src'));
 
     const bannedPatterns: Array<{ label: string; regex: RegExp }> = [
-      { label: 'native title= attribute', regex: /\btitle\s*=\s*["'{]/ },
+      { label: 'native title= attribute', regex: /(?<!\.)\btitle\s*=\s*["'{]/ },
       { label: 'dangerouslySetInnerHTML', regex: /\bdangerouslySetInnerHTML\b/ },
       { label: 'innerHTML assignment', regex: /\.innerHTML\s*=/ },
       { label: 'outerHTML assignment', regex: /\.outerHTML\s*=/ },
@@ -236,6 +236,90 @@ async function main() {
     assert.ok(netSrc.includes('mountEl.replaceChildren()'), 'Projects3DNetwork should use replaceChildren()');
     assert.ok(netSrc.includes('htmlEl.style.overflow = prevHtmlOverflow'), 'Projects3DNetwork scroll lock cleanup missing');
     assert.ok(netSrc.includes('window.removeEventListener(\'wheel\', preventBackgroundScroll)'), 'Projects3DNetwork wheel listener cleanup missing');
+
+    // Strict section isolation for Resume PDF & Portfolio PPTX download studios
+    const resumeSrc = fs.readFileSync(path.join(ROOT, 'src/components/views/ResumeView.tsx'), 'utf8');
+    assert.ok(resumeSrc.includes('ResumeDownloadPanel'), 'ResumeView missing ResumeDownloadPanel');
+    assert.ok(resumeSrc.includes('SmartTooltip'), 'ResumeView Download button must use SmartTooltip');
+    assert.ok(!/data-tooltip="Download Resume PDF"/.test(resumeSrc), 'ResumeView must not hardcode static Download tooltip');
+    assert.ok(!/PortfolioPptxDownloadPanel|pptx/i.test(resumeSrc), 'ResumeView must not contain PPTX UI');
+
+    const portfolioSrc = fs.readFileSync(path.join(ROOT, 'src/components/views/PortfolioPdfView.tsx'), 'utf8');
+    assert.ok(portfolioSrc.includes('PortfolioPptxDownloadPanel'), 'PortfolioPdfView missing PortfolioPptxDownloadPanel');
+    assert.ok(portfolioSrc.includes('SmartTooltip'), 'PortfolioPdfView Download button must use SmartTooltip');
+    assert.ok(!/data-tooltip="Download Portfolio PPTX"/.test(portfolioSrc), 'PortfolioPdfView must not hardcode static Download tooltip');
+    assert.ok(!/ResumeDownloadPanel|lunaResumePdfGenerator/i.test(portfolioSrc), 'PortfolioPdfView must not contain Resume PDF UI');
+
+    const chatSrc = fs.readFileSync(path.join(ROOT, 'src/components/PortfolioChatbot.tsx'), 'utf8');
+    assert.ok(!/ResumeDownloadPanel|PortfolioPptxDownloadPanel|generate-document/i.test(chatSrc), 'Luna chatbot must not host document download UI');
+
+    // Shared floating modal shell + full-website blur/lock verification
+    const modalSrc = fs.readFileSync(path.join(ROOT, 'src/components/FloatingStudioModal.tsx'), 'utf8');
+    assert.ok(modalSrc.includes('createPortal'), 'FloatingStudioModal must portal to document.body');
+    assert.ok(modalSrc.includes("e.key === 'Escape'"), 'FloatingStudioModal must close on Escape');
+    assert.ok(modalSrc.includes('rootEl.inert = true'), 'FloatingStudioModal must lock #root with inert');
+    assert.ok(modalSrc.includes("dataset.studioOpen = 'true'"), 'FloatingStudioModal must trigger full-website blur');
+    assert.ok(modalSrc.includes('unlockBackgroundWebsite'), 'FloatingStudioModal must restore background state on close');
+
+    const resumePanelSrc = fs.readFileSync(path.join(ROOT, 'src/components/ResumeDownloadPanel.tsx'), 'utf8');
+    assert.ok(resumePanelSrc.includes('FloatingStudioModal'), 'ResumeDownloadPanel must use shared FloatingStudioModal');
+    assert.ok(resumePanelSrc.includes('ResumeScenePreview'), 'ResumeDownloadPanel must render exact ResumeScenePreview');
+    assert.ok(/handleDownloadPdf[\s\S]*generateWebsiteResumePdf\s*\(/.test(resumePanelSrc), 'ResumeDownloadPanel must freshly generate PDF on download click');
+
+    const pptxPanelSrc = fs.readFileSync(path.join(ROOT, 'src/components/PortfolioPptxDownloadPanel.tsx'), 'utf8');
+    assert.ok(pptxPanelSrc.includes('FloatingStudioModal'), 'PortfolioPptxDownloadPanel must use shared FloatingStudioModal');
+    assert.ok(pptxPanelSrc.includes('PortfolioSlideScenePreview'), 'PortfolioPptxDownloadPanel must render exact PortfolioSlideScenePreview');
+    assert.ok(/handleDownloadPptx[\s\S]*generateWebsitePortfolioPptx\s*\(/.test(pptxPanelSrc), 'PortfolioPptxDownloadPanel must freshly generate PPTX on download click');
+
+    const resumePdfSrc = fs.readFileSync(path.join(ROOT, 'src/lib/lunaResumePdfGenerator.ts'), 'utf8');
+    assert.ok(resumePdfSrc.includes('pageCount !== 1'), 'Resume PDF generator must enforce exactly 1 page');
+    assert.ok(resumePdfSrc.includes('generateWebsiteResumePdf'), 'Resume PDF generator must export generateWebsiteResumePdf');
+    assert.ok(resumePdfSrc.includes('buildWebsiteResumeScene'), 'Resume PDF generator must use website broadsheet scene graph');
+    assert.ok(resumePdfSrc.includes('captureLiveWebsiteResumeContent'), 'Resume PDF generator must read live resume content');
+    assert.ok(resumePdfSrc.includes("cache: 'no-store'"), 'Resume PDF generator must fetch logo uncached');
+    assert.ok(!resumePdfSrc.includes('cachedLogoCard'), 'Resume PDF generator must not cache logo card across exports');
+    assert.ok(!/requestLunaGeneratedResume|\/api\/generate-document/.test(resumePdfSrc), 'Resume PDF generator must not call AI endpoints');
+    assert.ok(!/requestLunaGeneratedResume|\/api\/generate-document/.test(resumePanelSrc), 'ResumeDownloadPanel must not invoke Luna AI generation');
+
+    const resumeFontsSrc = fs.readFileSync(path.join(ROOT, 'src/lib/lunaPdfFonts.ts'), 'utf8');
+    assert.ok(resumeFontsSrc.includes("cache: 'no-store'"), 'PDF font loader must fetch fonts uncached');
+    assert.ok(!/cachedFontBundle|cachedSerifBundle/.test(resumeFontsSrc), 'PDF font loader must not keep stale module font caches');
+
+    const resumeLayoutSrc = fs.readFileSync(path.join(ROOT, 'src/lib/lunaResumeLayout.ts'), 'utf8');
+    assert.ok(resumeSrc.includes('getWebsiteResumeContent'), 'ResumeView must read from authoritative websiteResumeContent');
+    assert.ok(resumeLayoutSrc.includes('websiteResumeContent'), 'lunaResumeLayout must read from authoritative websiteResumeContent');
+    for (const hex of ['#F5F2EB', '#EC4186', '#111111']) {
+      assert.ok(resumeLayoutSrc.includes(hex), `Resume layout missing website newspaper color ${hex}`);
+    }
+
+    const pptxGenSrc = fs.readFileSync(path.join(ROOT, 'src/lib/lunaPortfolioPptxGenerator.ts'), 'utf8');
+    assert.ok(pptxGenSrc.includes('buildWebsitePortfolioSlideScenes'), 'Portfolio PPTX generator must use website slide scene graph');
+    assert.ok(pptxGenSrc.includes('generateWebsitePortfolioPptx'), 'Portfolio PPTX generator must export generateWebsitePortfolioPptx');
+    assert.ok(pptxGenSrc.includes('captureLiveWebsitePortfolioSlides'), 'Portfolio PPTX generator must read live portfolio slide content');
+    assert.ok(pptxGenSrc.includes("cache: 'no-store'"), 'Portfolio PPTX generator must fetch watermark uncached');
+    assert.ok(!/cachedBgDataUrl|cachedWatermarkPair/.test(pptxGenSrc), 'Portfolio PPTX generator must not keep stale image caches');
+    assert.ok(!/requestLunaGeneratedPortfolio|\/api\/generate-document/.test(pptxGenSrc), 'Portfolio PPTX generator must not call AI endpoints');
+    assert.ok(!/requestLunaGeneratedPortfolio|\/api\/generate-document/.test(pptxPanelSrc), 'PortfolioPptxDownloadPanel must not invoke Luna AI generation');
+
+    const slideLayoutSrc = fs.readFileSync(path.join(ROOT, 'src/lib/lunaPortfolioSlideLayout.ts'), 'utf8');
+    assert.ok(portfolioSrc.includes('getWebsitePortfolioSlides'), 'PortfolioPdfView must read from authoritative websitePortfolioSlides');
+    assert.ok(slideLayoutSrc.includes('getWebsitePortfolioSlides'), 'lunaPortfolioSlideLayout must read from authoritative websitePortfolioSlides');
+    assert.ok(slideLayoutSrc.includes('TOTAL_WEBSITE_SLIDES = 13'), 'Slide layout must define exactly 13 website slides');
+    for (const hex of ['#081C1D', '#FF3B30', '#C8FF00', '#EC4186']) {
+      assert.ok(slideLayoutSrc.includes(hex), `Slide layout missing website palette color ${hex}`);
+    }
+
+    const appSrc = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8');
+    const cursorMounts = (appSrc.match(/<CursorGlow\b/g) || []).length;
+    assert.equal(cursorMounts, 1, `Expected exactly 1 global <CursorGlow /> mount in App.tsx, found ${cursorMounts}`);
+
+    const cursorSrc = fs.readFileSync(path.join(ROOT, 'src/components/CursorGlow.tsx'), 'utf8');
+    assert.ok(cursorSrc.includes('createPortal'), 'CursorGlow must portal unified cursor to document.body above modals and blur');
+    assert.ok(cursorSrc.includes('pointer-events-none'), 'CursorGlow decorative layers must be pointer-events-none');
+    assert.ok(cursorSrc.includes('prefers-reduced-motion: reduce'), 'CursorGlow must respect reduced-motion preference');
+    assert.ok(cursorSrc.includes("pointercancel"), 'CursorGlow must handle pointercancel to avoid stuck press state');
+    assert.ok(!cursorSrc.includes('NATIVE_TEXT_SELECTOR'), 'CursorGlow must not hide completely on selectable text');
+    assert.ok(!/cursor-energy-ripple|rippleRefs|trailRefs/.test(cursorSrc), 'CursorGlow must not spawn detached floating rings or ghost trail nodes');
   });
 
   // 3. Server helper unit tests

@@ -153,32 +153,49 @@ body::-webkit-scrollbar-corner,
   scrollbar-width: none;
 }
 
-/* Desktop-only custom cursor replacement (system cursor preserved on touch & text/resize/grab controls) */
+/* Desktop-only custom cursor replacement (system cursor preserved on touch & editable text inputs) */
 @media (hover: hover) and (pointer: fine) {
   html.has-custom-cursor,
-  html.has-custom-cursor body {
-    cursor: none;
-  }
-
+  html.has-custom-cursor body,
   html.has-custom-cursor a,
   html.has-custom-cursor button:not(:disabled),
   html.has-custom-cursor [role="button"]:not([aria-disabled="true"]),
+  html.has-custom-cursor [role="tab"]:not([aria-disabled="true"]),
+  html.has-custom-cursor [role="option"]:not([aria-disabled="true"]),
+  html.has-custom-cursor [role="slider"]:not([aria-disabled="true"]),
+  html.has-custom-cursor [role="menuitem"]:not([aria-disabled="true"]),
   html.has-custom-cursor label[for],
-  html.has-custom-cursor .cursor-pointer {
+  html.has-custom-cursor select:not(:disabled),
+  html.has-custom-cursor summary,
+  html.has-custom-cursor input[type="button"]:not(:disabled),
+  html.has-custom-cursor input[type="submit"]:not(:disabled),
+  html.has-custom-cursor input[type="reset"]:not(:disabled),
+  html.has-custom-cursor input[type="checkbox"]:not(:disabled),
+  html.has-custom-cursor input[type="radio"]:not(:disabled),
+  html.has-custom-cursor input[type="range"]:not(:disabled),
+  html.has-custom-cursor [draggable="true"],
+  html.has-custom-cursor .cursor-pointer,
+  html.has-custom-cursor .cursor-grab,
+  html.has-custom-cursor .cursor-grabbing,
+  html.has-custom-cursor [data-cursor="text"] {
     cursor: none;
   }
 
+  html.has-custom-cursor canvas {
+    cursor: none !important;
+  }
+
   html.has-custom-cursor button:disabled,
+  html.has-custom-cursor select:disabled,
+  html.has-custom-cursor input:disabled,
+  html.has-custom-cursor textarea:disabled,
   html.has-custom-cursor [aria-disabled="true"] {
     cursor: not-allowed;
   }
 
   html.has-custom-cursor input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   html.has-custom-cursor textarea,
-  html.has-custom-cursor [contenteditable="true"],
-  html.has-custom-cursor .select-all,
-  html.has-custom-cursor .select-text,
-  html.has-custom-cursor [data-cursor="text"] {
+  html.has-custom-cursor [contenteditable="true"] {
     cursor: text;
   }
 }
@@ -3198,3 +3215,525 @@ button:disabled .icon-3d--on-dark,
     transition: opacity 100ms ease, visibility 0s linear 100ms;
   }
 }
+
+/* ============================================================================
+   Smart Viewport-Aware Portal Tooltip (4-side Flip / Shift / Collision Avoidance)
+   Exact same glassmorphism design, gradient border, typography & motion.
+   ============================================================================ */
+.smart-tooltip {
+  position: fixed;
+  z-index: 2147482000;
+  pointer-events: none;
+  width: max-content;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background:
+    radial-gradient(120% 140% at 15% 0%, rgba(200, 255, 0, 0.14) 0%, transparent 55%),
+    radial-gradient(120% 140% at 95% 100%, rgba(236, 65, 134, 0.18) 0%, transparent 58%),
+    linear-gradient(rgba(8, 28, 29, 0.92), rgba(8, 28, 29, 0.92)) padding-box,
+    linear-gradient(135deg, #C8FF00 0%, #A855F7 50%, #EC4186 100%) border-box;
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(145%);
+  color: #FFFFFF;
+  font-family: var(--font-kalam);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: normal;
+  word-break: break-word;
+  text-shadow: 0 1px 4px rgba(8, 28, 29, 0.85);
+  box-shadow:
+    0 12px 28px -8px rgba(4, 14, 15, 0.88),
+    0 0 16px -4px rgba(236, 65, 134, 0.42),
+    0 0 14px -5px rgba(200, 255, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  opacity: 0;
+  transition:
+    opacity 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.smart-tooltip--left {
+  transform: translate3d(6px, 0, 0) scale(0.95);
+}
+
+.smart-tooltip--right {
+  transform: translate3d(-6px, 0, 0) scale(0.95);
+}
+
+.smart-tooltip--top {
+  transform: translate3d(0, 6px, 0) scale(0.95);
+}
+
+.smart-tooltip--bottom {
+  transform: translate3d(0, -6px, 0) scale(0.95);
+}
+
+.smart-tooltip.is-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.smart-tooltip-label {
+  position: relative;
+  z-index: 2;
+  display: block;
+}
+
+.smart-tooltip-arrow {
+  position: absolute;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  background: rgba(8, 28, 29, 0.94);
+  transform: rotate(45deg);
+}
+
+.smart-tooltip-arrow--top {
+  border-right: 1.5px solid #A855F7;
+  border-bottom: 1.5px solid #EC4186;
+}
+
+.smart-tooltip-arrow--bottom {
+  border-top: 1.5px solid #C8FF00;
+  border-left: 1.5px solid #A855F7;
+}
+
+.smart-tooltip-arrow--left {
+  border-top: 1.5px solid #A855F7;
+  border-right: 1.5px solid #EC4186;
+}
+
+.smart-tooltip-arrow--right {
+  border-bottom: 1.5px solid #A855F7;
+  border-left: 1.5px solid #C8FF00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smart-tooltip {
+    transform: none !important;
+    transition: opacity 100ms ease;
+  }
+}
+
+/* ============================================================================
+   Permanent "Created by Luna" Document Font (Matches Embedded PDF & PPTX Metrics)
+   ============================================================================ */
+@font-face {
+  font-family: "LunaDocSans";
+  src: url("/assets/fonts/LiberationSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LunaDocSans";
+  src: url("/assets/fonts/LiberationSans-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LunaDocSans";
+  src: url("/assets/fonts/LiberationSans-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LunaDocSans";
+  src: url("/assets/fonts/LiberationSans-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+.font-luna-doc {
+  font-family: "LunaDocSans", Arial, Helvetica, sans-serif;
+}
+
+@font-face {
+  font-family: "LunaDocSerif";
+  src: url("/assets/fonts/LiberationSerif-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LunaDocSerif";
+  src: url("/assets/fonts/LiberationSerif-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LunaDocSerif";
+  src: url("/assets/fonts/LiberationSerif-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LunaDocSerif";
+  src: url("/assets/fonts/LiberationSerif-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ============================================================================
+   Floating Document Studios — Full-Website Background Blur & Lock
+   Blurs navbar, sections, footer, particles & Luna chatbot while keeping active
+   portaled FloatingStudioModal sharp and interactive.
+   ============================================================================ */
+html[data-studio-open="true"] #root {
+  filter: blur(10px) brightness(0.72) saturate(0.95);
+  pointer-events: none;
+  user-select: none;
+  transition: filter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-studio-open="true"] #root {
+    transition: none;
+  }
+}
+
+/* ============================================================================
+   Unified Futuristic 3D Multi-Layer Global Custom Cursor
+   Neon Lime (#C8FF00) · Violet (#A855F7) · Electric Pink (#EC4186)
+   All layers locked inside one synchronized container — zero detached rings.
+   ============================================================================ */
+
+.futuristic-cursor-host {
+  perspective: 180px;
+  transition: opacity 140ms ease;
+}
+
+.futuristic-cursor-shell {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: scale(1) rotateX(14deg);
+  transition:
+    transform 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms ease;
+}
+
+/* Built-in centered soft neon aura locked directly to the cursor */
+.futuristic-cursor-inner-glow {
+  position: absolute;
+  inset: -14px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(200, 255, 0, 0.24) 0%,
+    rgba(168, 85, 247, 0.16) 36%,
+    rgba(236, 65, 134, 0.08) 58%,
+    transparent 74%
+  );
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.futuristic-cursor-host[data-cursor-intro="true"] .futuristic-cursor-inner-glow,
+.futuristic-cursor-host[data-cursor-state="text"] .futuristic-cursor-inner-glow,
+.futuristic-cursor-host[data-cursor-state="disabled"] .futuristic-cursor-inner-glow {
+  opacity: 0;
+}
+
+.futuristic-cursor-glass-disc {
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  background:
+    radial-gradient(
+      circle at 30% 24%,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(200, 255, 0, 0.08) 28%,
+      rgba(8, 28, 29, 0.18) 68%,
+      rgba(168, 85, 247, 0.14) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  box-shadow:
+    inset 0 1px 4px rgba(255, 255, 255, 0.26),
+    inset 0 -2px 6px rgba(236, 65, 134, 0.22),
+    0 6px 18px -6px rgba(8, 28, 29, 0.65);
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+/* Primary rotating outer energy ring (Violet -> Pink -> Neon Lime) */
+.futuristic-cursor-energy-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  padding: 2px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(168, 85, 247, 0.96) 0deg,
+    rgba(236, 65, 134, 0.95) 95deg,
+    rgba(200, 255, 0, 0.92) 195deg,
+    rgba(236, 65, 134, 0.22) 265deg,
+    rgba(168, 85, 247, 0.96) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter:
+    drop-shadow(0 0 5px rgba(168, 85, 247, 0.58))
+    drop-shadow(0 0 8px rgba(236, 65, 134, 0.36));
+  animation: cursor-orbit-cw 5.2s linear infinite;
+  will-change: transform;
+}
+
+/* Secondary counter-rotating 3D tilted energy arc */
+.futuristic-cursor-energy-inner {
+  position: absolute;
+  inset: 6px;
+  border-radius: 9999px;
+  border: 1.25px dashed rgba(236, 65, 134, 0.65);
+  border-top-color: rgba(200, 255, 0, 0.85);
+  border-bottom-color: rgba(168, 85, 247, 0.78);
+  filter: drop-shadow(0 0 4px rgba(200, 255, 0, 0.42));
+  animation: cursor-orbit-ccw 6.8s linear infinite;
+  will-change: transform;
+  transition: border-color 180ms ease, opacity 180ms ease;
+}
+
+/* Glowing 3D neon lime inner core orb locked to exact center of unified cursor */
+.futuristic-cursor-core-orb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  margin-left: -5px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 32% 30%,
+    #FFFFFF 0%,
+    #E6FF70 28%,
+    #C8FF00 62%,
+    #7CA600 100%
+  );
+  box-shadow:
+    0 0 0 1px rgba(8, 28, 29, 0.48),
+    0 0 8px rgba(200, 255, 0, 0.92),
+    0 0 16px rgba(168, 85, 247, 0.48),
+    inset 0 -1.5px 2px rgba(8, 28, 29, 0.35);
+  transform: scale(1);
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms ease,
+    background 180ms ease,
+    opacity 140ms ease;
+}
+
+/* Dynamic surface contrast: crisper rim & depth over light paper / bright lime CTAs */
+.futuristic-cursor-host[data-cursor-surface="light"] .futuristic-cursor-glass-disc {
+  border-color: rgba(8, 28, 29, 0.46);
+  background:
+    radial-gradient(
+      circle at 30% 24%,
+      rgba(255, 255, 255, 0.35) 0%,
+      rgba(8, 28, 29, 0.14) 72%,
+      rgba(168, 85, 247, 0.22) 100%
+    );
+  box-shadow:
+    inset 0 1px 3px rgba(255, 255, 255, 0.42),
+    0 4px 12px -2px rgba(8, 28, 29, 0.46);
+}
+
+.futuristic-cursor-host[data-cursor-surface="light"] .futuristic-cursor-energy-outer {
+  filter:
+    drop-shadow(0 0 3px rgba(8, 28, 29, 0.65))
+    drop-shadow(0 0 6px rgba(168, 85, 247, 0.55));
+}
+
+.futuristic-cursor-host[data-cursor-surface="light"] .futuristic-cursor-core-orb {
+  box-shadow:
+    0 0 0 1.5px rgba(8, 28, 29, 0.85),
+    0 0 8px rgba(168, 85, 247, 0.55),
+    0 2px 6px rgba(8, 28, 29, 0.45);
+}
+
+.futuristic-cursor-host[data-cursor-surface="light"] .futuristic-cursor-inner-glow {
+  opacity: 0.55;
+}
+
+/* Hover state: Button (energized lime/pink expansion & glow) */
+.futuristic-cursor-host[data-cursor-state="button"] .futuristic-cursor-shell {
+  transform: scale(1.26) rotateX(0deg);
+}
+
+.futuristic-cursor-host[data-cursor-state="button"] .futuristic-cursor-glass-disc {
+  border-color: rgba(200, 255, 0, 0.62);
+  box-shadow:
+    inset 0 0 12px rgba(200, 255, 0, 0.22),
+    0 0 18px -2px rgba(200, 255, 0, 0.42),
+    0 0 24px -4px rgba(236, 65, 134, 0.45);
+}
+
+.futuristic-cursor-host[data-cursor-state="button"] .futuristic-cursor-energy-outer {
+  animation-duration: 2.3s;
+  filter:
+    drop-shadow(0 0 7px rgba(200, 255, 0, 0.72))
+    drop-shadow(0 0 11px rgba(236, 65, 134, 0.62));
+}
+
+.futuristic-cursor-host[data-cursor-state="button"] .futuristic-cursor-core-orb {
+  transform: scale(0.9);
+  box-shadow:
+    0 0 0 1px rgba(8, 28, 29, 0.45),
+    0 0 12px rgba(200, 255, 0, 1),
+    0 0 22px rgba(236, 65, 134, 0.68);
+}
+
+/* Hover state: Link (violet-pink energy highlight) */
+.futuristic-cursor-host[data-cursor-state="link"] .futuristic-cursor-shell {
+  transform: scale(1.2) rotateX(0deg);
+}
+
+.futuristic-cursor-host[data-cursor-state="link"] .futuristic-cursor-glass-disc {
+  border-color: rgba(236, 65, 134, 0.68);
+  box-shadow:
+    inset 0 0 10px rgba(236, 65, 134, 0.24),
+    0 0 16px -2px rgba(168, 85, 247, 0.56);
+}
+
+.futuristic-cursor-host[data-cursor-state="link"] .futuristic-cursor-energy-outer {
+  animation-duration: 2.9s;
+  filter:
+    drop-shadow(0 0 7px rgba(236, 65, 134, 0.7))
+    drop-shadow(0 0 10px rgba(168, 85, 247, 0.62));
+}
+
+.futuristic-cursor-host[data-cursor-state="link"] .futuristic-cursor-core-orb {
+  transform: scale(1.04);
+  background: radial-gradient(
+    circle at 32% 30%,
+    #FFFFFF 0%,
+    #FF9AD0 32%,
+    #EC4186 72%,
+    #A855F7 100%
+  );
+  box-shadow:
+    0 0 0 1px rgba(8, 28, 29, 0.45),
+    0 0 10px rgba(236, 65, 134, 0.92),
+    0 0 18px rgba(168, 85, 247, 0.62);
+}
+
+/* Hover state: Cards / Interactive 3D surfaces */
+.futuristic-cursor-host[data-cursor-state="card"] .futuristic-cursor-shell {
+  transform: scale(1.12) rotateX(8deg);
+}
+
+.futuristic-cursor-host[data-cursor-state="card"] .futuristic-cursor-energy-outer {
+  animation-duration: 3.6s;
+}
+
+.futuristic-cursor-host[data-cursor-state="card"] .futuristic-cursor-energy-inner {
+  animation-duration: 4.2s;
+  border-color: rgba(200, 255, 0, 0.8);
+}
+
+/* Hover state: Editable text inputs (soft recessed halo, native I-beam takes lead) */
+.futuristic-cursor-host[data-cursor-state="text"] .futuristic-cursor-shell {
+  transform: scale(0.62) rotateX(0deg);
+}
+
+.futuristic-cursor-host[data-cursor-state="text"] .futuristic-cursor-energy-inner,
+.futuristic-cursor-host[data-cursor-state="text"] .futuristic-cursor-core-orb {
+  opacity: 0;
+}
+
+/* Hover state: Disabled controls (clear muted ring, paused rotation) */
+.futuristic-cursor-host[data-cursor-state="disabled"] .futuristic-cursor-shell {
+  transform: scale(0.92) rotateX(0deg);
+  filter: grayscale(0.88);
+}
+
+.futuristic-cursor-host[data-cursor-state="disabled"] .futuristic-cursor-energy-outer,
+.futuristic-cursor-host[data-cursor-state="disabled"] .futuristic-cursor-energy-inner {
+  animation-play-state: paused;
+}
+
+.futuristic-cursor-host[data-cursor-state="disabled"] .futuristic-cursor-core-orb {
+  filter: grayscale(0.88);
+  box-shadow: 0 0 0 1px rgba(8, 28, 29, 0.55);
+}
+
+/* Press / Click state: tight in-place pulse right inside the unified cursor */
+.futuristic-cursor-host[data-cursor-pressed="true"]:not([data-cursor-state="disabled"]) .futuristic-cursor-shell {
+  transform: scale(0.86) rotateX(0deg);
+}
+
+.futuristic-cursor-host[data-cursor-pressed="true"]:not([data-cursor-state="disabled"]) .futuristic-cursor-core-orb {
+  transform: scale(0.76);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.72),
+    0 0 16px rgba(200, 255, 0, 1),
+    0 0 24px rgba(236, 65, 134, 0.85);
+}
+
+.futuristic-cursor-host[data-cursor-pressed="true"]:not([data-cursor-state="disabled"]) .futuristic-cursor-inner-glow {
+  transform: scale(1.18);
+  opacity: 0.95;
+}
+
+@keyframes cursor-orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cursor-orbit-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+/* Accessibility: respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .futuristic-cursor-energy-outer,
+  .futuristic-cursor-energy-inner {
+    animation: none !important;
+  }
+
+  .futuristic-cursor-shell,
+  .futuristic-cursor-core-orb,
+  .futuristic-cursor-inner-glow,
+  .futuristic-cursor-host {
+    transition: none !important;
+  }
+}
+
+
