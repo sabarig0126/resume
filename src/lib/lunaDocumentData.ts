@@ -565,6 +565,77 @@ export function triggerBlobDownload(blob: Blob, filename: string): void {
   }, 4000);
 }
 
+const PPTX_MIME =
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+
+function triggerAnchorDownload(hrefUrl: string, filename: string): void {
+  const el = document.createElement('a');
+  el.setAttribute('href', hrefUrl);
+  el.setAttribute('download', filename);
+  el.setAttribute('rel', 'noopener noreferrer');
+  el.style.display = 'none';
+  document.body.appendChild(el);
+  el.click();
+  window.setTimeout(() => {
+    if (el.parentNode) {
+      el.parentNode.removeChild(el);
+    }
+  }, 1500);
+}
+
+/**
+ * Mobile Chrome & Android DownloadManager frequently convert client `blob:` ZIP-structured
+ * downloads into `.zip` files. Staging the exact OOXML bytes on our Express attachment route
+ * ensures real HTTP `Content-Type` + `Content-Disposition` + `nosniff` + `.pptx` URL path,
+ * with a strictly typed `.pptx` Blob/File fallback if offline.
+ */
+export async function triggerPptxDownload(blob: Blob, filename: string): Promise<void> {
+  const safeName = filename.toLowerCase().endsWith('.pptx')
+    ? filename
+    : `${filename.replace(/\.zip$/i, '')}.pptx`;
+
+  const typedBlob =
+    blob.type === PPTX_MIME
+      ? blob
+      : new Blob([blob], { type: PPTX_MIME });
+
+  try {
+    const buffer = await typedBlob.arrayBuffer();
+    const res = await fetch('/api/pptx-download', {
+      method: 'POST',
+      headers: {
+        'Content-Type': PPTX_MIME,
+        'X-Pptx-Filename': safeName,
+      },
+      body: buffer,
+    });
+
+    if (res.ok) {
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        downloadUrl?: string;
+        filename?: string;
+      } | null;
+      if (data?.ok && data.downloadUrl && data.downloadUrl.startsWith('/api/pptx-download/')) {
+        triggerAnchorDownload(data.downloadUrl, data.filename || safeName);
+        return;
+      }
+    }
+  } catch {
+    // Offline/static fallback below with enforced PowerPoint MIME type
+  }
+
+  const downloadable =
+    typeof File === 'function'
+      ? new File([typedBlob], safeName, { type: PPTX_MIME })
+      : typedBlob;
+  const blobUrl = URL.createObjectURL(downloadable);
+  triggerAnchorDownload(blobUrl, safeName);
+  window.setTimeout(() => {
+    URL.revokeObjectURL(blobUrl);
+  }, 60_000);
+}
+
 interface AiGenerateResponse<T> {
   ok: boolean;
   documentType?: 'resume' | 'portfolio';

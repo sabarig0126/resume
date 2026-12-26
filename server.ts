@@ -11,6 +11,13 @@ import {
   processGroqChat,
 } from './server/groqChatService.ts';
 import { processLunaDocumentGeneration } from './server/lunaDocumentService.ts';
+import {
+  buildPptxDownloadHeaders,
+  getStagedPptxDownload,
+  MAX_PPTX_UPLOAD_BYTES,
+  PPTX_MIME_TYPE,
+  stagePptxDownloadBuffer,
+} from './server/pptxDownloadService.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -295,6 +302,97 @@ async function startServer() {
       error: 'Method not allowed. Use POST /api/generate-document.',
       code: 'METHOD_NOT_ALLOWED',
     });
+  });
+
+  app.post(
+    '/api/pptx-download',
+    express.raw({
+      type: [PPTX_MIME_TYPE, 'application/octet-stream'],
+      limit: MAX_PPTX_UPLOAD_BYTES,
+    }),
+    (req, res) => {
+      res.setHeader('Cache-Control', 'no-store');
+      if (!Buffer.isBuffer(req.body)) {
+        res.status(400).json({
+          ok: false,
+          error: 'Expected raw binary PPTX payload.',
+          code: 'INVALID_PPTX_BODY',
+        });
+        return;
+      }
+
+      const requestedName =
+        typeof req.headers['x-pptx-filename'] === 'string'
+          ? req.headers['x-pptx-filename']
+          : undefined;
+      const staged = stagePptxDownloadBuffer(req.body, requestedName);
+      if (!staged) {
+        res.status(400).json({
+          ok: false,
+          error: 'Uploaded payload is not a valid PowerPoint (.pptx) OOXML archive.',
+          code: 'INVALID_PPTX_ARCHIVE',
+        });
+        return;
+      }
+
+      res.status(200).json({
+        ok: true,
+        token: staged.token,
+        filename: staged.filename,
+        mimeType: PPTX_MIME_TYPE,
+        sizeBytes: staged.sizeBytes,
+        downloadUrl: staged.downloadUrl,
+      });
+    }
+  );
+
+  app.all('/api/pptx-download', (req, res) => {
+    res.setHeader('Allow', 'POST, OPTIONS');
+    res.setHeader('Cache-Control', 'no-store');
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    res.status(405).json({
+      ok: false,
+      error: 'Method not allowed. Use POST /api/pptx-download.',
+      code: 'METHOD_NOT_ALLOWED',
+    });
+  });
+
+  app.get('/api/pptx-download/:token/:filename', (req, res) => {
+    const entry = getStagedPptxDownload(req.params.token);
+    if (!entry) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(404).json({
+        ok: false,
+        error: 'PPTX download session expired or not found. Please click Download PPTX again.',
+        code: 'PPTX_NOT_FOUND',
+      });
+      return;
+    }
+
+    const headers = buildPptxDownloadHeaders(entry.filename, entry.buffer.length);
+    for (const [k, v] of Object.entries(headers)) {
+      res.setHeader(k, v);
+    }
+    res.status(200);
+    res.end(entry.buffer);
+  });
+
+  app.head('/api/pptx-download/:token/:filename', (req, res) => {
+    const entry = getStagedPptxDownload(req.params.token);
+    if (!entry) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(404).end();
+      return;
+    }
+
+    const headers = buildPptxDownloadHeaders(entry.filename, entry.buffer.length);
+    for (const [k, v] of Object.entries(headers)) {
+      res.setHeader(k, v);
+    }
+    res.status(200).end();
   });
 
   app.use('/api', (_req, res) => {

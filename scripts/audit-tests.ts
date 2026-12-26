@@ -16,6 +16,10 @@ import {
 } from '../server/groqChatService.ts';
 import { evaluateMathExpression } from '../server/liveInternetSearch.ts';
 import { buildLiveWebsiteSnapshot } from '../server/livePortfolioAnalyzer.ts';
+import {
+  generateWebsitePortfolioPptx,
+  PPTX_MIME_TYPE,
+} from '../src/lib/lunaPortfolioPptxGenerator.ts';
 
 const BASE_URL = process.env.AUDIT_BASE_URL || 'http://127.0.0.1:3000';
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -297,9 +301,12 @@ async function main() {
     assert.ok(pptxGenSrc.includes('generateWebsitePortfolioPptx'), 'Portfolio PPTX generator must export generateWebsitePortfolioPptx');
     assert.ok(pptxGenSrc.includes('captureLiveWebsitePortfolioSlides'), 'Portfolio PPTX generator must read live portfolio slide content');
     assert.ok(pptxGenSrc.includes("cache: 'no-store'"), 'Portfolio PPTX generator must fetch watermark uncached');
+    assert.ok(pptxGenSrc.includes("outputType: 'arraybuffer'"), 'Portfolio PPTX generator must construct Blob with explicit PPTX MIME type');
+    assert.ok(pptxGenSrc.includes('application/vnd.openxmlformats-officedocument.presentationml.presentation'), 'Portfolio PPTX generator missing official PPTX MIME type');
     assert.ok(!/cachedBgDataUrl|cachedWatermarkPair/.test(pptxGenSrc), 'Portfolio PPTX generator must not keep stale image caches');
     assert.ok(!/requestLunaGeneratedPortfolio|\/api\/generate-document/.test(pptxGenSrc), 'Portfolio PPTX generator must not call AI endpoints');
     assert.ok(!/requestLunaGeneratedPortfolio|\/api\/generate-document/.test(pptxPanelSrc), 'PortfolioPptxDownloadPanel must not invoke Luna AI generation');
+    assert.ok(pptxPanelSrc.includes('triggerPptxDownload'), 'PortfolioPptxDownloadPanel must use mobile-safe triggerPptxDownload');
 
     const slideLayoutSrc = fs.readFileSync(path.join(ROOT, 'src/lib/lunaPortfolioSlideLayout.ts'), 'utf8');
     assert.ok(portfolioSrc.includes('getWebsitePortfolioSlides'), 'PortfolioPdfView must read from authoritative websitePortfolioSlides');
@@ -480,6 +487,76 @@ async function main() {
       body: JSON.stringify({ messages: [{ role: 'user', content: 'a'.repeat(110_000) }] }),
     });
     assert.equal(oversized.status, 413);
+  });
+
+  await runTest('/api/pptx-download enforces valid OOXML PPTX, exact MIME, and attachment Content-Disposition for desktop/mobile', async () => {
+    const rejectBad = await fetch(`${BASE_URL}/api/pptx-download`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': PPTX_MIME_TYPE,
+        'X-Pptx-Filename': 'fake.pptx',
+      },
+      body: Buffer.from('not-a-valid-pptx-archive'),
+    });
+    assert.equal(rejectBad.status, 400);
+
+    const pptxResult = await generateWebsitePortfolioPptx({
+      watermarkDataUrl: null,
+      backgroundDataUrl: null,
+    });
+    assert.equal(pptxResult.slideCount, 13);
+    assert.equal(pptxResult.filename, 'Sabarivasan_G_Portfolio_Website_Slides.pptx');
+    assert.equal(pptxResult.blob.type, PPTX_MIME_TYPE);
+
+    const rawBytes = Buffer.from(await pptxResult.blob.arrayBuffer());
+    const stageRes = await fetch(`${BASE_URL}/api/pptx-download`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': PPTX_MIME_TYPE,
+        'X-Pptx-Filename': pptxResult.filename,
+      },
+      body: rawBytes,
+    });
+    assert.equal(stageRes.status, 200);
+    const staged = (await stageRes.json()) as {
+      ok?: boolean;
+      downloadUrl?: string;
+      filename?: string;
+      mimeType?: string;
+    };
+    assert.equal(staged.ok, true);
+    assert.equal(staged.filename, 'Sabarivasan_G_Portfolio_Website_Slides.pptx');
+    assert.equal(staged.mimeType, PPTX_MIME_TYPE);
+    assert.ok(staged.downloadUrl?.startsWith('/api/pptx-download/'));
+
+    const headRes = await fetch(`${BASE_URL}${staged.downloadUrl}`, {
+      method: 'HEAD',
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+      },
+    });
+    assert.equal(headRes.status, 200);
+    assert.equal(headRes.headers.get('content-type'), PPTX_MIME_TYPE);
+    assert.ok(
+      headRes.headers.get('content-disposition')?.includes('attachment; filename="Sabarivasan_G_Portfolio_Website_Slides.pptx"')
+    );
+    assert.equal(headRes.headers.get('x-content-type-options'), 'nosniff');
+
+    const getRes = await fetch(`${BASE_URL}${staged.downloadUrl}`, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+      },
+    });
+    assert.equal(getRes.status, 200);
+    assert.equal(getRes.headers.get('content-type'), PPTX_MIME_TYPE);
+    assert.ok(
+      getRes.headers.get('content-disposition')?.includes('filename="Sabarivasan_G_Portfolio_Website_Slides.pptx"')
+    );
+    assert.equal(getRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(getRes.headers.get('content-encoding'), null);
+
+    const downloadedBytes = Buffer.from(await getRes.arrayBuffer());
+    assert.equal(Buffer.compare(rawBytes, downloadedBytes), 0, 'Downloaded PPTX bytes differ from generated PPTX');
   });
 
   // 5. Production bundle size report check (if dist/assets exists)

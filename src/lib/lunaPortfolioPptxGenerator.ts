@@ -26,7 +26,9 @@ export interface GenerateWebsitePptxOptions {
   snapshot?: WebsitePortfolioSlidesSnapshot;
 }
 
-const PPTX_FILENAME = 'Sabarivasan_G_Portfolio_Website_Slides.pptx';
+export const PPTX_MIME_TYPE =
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+export const PPTX_FILENAME = 'Sabarivasan_G_Portfolio_Website_Slides.pptx';
 
 function formatExportIst(date: Date = new Date()): string {
   try {
@@ -289,13 +291,20 @@ export async function generateWebsitePortfolioPptx(
     renderSceneToPptxSlide(slide, scene, watermarkPair?.faded ?? null);
   }
 
-  const output = await pptx.write({ outputType: 'blob' });
-  const blob =
-    output instanceof Blob
-      ? output
-      : new Blob([output as ArrayBuffer], {
-          type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        });
+  const rawOutput = await pptx.write({ outputType: 'arraybuffer' });
+  let arrayBuffer: ArrayBuffer;
+  if (rawOutput instanceof ArrayBuffer) {
+    arrayBuffer = rawOutput;
+  } else if (rawOutput instanceof Blob) {
+    arrayBuffer = await rawOutput.arrayBuffer();
+  } else if (ArrayBuffer.isView(rawOutput)) {
+    const view = new Uint8Array(rawOutput.buffer, rawOutput.byteOffset, rawOutput.byteLength);
+    arrayBuffer = view.slice().buffer;
+  } else {
+    throw new Error('Unexpected PPTX binary output format.');
+  }
+
+  const blob = new Blob([arrayBuffer], { type: PPTX_MIME_TYPE });
 
   return {
     blob,

@@ -7,7 +7,7 @@ import {
   Presentation,
   RefreshCw,
 } from 'lucide-react';
-import { formatBytes, triggerBlobDownload } from '../lib/lunaDocumentData';
+import { formatBytes, triggerPptxDownload } from '../lib/lunaDocumentData';
 import {
   generateWebsitePortfolioPptx,
   type GeneratedPptxResult,
@@ -101,7 +101,7 @@ export function PortfolioPptxDownloadPanel({
       const freshResult = await generateWebsitePortfolioPptx();
       setPptxResult(freshResult);
       setPreviewIdx((idx) => Math.min(idx, Math.max(0, freshResult.slideCount - 1)));
-      triggerBlobDownload(freshResult.blob, freshResult.filename);
+      await triggerPptxDownload(freshResult.blob, freshResult.filename);
       setDownloadCount((c) => c + 1);
       setStage('downloaded');
     } catch (err) {
