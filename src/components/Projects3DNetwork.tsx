@@ -7,7 +7,7 @@ import { VERIFIED_PROJECTS } from '../data/projects';
 import { triggerCrystalBurst } from '../lib/glassEffects';
 import { soundEffects } from '../lib/soundEffects';
 
-export type Project3DNodeId = 'pearl-ai' | 'agampani' | 'tn-crix';
+export type Project3DNodeId = 'pearl-ai';
 
 interface Projects3DNetworkProps {
   initialSelectedNode: Project3DNodeId;
@@ -23,11 +23,7 @@ type TechIconKey =
   | 'css'
   | 'sqlalchemy'
   | 'neon'
-  | 'ai-api'
-  | 'fastapi'
-  | 'postgresql'
-  | 'razorpay'
-  | 'groq';
+  | 'ai-api';
 
 interface TechNodeSpec {
   id: string;
@@ -55,10 +51,9 @@ interface NodeDescriptor {
   techNodes: readonly TechNodeSpec[];
 }
 
-// Single shared radius guaranteeing Pearl AI, AGAMPANI & TN CRIX have IDENTICAL diameter & geometry
 const PROJECT_GLOBE_RADIUS = 1.24;
 const HUB_RADIUS = 0.78;
-const HUB_POSITION = new THREE.Vector3(0, 1.18, 0);
+const HUB_POSITION = new THREE.Vector3(-2.35, 0.28, 0);
 
 const PEARL_AI_TECH: readonly TechNodeSpec[] = [
   { id: 'pearl-python', label: 'Python', iconKey: 'python', colorHex: 0x60a5fa, colorCss: '#60A5FA' },
@@ -71,17 +66,6 @@ const PEARL_AI_TECH: readonly TechNodeSpec[] = [
   { id: 'pearl-ai-api', label: 'AI API Integration', iconKey: 'ai-api', colorHex: 0xc084fc, colorCss: '#C084FC' },
 ] as const;
 
-const AGAMPANI_TECH: readonly TechNodeSpec[] = [
-  { id: 'agampani-python', label: 'Python', iconKey: 'python', colorHex: 0x60a5fa, colorCss: '#60A5FA' },
-  { id: 'agampani-fastapi', label: 'FastAPI', iconKey: 'fastapi', colorHex: 0x2dd4bf, colorCss: '#2DD4BF' },
-  { id: 'agampani-js', label: 'JavaScript', iconKey: 'javascript', colorHex: 0xfacc15, colorCss: '#FACC15' },
-  { id: 'agampani-postgres', label: 'PostgreSQL', iconKey: 'postgresql', colorHex: 0x818cf8, colorCss: '#818CF8' },
-  { id: 'agampani-neon', label: 'Neon', iconKey: 'neon', colorHex: 0x34d399, colorCss: '#34D399' },
-  { id: 'agampani-razorpay', label: 'Razorpay', iconKey: 'razorpay', colorHex: 0x22d3ee, colorCss: '#22D3EE' },
-  { id: 'agampani-groq', label: 'Groq', iconKey: 'groq', colorHex: 0xf97316, colorCss: '#F97316' },
-] as const;
-
-// Symmetrical balanced triangular constellation with zero orbit overlap between neighboring globes
 const NODE_DESCRIPTORS: readonly NodeDescriptor[] = [
   {
     id: 'pearl-ai',
@@ -91,7 +75,7 @@ const NODE_DESCRIPTORS: readonly NodeDescriptor[] = [
     accentCss: '#C8FF00',
     deepCss: '#0D2614',
     secondaryCss: '#4AEF7A',
-    position: [-4.55, 1.24, 0.08],
+    position: [2.05, 0.14, 0.08],
     ringTilt: [0.34, 0.16],
     orbitTilt: [0.36, 0.12],
     orbitRadius: 2.26,
@@ -100,48 +84,14 @@ const NODE_DESCRIPTORS: readonly NodeDescriptor[] = [
     floatPhase: 0,
     techNodes: PEARL_AI_TECH,
   },
-  {
-    id: 'agampani',
-    label: 'AGAMPANI',
-    subtitle: 'Home Services Platform',
-    accentHex: 0xec4186,
-    accentCss: '#EC4186',
-    deepCss: '#290E22',
-    secondaryCss: '#FF85B8',
-    position: [4.55, 1.24, 0.08],
-    ringTilt: [-0.34, -0.16],
-    orbitTilt: [0.36, -0.12],
-    orbitRadius: 2.26,
-    orbitSpeed: 0.21,
-    orbitDirection: -1,
-    floatPhase: 2.1,
-    techNodes: AGAMPANI_TECH,
-  },
-  {
-    id: 'tn-crix',
-    label: 'TN CRIX',
-    subtitle: 'Details Pending',
-    accentHex: 0xfef309,
-    accentCss: '#FEF309',
-    deepCss: '#29220A',
-    secondaryCss: '#FFC43D',
-    position: [0.0, -1.88, 0.22],
-    ringTilt: [0.42, -0.18],
-    orbitTilt: [0.38, 0.1],
-    orbitRadius: 1.92,
-    orbitSpeed: 0.28,
-    orbitDirection: 1,
-    floatPhase: 4.2,
-    techNodes: [],
-  },
 ] as const;
 
 const ORBIT_ICON_SIZE = 0.56;
-const DEFAULT_CAMERA_TARGET = new THREE.Vector3(0, -0.28, 0.1);
+const DEFAULT_CAMERA_TARGET = new THREE.Vector3(0, 0.15, 0.05);
 
-// Calculated outer bounding box covering all 3 equal globes, tilted orbits, badges & floating logos
-const NETWORK_HALF_WIDTH = 7.75;
-const NETWORK_HALF_HEIGHT = 4.2;
+// Calculated outer bounding box covering hub, Pearl AI globe, tilted orbits, badges & floating logos
+const NETWORK_HALF_WIDTH = 5.5;
+const NETWORK_HALF_HEIGHT = 3.3;
 const CAMERA_FOV_DEG = 38;
 
 interface ProjectInfoSummary {
@@ -152,41 +102,18 @@ interface ProjectInfoSummary {
   technologies: string;
 }
 
-function getProjectInfoSummary(nodeId: Project3DNodeId): ProjectInfoSummary {
-  if (nodeId === 'pearl-ai') {
-    const project = VERIFIED_PROJECTS.find((item) => item.id === 'pearl-ai');
-    return {
-      name: project?.title ?? 'Pearl AI',
-      accentCss: '#C8FF00',
-      status: project?.status ?? 'BASIC MODEL – Further Development',
-      description:
-        project?.description ??
-        'Personal AI Assistant · Basic Model with AI APIs, auth, chat history, image generation & file uploads.',
-      technologies:
-        project?.technology ??
-        'Python (Flask), JavaScript, HTML/CSS, SQLAlchemy, AI API Integration',
-    };
-  }
-  if (nodeId === 'agampani') {
-    const project = VERIFIED_PROJECTS.find((item) => item.id === 'agampani');
-    return {
-      name: project?.title ?? 'AGAMPANI',
-      accentCss: '#EC4186',
-      status: project?.status ?? '🚧 Coming Soon',
-      description:
-        project?.description ??
-        'On-demand platform connecting customers with nearby, verified home service professionals.',
-      technologies:
-        project?.technology ??
-        'HTML, CSS, JavaScript, Python, FastAPI, Neon PostgreSQL, Razorpay, Groq',
-    };
-  }
+function getProjectInfoSummary(_nodeId: Project3DNodeId): ProjectInfoSummary {
+  const project = VERIFIED_PROJECTS.find((item) => item.id === 'pearl-ai');
   return {
-    name: 'TN CRIX',
-    accentCss: '#FEF309',
-    status: 'Details Pending',
-    description: 'Project details pending.',
-    technologies: 'Not documented yet',
+    name: project?.title ?? 'Pearl AI',
+    accentCss: '#C8FF00',
+    status: project?.status ?? 'BASIC MODEL – Further Development',
+    description:
+      project?.description ??
+      'Personal AI Assistant · Basic Model with AI APIs, auth, chat history, image generation & file uploads.',
+    technologies:
+      project?.technology ??
+      'Python (Flask), JavaScript, HTML/CSS, SQLAlchemy, AI API Integration',
   };
 }
 
@@ -195,7 +122,7 @@ function computeFitDistance(aspect: number): number {
   const vFovRad = THREE.MathUtils.degToRad(CAMERA_FOV_DEG);
   const tanHalfV = Math.tan(vFovRad / 2);
   const tanHalfH = tanHalfV * safeAspect;
-  // Extra breathing room for perspective offset of TN CRIX label (z = +1.67) and wide outward labels
+  // Breathing room for orbit labels and full globe constellation framing
   const distForHeight = (NETWORK_HALF_HEIGHT * 1.1) / tanHalfV;
   const distForWidth = (NETWORK_HALF_WIDTH * 1.08) / tanHalfH;
   return THREE.MathUtils.clamp(Math.max(distForHeight, distForWidth), 11.2, 36);
@@ -765,71 +692,6 @@ function drawTechLogoVector(ctx: CanvasRenderingContext2D, iconKey: TechIconKey,
       ctx.fill();
       break;
     }
-    case 'fastapi': {
-      ctx.fillStyle = '#14B8A6';
-      ctx.beginPath();
-      ctx.arc(0, 0, s * 0.46, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.moveTo(s * 0.08, -s * 0.36);
-      ctx.lineTo(-s * 0.22, s * 0.05);
-      ctx.lineTo(s * 0.02, s * 0.05);
-      ctx.lineTo(-s * 0.08, s * 0.36);
-      ctx.lineTo(s * 0.22, -s * 0.05);
-      ctx.lineTo(-s * 0.02, -s * 0.05);
-      ctx.closePath();
-      ctx.fill();
-      break;
-    }
-    case 'postgresql': {
-      ctx.fillStyle = '#6366F1';
-      ctx.beginPath();
-      ctx.arc(0, -s * 0.06, s * 0.4, Math.PI, 0, false);
-      ctx.lineTo(s * 0.32, s * 0.38);
-      ctx.lineTo(0, s * 0.24);
-      ctx.lineTo(-s * 0.32, s * 0.38);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = `900 ${Math.round(s * 0.42)}px system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('PG', 0, -s * 0.02);
-      break;
-    }
-    case 'razorpay': {
-      ctx.fillStyle = '#22D3EE';
-      ctx.beginPath();
-      ctx.moveTo(s * 0.04, -s * 0.44);
-      ctx.lineTo(s * 0.36, -s * 0.44);
-      ctx.lineTo(s * 0.08, s * 0.44);
-      ctx.lineTo(-s * 0.14, s * 0.44);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.moveTo(-s * 0.34, -s * 0.06);
-      ctx.lineTo(s * 0.04, -s * 0.22);
-      ctx.lineTo(-s * 0.16, s * 0.44);
-      ctx.lineTo(-s * 0.34, s * 0.44);
-      ctx.closePath();
-      ctx.fill();
-      break;
-    }
-    case 'groq': {
-      ctx.strokeStyle = '#F97316';
-      ctx.lineWidth = s * 0.14;
-      ctx.beginPath();
-      ctx.arc(0, 0, s * 0.34, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = `900 ${Math.round(s * 0.42)}px system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('G', 0, s * 0.03);
-      break;
-    }
   }
 
   ctx.restore();
@@ -1058,7 +920,7 @@ function createNetworkPlanetGroup(
   innerCore.renderOrder = 4;
   group.add(innerCore);
 
-  // Shared exact geometry for all 3 project globes (Pearl AI, AGAMPANI & TN CRIX identical diameter)
+  // Shared geometry for project globe
   const globeGeo = isHub ? new THREE.SphereGeometry(radius, 32, 24) : shared.projectGlobeGeo;
   const atmoGeo = isHub ? new THREE.SphereGeometry(radius * 1.07, 26, 20) : shared.projectAtmoGeo;
   const hitGeo = isHub ? new THREE.SphereGeometry(radius * 1.4, 12, 10) : shared.projectHitGeo;
@@ -1349,7 +1211,7 @@ export function Projects3DNetwork({
     renderer.domElement.style.touchAction = 'none';
     renderer.domElement.setAttribute(
       'aria-label',
-      'Interactive 3D project and technology network connecting Pearl AI, AGAMPANI, and TN CRIX'
+      'Interactive 3D project and technology network for Pearl AI'
     );
     mountEl.replaceChildren();
     mountEl.appendChild(renderer.domElement);
@@ -1544,14 +1406,6 @@ export function Projects3DNetwork({
     }
     const dataPulses: DataPulseRuntime[] = [];
 
-    interface OrbitalSparkRuntime {
-      mesh: THREE.Mesh;
-      glowSprite: THREE.Sprite;
-      baseAngle: number;
-      speed: number;
-      floatPhase: number;
-    }
-
     interface ProjectNodeRuntime {
       descriptor: NodeDescriptor;
       basePos: THREE.Vector3;
@@ -1574,7 +1428,6 @@ export function Projects3DNetwork({
       innerCore: THREE.Mesh;
       satellites: SatelliteOrbitRuntime[];
       techNodes: TechNodeRuntime[];
-      orbitalSparks: OrbitalSparkRuntime[];
       scaleCurrent: number;
     }
 
@@ -1582,16 +1435,12 @@ export function Projects3DNetwork({
     const techRuntimes = new Map<string, TechNodeRuntime>();
     const seeds: Record<Project3DNodeId, number> = {
       'pearl-ai': 307,
-      agampani: 521,
-      'tn-crix': 733,
     };
 
     const orbitOriginLocal = new THREE.Vector3(0, 0, 0);
     const techHitGeo = new THREE.SphereGeometry(ORBIT_ICON_SIZE * 0.72, 10, 8);
-    const orbitSparkGeo = new THREE.SphereGeometry(0.085, 12, 10);
 
     for (const desc of NODE_DESCRIPTORS) {
-      const hasTechOrbit = desc.techNodes.length > 0;
       const basePos = new THREE.Vector3(desc.position[0], desc.position[1], desc.position[2]);
       const built = createNetworkPlanetGroup(
         desc.id,
@@ -1607,7 +1456,7 @@ export function Projects3DNetwork({
       );
       built.group.position.copy(basePos);
 
-      // Position project title badge cleanly above Pearl AI/AGAMPANI and below TN CRIX
+      // Position project title badge cleanly above Pearl AI globe
       const label = createPlanetLabelSprite(
         desc.label,
         desc.subtitle,
@@ -1615,11 +1464,7 @@ export function Projects3DNetwork({
         maxAnisotropy,
         false
       );
-      label.sprite.position.set(
-        0,
-        hasTechOrbit ? PROJECT_GLOBE_RADIUS + 0.56 : -(PROJECT_GLOBE_RADIUS + 0.56),
-        0.25
-      );
+      label.sprite.position.set(0, PROJECT_GLOBE_RADIUS + 0.56, 0.25);
       built.group.add(label.sprite);
       disposableTextures.push(...built.textures, label.texture);
 
@@ -1719,12 +1564,10 @@ export function Projects3DNetwork({
       secondaryOrbitRing.renderOrder = 3;
       orbitTrackGroup.add(secondaryOrbitRing);
 
-      // Mount orbiting floating technology logo medallions (or luminous energy sparks for TN CRIX)
+      // Mount orbiting floating technology logo medallions
       const planetTechNodes: TechNodeRuntime[] = [];
-      const orbitalSparks: OrbitalSparkRuntime[] = [];
 
-      if (hasTechOrbit) {
-        const iconCount = desc.techNodes.length;
+      const iconCount = desc.techNodes.length;
         for (let i = 0; i < iconCount; i++) {
           const spec = desc.techNodes[i];
           const orbitAngleBase = (i / iconCount) * Math.PI * 2;
@@ -1881,39 +1724,6 @@ export function Projects3DNetwork({
           };
           planetTechNodes.push(rt);
           techRuntimes.set(spec.id, rt);
-        }
-      } else {
-        // TN CRIX: zero invented technologies — luminous orbiting energy sparks on equal-sized globe
-        const sparkMat = new THREE.MeshBasicMaterial({ color: 0xfff8b0 });
-        const sparkGlowMat = new THREE.SpriteMaterial({
-          map: pulseTex,
-          color: 0xffffff,
-          transparent: true,
-          opacity: 0.9,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-        });
-        for (let s = 0; s < 3; s++) {
-          const baseAngle = (s / 3) * Math.PI * 2;
-          const sparkMesh = new THREE.Mesh(orbitSparkGeo, sparkMat);
-          const glowSprite = new THREE.Sprite(sparkGlowMat);
-          glowSprite.scale.setScalar(0.5);
-          sparkMesh.add(glowSprite);
-          sparkMesh.position.set(
-            Math.cos(baseAngle) * desc.orbitRadius,
-            0,
-            Math.sin(baseAngle) * desc.orbitRadius
-          );
-          sparkMesh.renderOrder = 14;
-          orbitTrackGroup.add(sparkMesh);
-          orbitalSparks.push({
-            mesh: sparkMesh,
-            glowSprite,
-            baseAngle,
-            speed: desc.orbitSpeed * 1.15,
-            floatPhase: s * 2.1,
-          });
-        }
       }
 
       nodeRuntimes.set(desc.id, {
@@ -1938,54 +1748,30 @@ export function Projects3DNetwork({
         innerCore: built.innerCore,
         satellites: built.satellites,
         techNodes: planetTechNodes,
-        orbitalSparks,
         scaleCurrent: 1,
       });
     }
 
-    // Subtle curved background constellation arc linking Pearl AI ↔ AGAMPANI cleanly BEHIND the hub
+    // Subtle curved background constellation arc linking PROJECTS hub ↔ Pearl AI cleanly behind nodes
     const pearlRt = nodeRuntimes.get('pearl-ai');
-    const agampaniRt = nodeRuntimes.get('agampani');
-    const tnCrixRt = nodeRuntimes.get('tn-crix');
     const curvedLinkMats: THREE.MeshBasicMaterial[] = [];
 
-    const addCurvedArc = (a: THREE.Vector3, b: THREE.Vector3, control: THREE.Vector3, opacity: number) => {
-      const curve = new THREE.QuadraticBezierCurve3(a.clone(), control, b.clone());
+    if (pearlRt) {
+      const curve = new THREE.QuadraticBezierCurve3(
+        HUB_POSITION.clone(),
+        new THREE.Vector3(-0.15, 1.8, -2.4),
+        pearlRt.basePos.clone()
+      );
       const geo = new THREE.TubeGeometry(curve, 36, 0.015, 6, false);
       const mat = new THREE.MeshBasicMaterial({
         color: 0x8be2e6,
         transparent: true,
-        opacity,
+        opacity: 0.24,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
       curvedLinkMats.push(mat);
       scene.add(new THREE.Mesh(geo, mat));
-    };
-
-    if (pearlRt && agampaniRt) {
-      addCurvedArc(
-        pearlRt.basePos,
-        agampaniRt.basePos,
-        new THREE.Vector3(0, 2.2, -3.2),
-        0.24
-      );
-    }
-    if (pearlRt && tnCrixRt) {
-      addCurvedArc(
-        pearlRt.basePos,
-        tnCrixRt.basePos,
-        new THREE.Vector3(-2.6, -2.55, -2.1),
-        0.2
-      );
-    }
-    if (agampaniRt && tnCrixRt) {
-      addCurvedArc(
-        agampaniRt.basePos,
-        tnCrixRt.basePos,
-        new THREE.Vector3(2.6, -2.55, -2.1),
-        0.2
-      );
     }
 
     if (!isSoftwareGl) {
@@ -2147,21 +1933,6 @@ export function Projects3DNetwork({
           effectivePlanetRadius,
           id === selectedIdRef.current ? 0.12 : 0.095
         );
-
-        // Animate orbiting sparks on TN CRIX's circular track (zero invented tech)
-        for (const spark of rt.orbitalSparks) {
-          const angle = prefersReducedMotion
-            ? spark.baseAngle
-            : spark.baseAngle + elapsed * spark.speed * rt.descriptor.orbitDirection;
-          const bobY = prefersReducedMotion
-            ? 0
-            : Math.sin(elapsed * 1.4 + spark.floatPhase) * 0.09;
-          spark.mesh.position.set(
-            Math.cos(angle) * rt.descriptor.orbitRadius,
-            bobY,
-            Math.sin(angle) * rt.descriptor.orbitRadius
-          );
-        }
 
         // Update parent & tilted orbit track world matrices for accurate camera-relative depth cues
         rt.group.updateMatrixWorld(true);
@@ -2582,50 +2353,41 @@ export function Projects3DNetwork({
                 viewBox="0 0 600 320"
                 className="h-full max-h-full w-full max-w-2xl"
                 role="img"
-                aria-label="Project network diagram connecting Pearl AI, AGAMPANI, and TN CRIX"
+                aria-label="Project network diagram connecting PROJECTS hub and Pearl AI"
               >
-                <line x1="300" y1="150" x2="120" y2="95" stroke="#C8FF00" strokeWidth="3" strokeOpacity="0.8" />
-                <line x1="300" y1="150" x2="480" y2="105" stroke="#EC4186" strokeWidth="3" strokeOpacity="0.8" />
-                <line x1="300" y1="150" x2="300" y2="262" stroke="#FEF309" strokeWidth="3" strokeOpacity="0.8" />
-                <circle cx="300" cy="150" r="36" fill="#0B2426" stroke="#30E5D1" strokeWidth="3" />
-                <text x="300" y="155" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="700">
+                <line x1="190" y1="160" x2="410" y2="160" stroke="#C8FF00" strokeWidth="3" strokeOpacity="0.8" />
+                <circle cx="190" cy="160" r="38" fill="#0B2426" stroke="#30E5D1" strokeWidth="3" />
+                <text x="190" y="165" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="700">
                   PROJECTS
                 </text>
-                {([
-                  { id: 'pearl-ai' as const, x: 120, y: 95, label: 'Pearl AI', color: '#C8FF00' },
-                  { id: 'agampani' as const, x: 480, y: 105, label: 'AGAMPANI', color: '#EC4186' },
-                  { id: 'tn-crix' as const, x: 300, y: 262, label: 'TN CRIX', color: '#FEF309' },
-                ]).map((n) => (
-                  <g
-                    key={n.id}
-                    className="cursor-pointer"
-                    onClick={() => {
-                      soundEffects.playGlassInteract();
-                      selectedIdRef.current = n.id;
-                      setSelectedNode(n.id);
-                      onSelectCallbackRef.current(n.id);
-                    }}
+                <g
+                  className="cursor-pointer"
+                  onClick={() => {
+                    soundEffects.playGlassInteract();
+                    selectedIdRef.current = 'pearl-ai';
+                    setSelectedNode('pearl-ai');
+                    onSelectCallbackRef.current('pearl-ai');
+                  }}
+                >
+                  <circle
+                    cx={410}
+                    cy={160}
+                    r={40}
+                    fill="#081C1D"
+                    stroke="#C8FF00"
+                    strokeWidth={4}
+                  />
+                  <text
+                    x={410}
+                    y={165}
+                    textAnchor="middle"
+                    fill="#C8FF00"
+                    fontSize="13"
+                    fontWeight="700"
                   >
-                    <circle
-                      cx={n.x}
-                      cy={n.y}
-                      r={32}
-                      fill="#081C1D"
-                      stroke={n.color}
-                      strokeWidth={selectedNode === n.id ? 4 : 2.5}
-                    />
-                    <text
-                      x={n.x}
-                      y={n.y + 5}
-                      textAnchor="middle"
-                      fill={n.color}
-                      fontSize="13"
-                      fontWeight="700"
-                    >
-                      {n.label}
-                    </text>
-                  </g>
-                ))}
+                    Pearl AI
+                  </text>
+                </g>
               </svg>
             </div>
           ) : (
@@ -2641,15 +2403,7 @@ export function Projects3DNetwork({
           <div className="flex flex-col gap-1 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
             <div className="min-w-0 lg:max-w-[54%]">
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <h2
-                  className={`font-road-rage text-[1.4rem] font-normal leading-none tracking-wide sm:text-[1.55rem] ${
-                    selectedNode === 'pearl-ai'
-                      ? 'text-[#C8FF00]'
-                      : selectedNode === 'agampani'
-                        ? 'text-[#EC4186]'
-                        : 'text-[#FEF309]'
-                  }`}
-                >
+                <h2 className="font-road-rage text-[1.4rem] font-normal leading-none tracking-wide text-[#C8FF00] sm:text-[1.55rem]">
                   {activeInfo.name}
                 </h2>
                 <span className="font-kalam text-[12px] font-bold leading-tight text-[#FFFFFF]/88 sm:text-[12.5px]">

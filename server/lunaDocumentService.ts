@@ -162,7 +162,7 @@ const PORTFOLIO_SLIDE_SPECS: ReadonlyArray<string> = [
   '8. layout: "subjects" — Academic Learning & Coursework (bulletsLeft[8] + callout Learning Goal)',
   '9. layout: "certs-1" — Certifications & Technical Courses Part 1 (cards[3]: NPTEL, IBM, MathWorks MATLAB)',
   '10. layout: "certs-2" — Certifications & Data Specializations Part 2 (cards[3]: Infosys Python/DS, Databases/Systems/Cybersecurity, MathWorks Data Analysis)',
-  '11. layout: "achievements" — Project Overview, Main Features, Objectives & Implementation (cards[6]: dedicated project-specific cards covering Pearl AI overview/features/implementation and AGAMPANI objectives/technologies/future scope from verified source only)',
+  '11. layout: "achievements" — Achievements, Participation & Featured Project (cards[6]: verified achievements, hackathons, entrepreneurship bootcamp, and Pearl AI overview/features/implementation from verified source only)',
   '12. layout: "two-col-list" — Achievements, Hackathons & Personal Strengths (headingLeft: "Achievements & Participation", headingRight: "Strengths & Future Scope", bulletsLeft[5..6], bulletsRight[5..6])',
   '13. layout: "contact" — Thank You & Contact Information (cards[1] Contact Details + callout Institution)',
 ];
@@ -183,7 +183,7 @@ function buildPortfolioChunkPrompt(
     'STRICT ACCURACY RULES (NON-NEGOTIABLE):',
     '- Use ONLY facts explicitly present in the VERIFIED SOURCE DATA and LIVE WEBSITE SNAPSHOT below.',
     '- NEVER invent dates, marks, percentages, certificates, technologies, user metrics, or unverified features.',
-    '- For projects without documented tech stacks (such as TN CRIX if listed as Details Pending), do NOT invent technologies.',
+    '- For any item without documented technologies or metrics, do NOT invent technologies or details.',
     '- Generate project-specific, insightful presentation wording (avoid repeating generic descriptions).',
     '- Keep every bullet crisp and readable for a 16:9 presentation slide.',
     `- You MUST return EXACTLY ${expectedCount} objects in the "slides" array, numbered ${startNum} to ${endNum} in order. Do NOT merge or skip any slide.`,
@@ -563,7 +563,7 @@ export async function processLunaDocumentGeneration(
     now,
     documentType === 'resume'
       ? 'resume education skills projects achievements list all certificates and count'
-      : 'portfolio presentation 13 slides projects pearl ai agampani tn crix achievements list all certificates'
+      : 'portfolio presentation 13 slides projects pearl ai achievements list all certificates'
   );
   const sourceJson = JSON.stringify(source);
   const systemContent = `${buildRealtimeDateTimeContext(now)}\nYou are Luna AI, producing strictly factual, schema-valid JSON document content from verified portfolio data only. Never invent facts, marks, dates, experience, certificates, or technologies.`;

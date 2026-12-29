@@ -187,11 +187,6 @@ export const PROJECT_HIGHLIGHTS = [
       'Personal AI assistant web app (Python/Flask, JS, SQLAlchemy, AI APIs) with auth, chat history & image generation',
   },
   {
-    label: 'AGAMPANI:',
-    detail:
-      'On-demand home services platform (FastAPI, Neon PostgreSQL, Razorpay, Groq) — Coming Soon',
-  },
-  {
     label: 'AI Portfolio & Luna🌜:',
     detail:
       `Full-stack portfolio (React, TypeScript, Express, Groq API) with live search & ${VERIFIED_CERTIFICATES_COUNT} verified certificates`,

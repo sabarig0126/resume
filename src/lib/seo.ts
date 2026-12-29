@@ -107,9 +107,9 @@ export const FEATURE_SEO_META: Record<FeatureId, FeatureSeoMeta> = {
   projects: {
     title: 'Projects — Sabarivasan G | AI & Data Science',
     description:
-      'Projects by Sabarivasan G: Pearl AI (Personal AI assistant with Python Flask) and AGAMPANI (On-Demand Home Services Platform with FastAPI, PostgreSQL & Groq).',
+      'Featured project by Sabarivasan G: Pearl AI, a personal AI assistant web app built with Python (Flask), JavaScript, SQLAlchemy, and AI APIs.',
     keywords:
-      'Pearl AI, AGAMPANI, Sabarivasan G Projects, Python Flask, FastAPI, PostgreSQL, Groq, AI Student Projects',
+      'Pearl AI, Sabarivasan G Projects, Python Flask, SQLAlchemy, AI Assistant, AI Student Projects',
     path: '/projects',
   },
   resume: {

@@ -31,14 +31,11 @@ interface ProjectsViewProps {
   onNavigateFeature: (feature: FeatureId) => void;
 }
 
-type ProjectSelectionId = 'pearl-ai' | 'upcoming';
 type ProjectsViewMode = 'normal' | '3d';
 
 export function ProjectsView({
   onNavigateFeature,
 }: ProjectsViewProps) {
-  const [selectedProject, setSelectedProject] =
-    useState<ProjectSelectionId>('pearl-ai');
   const [viewMode, setViewMode] = useState<ProjectsViewMode>('normal');
   const [selected3dNode, setSelected3dNode] =
     useState<Project3DNodeId>('pearl-ai');
@@ -46,20 +43,13 @@ export function ProjectsView({
   const pearlProject =
     VERIFIED_PROJECTS.find((project) => project.id === 'pearl-ai') ??
     VERIFIED_PROJECTS[0];
-  const agampaniProject =
-    VERIFIED_PROJECTS.find((project) => project.id === 'agampani') ??
-    VERIFIED_PROJECTS[1];
 
-  const handleSelectProject = (
-    id: ProjectSelectionId,
-    el?: HTMLButtonElement | null
-  ) => {
+  const handleSelectProject = (el?: HTMLButtonElement | null) => {
     if (el) {
       triggerCrystalBurst(el, 'sparkle');
     }
     soundEffects.playGlassInteract();
-    setSelectedProject(id);
-    setSelected3dNode(id === 'upcoming' ? 'agampani' : 'pearl-ai');
+    setSelected3dNode('pearl-ai');
   };
 
   const handleOpen3DView = (el?: HTMLButtonElement | null) => {
@@ -67,20 +57,13 @@ export function ProjectsView({
       triggerCrystalBurst(el, 'sparkle');
     }
     soundEffects.playGlassInteract();
-    setSelected3dNode(selectedProject === 'upcoming' ? 'agampani' : 'pearl-ai');
+    setSelected3dNode('pearl-ai');
     setViewMode('3d');
   };
 
   const handleNodeChange3D = (nodeId: Project3DNodeId) => {
     setSelected3dNode(nodeId);
-    if (nodeId === 'pearl-ai') {
-      setSelectedProject('pearl-ai');
-    } else if (nodeId === 'agampani') {
-      setSelectedProject('upcoming');
-    }
   };
-
-  const isPearlSelected = selectedProject === 'pearl-ai';
 
   if (viewMode === '3d') {
     return (
@@ -123,7 +106,7 @@ export function ProjectsView({
         className="mt-3.5 flex flex-1 flex-col gap-3.5 sm:mt-4 sm:gap-4"
       >
         <div className="grid flex-1 grid-cols-1 gap-3.5 lg:grid-cols-12 lg:items-stretch lg:gap-4">
-          {/* Left Project List Sidebar: Pearl AI at top, Upcoming Projects pinned to bottom */}
+          {/* Left Project List Sidebar: Pearl AI */}
           <aside
             aria-label="Project list"
             className="glass-surface glass-accent-lime flex min-w-0 flex-col rounded-2xl p-3.5 sm:p-4 lg:col-span-3"
@@ -137,13 +120,9 @@ export function ProjectsView({
                 <button
                   type="button"
                   data-sfx="custom"
-                  aria-pressed={isPearlSelected}
-                  onClick={(e) => handleSelectProject('pearl-ai', e.currentTarget)}
-                  className={`touch-press group flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186] ${
-                    isPearlSelected
-                      ? 'border-[#C8FF00] bg-[#C8FF00]/16 text-[#FFFFFF] shadow-[0_0_20px_-6px_rgba(200,255,0,0.42),inset_0_1px_0_rgba(255,255,255,0.4)]'
-                      : 'border-white/25 bg-[#081C1D]/60 text-[#FFFFFF]/88 hover:border-[#EC4186]/70 hover:bg-white/10'
-                  }`}
+                  aria-pressed={true}
+                  onClick={(e) => handleSelectProject(e.currentTarget)}
+                  className="touch-press group flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl border border-[#C8FF00] bg-[#C8FF00]/16 px-3.5 py-2.5 text-left text-[#FFFFFF] shadow-[0_0_20px_-6px_rgba(200,255,0,0.42),inset_0_1px_0_rgba(255,255,255,0.4)] transition-all duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
                 >
                   <div className="min-w-0">
                     <span className="block font-kalam text-[16px] font-bold leading-snug tracking-wide text-[#FFFFFF] tabular-nums">
@@ -155,47 +134,9 @@ export function ProjectsView({
                   </div>
                   <ArrowRightIcon
                     surface="dark"
-                    tone={isPearlSelected ? 'lime' : 'silver'}
-                    className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
-                      isPearlSelected
-                        ? 'translate-x-0.5'
-                        : 'group-hover:translate-x-0.5'
-                    }`}
+                    tone="lime"
+                    className="h-4 w-4 shrink-0 translate-x-0.5 transition-transform duration-150"
                   />
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-auto pt-4">
-              <div className="border-t border-white/15 pt-3">
-                <button
-                  type="button"
-                  data-sfx="custom"
-                  aria-pressed={!isPearlSelected}
-                  onClick={(e) => handleSelectProject('upcoming', e.currentTarget)}
-                  className={`touch-press group flex w-full flex-col rounded-xl border px-3.5 py-3 text-left transition-all duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186] ${
-                    !isPearlSelected
-                      ? 'border-[#EC4186] bg-gradient-to-r from-[#EC4186]/22 via-[#EC4186]/14 to-[#081C1D]/72 shadow-[0_0_24px_-6px_rgba(236,65,134,0.5),inset_0_1px_0_rgba(255,255,255,0.22)]'
-                      : 'border-[#EC4186]/45 bg-[#EC4186]/[0.07] hover:border-[#EC4186]/85 hover:bg-[#EC4186]/14'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-kalam text-[16px] font-bold leading-snug tracking-wide text-[#FEF309]">
-                      Upcoming Projects
-                    </span>
-                    <ArrowRightIcon
-                      surface="dark"
-                      tone={!isPearlSelected ? 'pink' : 'silver'}
-                      className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
-                        !isPearlSelected
-                          ? 'translate-x-0.5'
-                          : 'group-hover:translate-x-0.5'
-                      }`}
-                    />
-                  </div>
-                  <span className="mt-0.5 block font-kalam text-[13px] leading-tight text-[#FFFFFF]/82">
-                    In development
-                  </span>
                 </button>
               </div>
             </div>
@@ -209,8 +150,7 @@ export function ProjectsView({
               scaleOnHover={1.005}
               className="glass-surface-strong glass-interactive glass-accent-pink flex flex-1 flex-col justify-between rounded-2xl p-3.5 sm:p-4 lg:p-5"
             >
-              {isPearlSelected ? (
-                <div className="relative z-20 grid flex-1 grid-cols-1 gap-3.5 lg:grid-cols-12 lg:items-stretch lg:gap-4">
+              <div className="relative z-20 grid flex-1 grid-cols-1 gap-3.5 lg:grid-cols-12 lg:items-stretch lg:gap-4">
                   {/* Left Column: Title, Description, Technology, Status & Launch Links */}
                   <div className="flex h-full min-w-0 flex-col justify-between gap-3 lg:col-span-12 xl:col-span-5">
                     <div>
@@ -316,111 +256,6 @@ export function ProjectsView({
                     </p>
                   </div>
                 </div>
-              ) : (
-                <div className="relative z-20 flex flex-1 flex-col justify-between gap-4">
-                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
-                    {/* Left Column: AGAMPANI Overview & Metadata */}
-                    <div className="flex min-w-0 flex-col justify-between gap-3.5 lg:col-span-12 xl:col-span-6">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13.5px] font-kalam sm:text-sm">
-                          <span className="inline-flex items-center gap-1.5 font-bold text-[#C8FF00]">
-                            <RocketIcon surface="dark" tone="lime" className="h-4 w-4 shrink-0" />
-                            <span>{agampaniProject.categoryLabel}</span>
-                          </span>
-                          <span aria-hidden="true" className="text-white/40">
-                            ·
-                          </span>
-                          <span className="font-semibold text-[#FFFFFF]/82">
-                            {agampaniProject.status}
-                          </span>
-                        </div>
-
-                        <h2 className="mt-2.5 font-road-rage text-[2.4rem] font-normal leading-none tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.25rem]">
-                          {agampaniProject.title}
-                        </h2>
-
-                        <p className="mt-2 font-kalam text-[15px] font-bold text-[#FEF309] sm:text-[16px]">
-                          {agampaniProject.subtitle}
-                        </p>
-
-                        <p className="mt-2.5 max-w-2xl font-kalam text-[15.5px] leading-relaxed text-[#FFFFFF]/90 sm:text-[16.5px]">
-                          {agampaniProject.description}
-                        </p>
-
-                        <dl className="mt-4 grid grid-cols-1 gap-2.5 border-t border-white/25 pt-4 sm:grid-cols-2 sm:gap-3">
-                          <div className="flex flex-col justify-between rounded-xl border border-white/25 bg-[#081C1D]/65 p-3 sm:p-3.5">
-                            <dt className="flex items-center gap-2 font-caveat text-xl font-normal tracking-wide text-[#FEF309]">
-                              <CpuIcon surface="dark" tone="pink" className="h-4.5 w-4.5 shrink-0" />
-                              <span>Technology</span>
-                            </dt>
-                            <dd className="mt-1 font-kalam text-[15px] font-semibold leading-snug text-[#FFFFFF] sm:text-[15.5px]">
-                              {agampaniProject.technology}
-                            </dd>
-                          </div>
-
-                          <div className="flex flex-col justify-between rounded-xl border border-[#EC4186]/40 bg-[#081C1D]/65 p-3 sm:p-3.5">
-                            <dt className="font-caveat text-xl font-normal tracking-wide text-[#FEF309]">
-                              Status
-                            </dt>
-                            <dd className="mt-1 font-kalam text-[15px] font-bold leading-snug text-[#C8FF00] sm:text-[15.5px]">
-                              {agampaniProject.status}
-                            </dd>
-                          </div>
-                        </dl>
-                      </div>
-                    </div>
-
-                    {/* Right Column: Key Features */}
-                    <div className="glass-orbit-border flex min-w-0 flex-col justify-between rounded-2xl border border-white/25 bg-[#081C1D]/62 p-3.5 shadow-inner sm:p-4 lg:col-span-12 xl:col-span-6">
-                      <div>
-                        <div className="flex items-baseline justify-between gap-2 border-b border-white/25 pb-2">
-                          <h3 className="font-caveat text-[1.4rem] font-normal tracking-wide text-[#FEF309] sm:text-[1.6rem]">
-                            {agampaniProject.featuresTitle}
-                          </h3>
-                          <span className="font-kalam text-sm font-bold text-[#EC4186] tabular-nums">
-                            {String(agampaniProject.features.length).padStart(2, '0')}{' '}
-                            {agampaniProject.featuresCountLabel}
-                          </span>
-                        </div>
-
-                        <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
-                          {agampaniProject.features.map((feature) => (
-                            <li
-                              key={feature}
-                              className="flex items-start gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-3 py-2 font-kalam text-[15px] leading-snug text-[#FFFFFF] transition-colors duration-200 hover:border-[#EC4186]/55 hover:bg-white/[0.1] sm:px-3.5 sm:text-base"
-                            >
-                              <CheckVerifiedIcon
-                                surface="dark"
-                                tone="lime"
-                                aria-hidden="true"
-                                className="mt-[2.5px] h-4.5 w-4.5 shrink-0"
-                              />
-                              <span className="min-w-0 break-words">{feature}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <p className="mt-2.5 border-t border-white/20 pt-2 font-kalam text-[13px] leading-snug text-[#FFFFFF]/78 sm:text-[13.5px]">
-                        {agampaniProject.featuresFootnote}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Action Row back to Pearl AI (matching reference button position) */}
-                  <div className="flex flex-wrap items-center gap-2.5 border-t border-white/20 pt-3">
-                    <button
-                      type="button"
-                      data-sfx="custom"
-                      onClick={(e) => handleSelectProject('pearl-ai', e.currentTarget)}
-                      className="touch-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/75 bg-[#C8FF00] px-5 py-2 font-kalam text-[15.5px] font-bold tracking-wide text-[#081C1D] shadow-[0_12px_28px_-6px_rgba(8,28,29,0.72),0_0_24px_-4px_rgba(200,255,0,0.45),inset_0_1.5px_0_rgba(255,255,255,0.8)] transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-white hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
-                    >
-                      <span>{pearlProject.navTitle}</span>
-                      <ArrowRightIcon surface="light" className="h-4 w-4 shrink-0" />
-                    </button>
-                  </div>
-                </div>
-              )}
             </TiltCard>
           </div>
         </div>

@@ -38,7 +38,7 @@ export interface ProjectTechLayer {
 }
 
 export interface VerifiedProject {
-  id: 'pearl-ai' | 'agampani';
+  id: 'pearl-ai';
   indexNumber: string;
   navTitle: string;
   categoryLabel: string;
@@ -93,44 +93,6 @@ export const VERIFIED_PROJECTS: readonly VerifiedProject[] = [
     ],
     featuresFootnote:
       'Built with Python (Flask) & PostgreSQL/SQLAlchemy.',
-  },
-  {
-    id: 'agampani',
-    indexNumber: '02',
-    navTitle: '2. AGAMPANI',
-    categoryLabel: '02 · Upcoming Project',
-    platformLabel: 'On-Demand Home Services Platform',
-    title: 'AGAMPANI',
-    subtitle: 'On-Demand Home Services Platform',
-    description:
-      'On-demand platform connecting customers with nearby, verified home service professionals.',
-    secondaryDescription:
-      'Real-time requests for plumbing, electrical, cleaning & household repairs.',
-    technology:
-      'HTML, CSS, JavaScript, Python, FastAPI, Neon PostgreSQL, Razorpay, Groq',
-    techStack: [
-      { label: 'Frontend', value: 'HTML, CSS, JavaScript' },
-      { label: 'Backend', value: 'Python, FastAPI' },
-      { label: 'Database', value: 'Neon PostgreSQL' },
-      { label: 'Payments', value: 'Razorpay' },
-      { label: 'AI', value: 'Groq' },
-    ],
-    status: '🚧 Coming Soon',
-    vision: 'Faster, smarter, more reliable home services.',
-    featuresTitle: 'Key Features',
-    featuresCountLabel: 'Features',
-    features: [
-      'On-demand home service booking',
-      'Real-time worker availability and GPS tracking',
-      'Nearby worker discovery within a 10 km radius',
-      'Real-time job acceptance and status updates',
-      'Customer and worker dashboards',
-      'Secure online payments and UPI integration',
-      'Membership plans and customer discounts',
-      'AI-powered worker recommendations',
-    ],
-    featuresFootnote:
-      'On-Demand Home Services · 🚧 Coming Soon',
   },
 ];
 
