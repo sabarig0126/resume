@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import express from 'express';
 
+dotenv.config({ path: '.env.local' });
 dotenv.config();
 import fs from 'node:fs';
 import path from 'node:path';
@@ -90,13 +91,21 @@ function resolveCanonicalBaseUrl(req: express.Request): string {
 }
 
 function resolveVerificationToken(): string {
-  return (
+  const raw = (
     process.env.GOOGLE_SITE_VERIFICATION ||
     process.env.VITE_GOOGLE_SITE_VERIFICATION ||
     ''
   )
     .replace(/[\r\n]/g, '')
     .trim();
+  if (!raw) return '';
+  if (/^<meta\b/i.test(raw)) {
+    const contentMatch = raw.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    if (contentMatch) {
+      return (contentMatch[1] ?? contentMatch[2] ?? '').trim();
+    }
+  }
+  return raw;
 }
 
 function isHtmlPageRequest(req: express.Request): boolean {
