@@ -8,8 +8,8 @@ declare global {
   }
 }
 
-const GA_MEASUREMENT_ID = (import.meta.env.VITE_GA_MEASUREMENT_ID || '').trim();
-const PLAUSIBLE_DOMAIN = (import.meta.env.VITE_PLAUSIBLE_DOMAIN || '').trim();
+const GA_MEASUREMENT_ID = (import.meta.env?.VITE_GA_MEASUREMENT_ID || '').trim();
+const PLAUSIBLE_DOMAIN = (import.meta.env?.VITE_PLAUSIBLE_DOMAIN || '').trim();
 
 let loadedProvider: 'none' | 'ga' | 'plausible' = 'none';
 
@@ -64,6 +64,135 @@ function ensurePlausibleLoaded(): void {
   document.head.appendChild(script);
 }
 
+let vitalsCleanup: (() => void) | null = null;
+
+function dispatchWebVital(name: 'LCP' | 'CLS' | 'INP', value: number): void {
+  if (!isAnalyticsConfigured() || isPrivacySignalActive()) return;
+  const rounded = name === 'CLS' ? Math.round(value * 1000) / 1000 : Math.round(value);
+  if (GA_MEASUREMENT_ID && typeof window.gtag === 'function') {
+    window.gtag('event', name, {
+      event_category: 'Web Vitals',
+      value: rounded,
+      non_interaction: true,
+    });
+  } else if (PLAUSIBLE_DOMAIN && typeof window.plausible === 'function') {
+    window.plausible('Web Vitals', {
+      props: { metric: name, value: String(rounded) },
+    });
+  }
+}
+
+function startWebVitalsTracking(): void {
+  if (
+    vitalsCleanup ||
+    typeof window === 'undefined' ||
+    typeof PerformanceObserver === 'undefined' ||
+    !isAnalyticsConfigured() ||
+    isPrivacySignalActive()
+  ) {
+    return;
+  }
+
+  let lcpValue = 0;
+  let clsValue = 0;
+  let clsSessionValue = 0;
+  let clsSessionEntries: PerformanceEntry[] = [];
+  let maxInpDuration = 0;
+  let reported = false;
+
+  const observers: PerformanceObserver[] = [];
+
+  try {
+    const lcpObs = new PerformanceObserver((list) => {
+      const entries = list.getEntries();
+      const last = entries[entries.length - 1];
+      if (last) lcpValue = last.startTime;
+    });
+    lcpObs.observe({ type: 'largest-contentful-paint', buffered: true });
+    observers.push(lcpObs);
+  } catch {
+    // Unsupported browser
+  }
+
+  try {
+    const clsObs = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as Array<
+        PerformanceEntry & { value?: number; hadRecentInput?: boolean }
+      >) {
+        if (entry.hadRecentInput || typeof entry.value !== 'number') continue;
+        const firstEntry = clsSessionEntries[0];
+        const prevEntry = clsSessionEntries[clsSessionEntries.length - 1];
+        if (
+          clsSessionValue > 0 &&
+          prevEntry &&
+          firstEntry &&
+          entry.startTime - prevEntry.startTime < 1000 &&
+          entry.startTime - firstEntry.startTime < 5000
+        ) {
+          clsSessionValue += entry.value;
+          clsSessionEntries.push(entry);
+        } else {
+          clsSessionValue = entry.value;
+          clsSessionEntries = [entry];
+        }
+        if (clsSessionValue > clsValue) {
+          clsValue = clsSessionValue;
+        }
+      }
+    });
+    clsObs.observe({ type: 'layout-shift', buffered: true });
+    observers.push(clsObs);
+  } catch {
+    // Unsupported browser
+  }
+
+  try {
+    const inpObs = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as Array<
+        PerformanceEntry & { interactionId?: number }
+      >) {
+        if (entry.interactionId && entry.duration > maxInpDuration) {
+          maxInpDuration = entry.duration;
+        }
+      }
+    });
+    inpObs.observe({
+      type: 'event',
+      buffered: true,
+      durationThreshold: 40,
+    } as PerformanceObserverInit);
+    observers.push(inpObs);
+  } catch {
+    // Unsupported browser
+  }
+
+  const flushVitals = () => {
+    if (reported) return;
+    reported = true;
+    if (lcpValue > 0) dispatchWebVital('LCP', lcpValue);
+    if (clsValue > 0) dispatchWebVital('CLS', clsValue);
+    if (maxInpDuration > 0) dispatchWebVital('INP', maxInpDuration);
+  };
+
+  const handleVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') {
+      flushVitals();
+    }
+  };
+
+  document.addEventListener('visibilitychange', handleVisibilityChange, { passive: true });
+  window.addEventListener('pagehide', flushVitals, { passive: true });
+
+  vitalsCleanup = () => {
+    for (const obs of observers) {
+      obs.disconnect();
+    }
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    window.removeEventListener('pagehide', flushVitals);
+    vitalsCleanup = null;
+  };
+}
+
 export function initializeAnalyticsWithConsent(analyticsAllowed: boolean): void {
   if (typeof window === 'undefined') return;
   if (!analyticsAllowed || isPrivacySignalActive()) {
@@ -75,9 +204,11 @@ export function initializeAnalyticsWithConsent(analyticsAllowed: boolean): void 
   } else if (PLAUSIBLE_DOMAIN) {
     ensurePlausibleLoaded();
   }
+  startWebVitalsTracking();
 }
 
 export function teardownAnalytics(): void {
+  vitalsCleanup?.();
   if (typeof document === 'undefined') return;
   document.getElementById('consent-ga-script')?.remove();
   document.getElementById('consent-plausible-script')?.remove();

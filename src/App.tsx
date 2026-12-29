@@ -31,6 +31,12 @@ import {
   subscribeConsent,
 } from './lib/consent';
 import { FEATURE_PATHS, updateFeatureSeo } from './lib/seo';
+import {
+  getResolvedFeatureView,
+  loadFeatureView,
+  readFeatureFromLocation,
+  type SubrouteFeatureId,
+} from './lib/routeViews';
 import { scheduleBackgroundPrewarm } from './lib/assetPreloader';
 import { triggerGlassRipple } from './lib/glassEffects';
 import { soundEffects } from './lib/soundEffects';
@@ -147,61 +153,17 @@ class LazyErrorBoundary extends Component<
 }
 
 // Code-split secondary views, modals, and assistant so initial overview payload loads swiftly
-const AchievementsView = lazyWithRetry(() =>
-  import('./components/views/AchievementsView').then((m) => ({
-    default: m.AchievementsView,
-  }))
-);
-const SkillsView = lazyWithRetry(() =>
-  import('./components/views/SkillsView').then((m) => ({
-    default: m.SkillsView,
-  }))
-);
-const CertificationsView = lazyWithRetry(() =>
-  import('./components/views/CertificationsView').then((m) => ({
-    default: m.CertificationsView,
-  }))
-);
-const EducationView = lazyWithRetry(() =>
-  import('./components/views/EducationView').then((m) => ({
-    default: m.EducationView,
-  }))
-);
-const ProjectsView = lazyWithRetry(() =>
-  import('./components/views/ProjectsView').then((m) => ({
-    default: m.ProjectsView,
-  }))
-);
-const ResumeView = lazyWithRetry(() =>
-  import('./components/views/ResumeView').then((m) => ({
-    default: m.ResumeView,
-  }))
-);
-const PortfolioPdfView = lazyWithRetry(() =>
-  import('./components/views/PortfolioPdfView').then((m) => ({
-    default: m.PortfolioPdfView,
-  }))
-);
-const ContactView = lazyWithRetry(() =>
-  import('./components/views/ContactView').then((m) => ({
-    default: m.ContactView,
-  }))
-);
-const PrivacyPolicyView = lazyWithRetry(() =>
-  import('./components/views/PrivacyPolicyView').then((m) => ({
-    default: m.PrivacyPolicyView,
-  }))
-);
-const TermsView = lazyWithRetry(() =>
-  import('./components/views/TermsView').then((m) => ({
-    default: m.TermsView,
-  }))
-);
-const NotFoundView = lazyWithRetry(() =>
-  import('./components/views/NotFoundView').then((m) => ({
-    default: m.NotFoundView,
-  }))
-);
+const AchievementsView = lazyWithRetry(() => loadFeatureView('achievements'));
+const SkillsView = lazyWithRetry(() => loadFeatureView('skills'));
+const CertificationsView = lazyWithRetry(() => loadFeatureView('certifications'));
+const EducationView = lazyWithRetry(() => loadFeatureView('education'));
+const ProjectsView = lazyWithRetry(() => loadFeatureView('projects'));
+const ResumeView = lazyWithRetry(() => loadFeatureView('resume'));
+const PortfolioPdfView = lazyWithRetry(() => loadFeatureView('portfolioPdf'));
+const ContactView = lazyWithRetry(() => loadFeatureView('contact'));
+const PrivacyPolicyView = lazyWithRetry(() => loadFeatureView('privacy'));
+const TermsView = lazyWithRetry(() => loadFeatureView('terms'));
+const NotFoundView = lazyWithRetry(() => loadFeatureView('notFound'));
 const ProjectLightbox = lazyWithRetry(() =>
   import('./components/ProjectLightbox').then((m) => ({
     default: m.ProjectLightbox,
@@ -218,42 +180,11 @@ const PortfolioChatbot = lazyWithRetry(() =>
   }))
 );
 
-const ROUTE_SEGMENTS: Record<string, FeatureId> = {
-  '': 'overview',
-  overview: 'overview',
-  achievements: 'achievements',
-  skills: 'skills',
-  certifications: 'certifications',
-  education: 'education',
-  projects: 'projects',
-  resume: 'resume',
-  'portfolio-deck': 'portfolioPdf',
-  portfoliopdf: 'portfolioPdf',
-  portfolio: 'portfolioPdf',
-  contact: 'contact',
-  privacy: 'privacy',
-  'privacy-policy': 'privacy',
-  terms: 'terms',
-  'terms-and-conditions': 'terms',
-};
-
-function readFeatureFromLocation(): FeatureId {
-  if (typeof window === 'undefined') return 'overview';
-
-  const rawHash = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase();
-  if (rawHash) {
-    return ROUTE_SEGMENTS[rawHash] ?? 'notFound';
-  }
-
-  const normalizedPath = window.location.pathname
-    .replace(/^\/+|\/+$/g, '')
-    .toLowerCase();
-
-  if (!normalizedPath || normalizedPath === 'index.html') {
-    return 'overview';
-  }
-
-  return ROUTE_SEGMENTS[normalizedPath] ?? 'notFound';
+function getViewComponent(
+  feature: SubrouteFeatureId,
+  lazyFallback: ComponentType<any>
+): ComponentType<any> {
+  return getResolvedFeatureView(feature) ?? lazyFallback;
 }
 
 function isDirectSubrouteOrNotFound(): boolean {
@@ -269,14 +200,28 @@ export default function App() {
   const [activeFeature, setActiveFeature] = useState<FeatureId>(initialFeature);
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
   const [aboutCardOpen, setAboutCardOpen] = useState(false);
+  const [chatbotReady, setChatbotReady] = useState(false);
   const [consentPrefs, setConsentPrefs] = useState<ConsentPreferences | null>(
     () => readConsent()
   );
 
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
   const previousFeatureRef = useRef<FeatureId>('overview');
   const showIntroRef = useRef(showIntro);
   showIntroRef.current = showIntro;
+
+  const handleSkipToMainContent = useCallback(() => {
+    const target = mainRef.current;
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: 'auto', block: 'start' });
+  }, []);
+
+  const handleCloseSelectedItem = useCallback(() => {
+    soundEffects.playModalClose();
+    setSelectedItem(null);
+  }, []);
 
   const handleIntroComplete = useCallback(() => {
     const targetFeature = readFeatureFromLocation();
@@ -311,6 +256,31 @@ export default function App() {
       window.clearTimeout(outerFailSafe);
     };
   }, [showIntro, handleIntroComplete]);
+
+  // Defer mounting non-critical PortfolioChatbot widget until post-paint idle so it never blocks LCP/TBT
+  useEffect(() => {
+    if (showIntro || chatbotReady) return;
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setChatbotReady(true);
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(activate, { timeout: 600 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(id);
+      };
+    }
+    const timer = window.setTimeout(activate, 350);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [showIntro, chatbotReady]);
 
   // Support browser back/forward navigation cleanly across pathname and legacy hashes
   useEffect(() => {
@@ -352,7 +322,7 @@ export default function App() {
 
   // Lightweight delegated touch feedback & scroll-pause guard for mobile/pen taps (never runs for mouse)
   useEffect(() => {
-    const coarseOrMobile =
+    const isCoarseOrMobile = () =>
       typeof window !== 'undefined' &&
       (window.matchMedia('(hover: none), (pointer: coarse)').matches ||
         window.innerWidth < 1024);
@@ -369,12 +339,15 @@ export default function App() {
     let touchScrollClassTimer = 0;
 
     const setScrollPauseClass = (active: boolean) => {
-      if (!coarseOrMobile) return;
+      if (active && !isCoarseOrMobile()) return;
       document.documentElement.classList.toggle('is-touch-scrolling', active);
     };
 
     const handleMobileScrollActivity = () => {
-      if (!coarseOrMobile) return;
+      if (!isCoarseOrMobile()) {
+        setScrollPauseClass(false);
+        return;
+      }
       setScrollPauseClass(true);
       if (touchScrollClassTimer) {
         window.clearTimeout(touchScrollClassTimer);
@@ -399,7 +372,7 @@ export default function App() {
 
       el.setAttribute('data-glass-touch', 'true');
 
-      if (coarseOrMobile) {
+      if (isCoarseOrMobile()) {
         return;
       }
 
@@ -778,6 +751,14 @@ export default function App() {
           aria-hidden={showIntro ? true : undefined}
           inert={showIntro ? true : undefined}
         >
+          <button
+            type="button"
+            onClick={handleSkipToMainContent}
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-xl focus:border focus:border-white/70 focus:bg-[#C8FF00] focus:px-4 focus:py-2.5 focus:font-kalam focus:text-sm focus:font-bold focus:text-[#081C1D] focus:shadow-[0_12px_30px_rgba(8,28,29,0.75)] focus:outline-none focus:ring-2 focus:ring-[#EC4186]"
+          >
+            Skip to main content
+          </button>
+
           <Header
             activeFeature={activeFeature}
             onSelectFeature={navigateToFeature}
@@ -785,59 +766,92 @@ export default function App() {
             onOpenAboutCard={openAboutCard}
           />
 
-          <main className="relative z-10 flex min-w-0 flex-1 flex-col overflow-x-clip">
+          <main
+            id="main-content"
+            ref={mainRef}
+            tabIndex={-1}
+            className="relative z-10 flex min-w-0 flex-1 flex-col overflow-x-clip outline-none"
+          >
             <CinematicTransition
               routeKey={activeFeature}
               introActive={showIntro}
               className="flex flex-1 flex-col"
             >
               <LazyErrorBoundary resetKey={activeFeature}>
-                <Suspense fallback={<div className="flex-1" aria-hidden="true" />}>
+                <Suspense
+                  fallback={
+                    <div
+                      className={activeFeature === 'overview' ? 'flex-1' : 'min-h-[100dvh] w-full flex-1'}
+                      aria-hidden="true"
+                    />
+                  }
+                >
                   {activeFeature === 'overview' && (
                     <OverviewView onNavigateFeature={navigateToFeature} />
                   )}
 
-                  {activeFeature === 'achievements' && (
-                    <AchievementsView
-                      achievements={achievementsList}
-                      onSelectItem={(item) => {
-                        soundEffects.playModalOpen();
-                        setSelectedItem(item);
-                      }}
-                    />
-                  )}
+                  {activeFeature === 'achievements' && (() => {
+                    const ActiveAchievements = getViewComponent('achievements', AchievementsView);
+                    return (
+                      <ActiveAchievements
+                        achievements={achievementsList}
+                        onSelectItem={(item: PortfolioItem) => {
+                          soundEffects.playModalOpen();
+                          setSelectedItem(item);
+                        }}
+                      />
+                    );
+                  })()}
 
-                  {activeFeature === 'skills' && <SkillsView />}
+                  {activeFeature === 'skills' && (() => {
+                    const ActiveSkills = getViewComponent('skills', SkillsView);
+                    return <ActiveSkills />;
+                  })()}
 
-                  {activeFeature === 'certifications' && <CertificationsView />}
+                  {activeFeature === 'certifications' && (() => {
+                    const ActiveCertifications = getViewComponent('certifications', CertificationsView);
+                    return <ActiveCertifications />;
+                  })()}
 
-                  {activeFeature === 'education' && <EducationView />}
+                  {activeFeature === 'education' && (() => {
+                    const ActiveEducation = getViewComponent('education', EducationView);
+                    return <ActiveEducation />;
+                  })()}
 
-                  {activeFeature === 'projects' && (
-                    <ProjectsView onNavigateFeature={navigateToFeature} />
-                  )}
+                  {activeFeature === 'projects' && (() => {
+                    const ActiveProjects = getViewComponent('projects', ProjectsView);
+                    return <ActiveProjects onNavigateFeature={navigateToFeature} />;
+                  })()}
 
-                  {activeFeature === 'resume' && (
-                    <ResumeView onNavigateFeature={navigateToFeature} />
-                  )}
+                  {activeFeature === 'resume' && (() => {
+                    const ActiveResume = getViewComponent('resume', ResumeView);
+                    return <ActiveResume onNavigateFeature={navigateToFeature} />;
+                  })()}
 
-                  {activeFeature === 'portfolioPdf' && (
-                    <PortfolioPdfView onReturnPreviousView={returnToPreviousView} />
-                  )}
+                  {activeFeature === 'portfolioPdf' && (() => {
+                    const ActivePortfolioPdf = getViewComponent('portfolioPdf', PortfolioPdfView);
+                    return <ActivePortfolioPdf onReturnPreviousView={returnToPreviousView} />;
+                  })()}
 
-                  {activeFeature === 'contact' && <ContactView />}
+                  {activeFeature === 'contact' && (() => {
+                    const ActiveContact = getViewComponent('contact', ContactView);
+                    return <ActiveContact />;
+                  })()}
 
-                  {activeFeature === 'privacy' && (
-                    <PrivacyPolicyView onNavigateFeature={navigateToFeature} />
-                  )}
+                  {activeFeature === 'privacy' && (() => {
+                    const ActivePrivacy = getViewComponent('privacy', PrivacyPolicyView);
+                    return <ActivePrivacy onNavigateFeature={navigateToFeature} />;
+                  })()}
 
-                  {activeFeature === 'terms' && (
-                    <TermsView onNavigateFeature={navigateToFeature} />
-                  )}
+                  {activeFeature === 'terms' && (() => {
+                    const ActiveTerms = getViewComponent('terms', TermsView);
+                    return <ActiveTerms onNavigateFeature={navigateToFeature} />;
+                  })()}
 
-                  {activeFeature === 'notFound' && (
-                    <NotFoundView onNavigateFeature={navigateToFeature} />
-                  )}
+                  {activeFeature === 'notFound' && (() => {
+                    const ActiveNotFound = getViewComponent('notFound', NotFoundView);
+                    return <ActiveNotFound onNavigateFeature={navigateToFeature} />;
+                  })()}
                 </Suspense>
               </LazyErrorBoundary>
             </CinematicTransition>
@@ -853,10 +867,7 @@ export default function App() {
           <Suspense fallback={null}>
             <ProjectLightbox
               item={selectedItem}
-              onClose={() => {
-                soundEffects.playModalClose();
-                setSelectedItem(null);
-              }}
+              onClose={handleCloseSelectedItem}
             />
 
             {aboutCardOpen && (
@@ -868,7 +879,7 @@ export default function App() {
           </Suspense>
         </LazyErrorBoundary>
 
-        {!showIntro && (
+        {!showIntro && chatbotReady && (
           <LazyErrorBoundary silentFallback>
             <Suspense fallback={null}>
               <PortfolioChatbot />

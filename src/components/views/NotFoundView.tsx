@@ -11,7 +11,7 @@ export function NotFoundView({ onNavigateFeature }: NotFoundViewProps) {
   return (
     <section className="mx-auto flex w-full max-w-[96%] flex-1 flex-col justify-center overflow-x-clip px-3 py-8 sm:max-w-[94%] sm:px-5 lg:max-w-[90%] lg:px-6 xl:max-w-[min(88%,1520px)]">
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
       >

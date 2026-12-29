@@ -76,7 +76,11 @@ const ChatLauncher = memo(function ChatLauncher({
       data-sfx="custom"
       onClick={onToggle}
       aria-expanded={isOpen}
-      aria-label={isOpen ? 'Close Sabari’s Luna' : 'Open Sabari’s Luna'}
+      aria-label={
+        isOpen
+          ? 'Sabari’s Luna FAQ & Ask Luna — Close chat'
+          : 'Sabari’s Luna FAQ & Ask Luna — Open chat'
+      }
       data-tooltip="Sabari’s Luna"
       data-tooltip-pos="top-end"
       className="touch-press fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] select-none rounded-full transition-transform duration-200 hover:scale-[1.02] sm:bottom-6 sm:right-6 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
@@ -89,8 +93,9 @@ const ChatLauncher = memo(function ChatLauncher({
           <span className="block truncate text-[15px] font-bold leading-tight text-[#C8FF00] sm:text-[17px]">
             Sabari’s Luna
           </span>
+          {' '}
           <span className="block truncate text-xs italic leading-tight text-[#FFFFFF]/88 sm:text-[13px]">
-            FAQ &amp; Ask Luna🌜
+            FAQ &amp; Ask Luna<span aria-hidden="true">🌜</span>
           </span>
         </span>
       </span>
@@ -155,6 +160,16 @@ const ChatMessageBubble = memo(function ChatMessageBubble({
   onRegenerate: (msgId: string) => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const handleCopy = (e: ReactMouseEvent<HTMLButtonElement>) => {
     const buttonEl = e.currentTarget;
@@ -164,7 +179,13 @@ const ChatMessageBubble = memo(function ChatMessageBubble({
     soundEffects.playCopy();
     triggerCrystalBurst(buttonEl, 'sparkle');
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopied(false);
+    }, 1600);
     void navigator.clipboard.writeText(msg.content).catch(() => {
       // Clipboard write unavailable in restricted browser context
     });
@@ -582,12 +603,22 @@ export function PortfolioChatbot() {
   }, []);
 
   const handleClose = useCallback((burstOrigin?: Element | null) => {
+    const shouldRestoreFocus = Boolean(
+      chatboxRef.current &&
+        document.activeElement instanceof Node &&
+        chatboxRef.current.contains(document.activeElement)
+    );
     soundEffects.playModalClose();
     const origin = burstOrigin ?? closeButtonRef.current;
     if (origin) {
       triggerCrystalBurst(origin, 'dissolve');
     }
     setIsOpen(false);
+    if (shouldRestoreFocus) {
+      window.requestAnimationFrame(() => {
+        launcherRef.current?.focus();
+      });
+    }
   }, []);
 
   // Auto-close chatbox on outside click or Escape key
@@ -609,6 +640,7 @@ export function PortfolioChatbot() {
     const handleEscapeKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (document.querySelector('[role="dialog"]')) return;
+        e.preventDefault();
         handleClose(closeButtonRef.current);
       }
     };

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   INITIAL_PORTFOLIO_ITEMS,
@@ -121,6 +122,8 @@ export function AboutMeHighlightModal({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -135,47 +138,81 @@ export function AboutMeHighlightModal({
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
 
+    const rootEl = document.getElementById('root');
+    if (rootEl) {
+      rootEl.setAttribute('aria-hidden', 'true');
+      rootEl.inert = true;
+    }
+    window.dispatchEvent(
+      new CustomEvent('portfolio:overlay-blur', {
+        detail: { id: 'about-highlight', active: true },
+      })
+    );
+
     const focusTimer = window.requestAnimationFrame(() => {
       closeButtonRef.current?.focus();
     });
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         triggerCrystalBurst(closeButtonRef.current, 'dissolve');
-        onClose();
+        onCloseRef.current();
         return;
       }
 
       if (e.key === 'Tab' && dialogRef.current) {
         const focusables = Array.from(
           dialogRef.current.querySelectorAll<HTMLElement>(
-            'button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])'
+            'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
           )
-        );
-        if (focusables.length === 0) return;
+        ).filter((el) => el.offsetParent !== null || el === closeButtonRef.current);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        if (e.shiftKey) {
+          if (
+            document.activeElement === first ||
+            !dialogRef.current.contains(document.activeElement)
+          ) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (
+          document.activeElement === last ||
+          !dialogRef.current.contains(document.activeElement)
+        ) {
           e.preventDefault();
           first.focus();
         }
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, true);
     return () => {
       window.cancelAnimationFrame(focusTimer);
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keydown', handleKeyDown, true);
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
+      if (rootEl) {
+        rootEl.removeAttribute('aria-hidden');
+        rootEl.inert = false;
+      }
+      window.dispatchEvent(
+        new CustomEvent('portfolio:overlay-blur', {
+          detail: { id: 'about-highlight', active: false },
+        })
+      );
       previousFocusRef.current?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -334,6 +371,7 @@ export function AboutMeHighlightModal({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

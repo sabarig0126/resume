@@ -36,7 +36,7 @@ export function SkillsView() {
           {TECHNICAL_SKILLS.map((group, idx) => (
             <motion.div
               key={group.category}
-              initial={{ opacity: 0, y: 6 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 duration: 0.09,
@@ -84,7 +84,7 @@ export function SkillsView() {
           </span>
         </div>
         <motion.div
-          initial={{ opacity: 0, y: 6 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{
             duration: 0.08,
@@ -117,9 +117,8 @@ export function SkillsView() {
 
       <div className="below-fold-defer mt-8 grid grid-cols-1 gap-5 border-t border-white/25 pt-7 sm:mt-10 sm:gap-8 sm:pt-9 md:grid-cols-2">
         <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.02, margin: '140px 0px' }}
+          initial={false}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
           className="h-full"
         >
@@ -145,9 +144,8 @@ export function SkillsView() {
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.02, margin: '140px 0px' }}
+          initial={false}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.09, delay: 0.02, ease: [0.16, 1, 0.3, 1] }}
           className="h-full"
         >

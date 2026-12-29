@@ -18,8 +18,11 @@ import {
   PPTX_MIME_TYPE,
   stagePptxDownloadBuffer,
 } from './server/pptxDownloadService.ts';
+import { injectSeoIntoHtml, resolveRouteFeature } from './src/lib/seo.ts';
+import type { FeatureId } from './src/types/portfolio.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
+const SITEMAP_LASTMOD = '2026-12-28';
 
 const SITEMAP_ROUTES = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
@@ -86,6 +89,33 @@ function resolveCanonicalBaseUrl(req: express.Request): string {
   return `${proto}://${host}`;
 }
 
+function resolveVerificationToken(): string {
+  return (
+    process.env.GOOGLE_SITE_VERIFICATION ||
+    process.env.VITE_GOOGLE_SITE_VERIFICATION ||
+    ''
+  )
+    .replace(/[\r\n]/g, '')
+    .trim();
+}
+
+function isHtmlPageRequest(req: express.Request): boolean {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return false;
+  if (
+    req.path.startsWith('/api/') ||
+    req.path.startsWith('/assets/') ||
+    req.path.startsWith('/src/') ||
+    req.path.startsWith('/@') ||
+    req.path.startsWith('/node_modules/')
+  ) {
+    return false;
+  }
+  const ext = path.extname(req.path);
+  if (ext && ext.toLowerCase() !== '.html') return false;
+  const accept = String(req.headers.accept ?? '*/*');
+  return accept.includes('text/html') || accept.includes('*/*');
+}
+
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
@@ -113,12 +143,50 @@ async function startServer() {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+    res.setHeader('X-DNS-Prefetch-Control', 'on');
 
-    if (isProduction && (req.secure || forwardedProto === 'https')) {
-      res.setHeader(
-        'Strict-Transport-Security',
-        'max-age=31536000; includeSubDomains; preload'
-      );
+    const isHttps = Boolean(req.secure || forwardedProto?.toLowerCase() === 'https');
+    if (isProduction) {
+      const cspDirectives = [
+        "default-src 'self'",
+        "base-uri 'self'",
+        "object-src 'none'",
+        "script-src 'self' https://www.googletagmanager.com https://plausible.io",
+        "worker-src 'self' blob:",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' data: https://fonts.gstatic.com",
+        "img-src 'self' data: blob: https:",
+        "connect-src 'self' https://api.web3forms.com https://*.google-analytics.com https://*.analytics.google.com https://plausible.io",
+        "form-action 'self' https://api.web3forms.com",
+        ...(isHttps ? ['upgrade-insecure-requests'] : []),
+      ];
+      res.setHeader('Content-Security-Policy', cspDirectives.join('; '));
+
+      if (isHttps) {
+        res.setHeader(
+          'Strict-Transport-Security',
+          'max-age=31536000; includeSubDomains; preload'
+        );
+      }
+    }
+
+    // Normalize trailing slashes on non-root HTML routes to prevent duplicate indexable URLs
+    if (
+      (req.method === 'GET' || req.method === 'HEAD') &&
+      req.path.length > 1 &&
+      req.path.endsWith('/') &&
+      !req.path.startsWith('/api/') &&
+      !req.path.startsWith('/assets/') &&
+      !/\.[a-z0-9]+$/i.test(req.path)
+    ) {
+      const cleanedSegment = req.path.replace(/^\/+|\/+$/g, '');
+      const normalizedTarget = cleanedSegment ? `/${cleanedSegment}` : '/';
+      const queryIndex = req.originalUrl.indexOf('?');
+      const querySuffix = queryIndex !== -1 ? req.originalUrl.slice(queryIndex) : '';
+      res.redirect(301, `${normalizedTarget}${querySuffix}`);
+      return;
     }
 
     next();
@@ -195,7 +263,7 @@ async function startServer() {
       : '/sitemap.xml';
     res.type('text/plain; charset=utf-8');
     res.send(
-      `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${sitemapUrl}\n`
+      `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /404\n\nSitemap: ${sitemapUrl}\n`
     );
   });
 
@@ -203,13 +271,26 @@ async function startServer() {
     const baseUrl = resolveCanonicalBaseUrl(req);
     const urlEntries = SITEMAP_ROUTES.map(
       (entry) =>
-        `  <url>\n    <loc>${escapeXml(`${baseUrl}${entry.path}`)}</loc>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`
+        `  <url>\n    <loc>${escapeXml(`${baseUrl}${entry.path}`)}</loc>\n    <lastmod>${SITEMAP_LASTMOD}</lastmod>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`
     ).join('\n');
 
     res.type('application/xml; charset=utf-8');
     res.send(
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries}\n</urlset>\n`
     );
+  });
+
+  app.get('/site.webmanifest', (_req, res, next) => {
+    const manifestPath = isProduction
+      ? path.resolve(import.meta.dirname, 'dist', 'site.webmanifest')
+      : path.resolve(import.meta.dirname, 'public', 'site.webmanifest');
+    if (!fs.existsSync(manifestPath)) {
+      next();
+      return;
+    }
+    res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.sendFile(manifestPath);
   });
 
   app.get('/api/health', (_req, res) => {
@@ -455,12 +536,127 @@ async function startServer() {
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
+    const devIndexHtmlPath = path.resolve(import.meta.dirname, 'index.html');
+    app.use(async (req, res, next) => {
+      if (!isHtmlPageRequest(req)) {
+        next();
+        return;
+      }
+      try {
+        const rawTemplate = fs.readFileSync(devIndexHtmlPath, 'utf8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawTemplate);
+        const seoHtml = injectSeoIntoHtml(
+          transformed,
+          req.path,
+          resolveCanonicalBaseUrl(req),
+          resolveVerificationToken()
+        );
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+        if (req.method === 'HEAD') {
+          res.status(200).end();
+          return;
+        }
+        res.status(200).send(seoHtml);
+      } catch (err) {
+        if (err instanceof Error) {
+          vite.ssrFixStacktrace(err);
+        }
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(import.meta.dirname, 'dist');
     const indexHtmlPath = path.join(distDir, 'index.html');
     const gzipStaticCache = new Map<string, { mtimeMs: number; buf: Buffer; mime: string }>();
     const MAX_GZIP_CACHE_ENTRIES = 64;
+    const manifestPath = path.join(distDir, '.vite', 'manifest.json');
+    let cachedIndexHtml: { mtimeMs: number; content: string } | null = null;
+    interface ViteManifestEntry {
+      file?: string;
+      imports?: string[];
+    }
+    let cachedManifest: { mtimeMs: number; data: Record<string, ViteManifestEntry> } | null = null;
+
+    const FEATURE_MANIFEST_ENTRY: Partial<Record<FeatureId, string>> = {
+      achievements: 'src/components/views/AchievementsView.tsx',
+      skills: 'src/components/views/SkillsView.tsx',
+      certifications: 'src/components/views/CertificationsView.tsx',
+      education: 'src/components/views/EducationView.tsx',
+      projects: 'src/components/views/ProjectsView.tsx',
+      resume: 'src/components/views/ResumeView.tsx',
+      portfolioPdf: 'src/components/views/PortfolioPdfView.tsx',
+      contact: 'src/components/views/ContactView.tsx',
+      privacy: 'src/components/views/PrivacyPolicyView.tsx',
+      terms: 'src/components/views/TermsView.tsx',
+      notFound: 'src/components/views/NotFoundView.tsx',
+    };
+
+    const readProductionManifest = (): Record<string, ViteManifestEntry> | null => {
+      try {
+        const stat = fs.statSync(manifestPath);
+        if (!stat.isFile()) return null;
+        if (!cachedManifest || cachedManifest.mtimeMs !== stat.mtimeMs) {
+          cachedManifest = {
+            mtimeMs: stat.mtimeMs,
+            data: JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Record<
+              string,
+              ViteManifestEntry
+            >,
+          };
+        }
+        return cachedManifest.data;
+      } catch {
+        return null;
+      }
+    };
+
+    const buildRoutePreloadTags = (pathname: string): string => {
+      const feature = resolveRouteFeature(pathname);
+      const tags: string[] = [];
+
+      if (feature === 'overview') {
+        tags.push('    <link rel="preload" as="image" type="image/webp" href="/assets/portal-logo.webp" fetchpriority="high" />');
+      } else if (feature === 'certifications') {
+        tags.push('    <link rel="preload" as="image" type="image/avif" href="/assets/organizations/infosys-springboard.avif" fetchpriority="high" />');
+      }
+
+      const entryKey = FEATURE_MANIFEST_ENTRY[feature];
+      if (!entryKey) {
+        return tags.join('\n');
+      }
+      const manifest = readProductionManifest();
+      if (!manifest) {
+        return tags.join('\n');
+      }
+
+      const files = new Set<string>();
+      const visited = new Set<string>();
+      const collect = (key: string) => {
+        if (visited.has(key)) return;
+        visited.add(key);
+        const node = manifest[key];
+        if (!node) return;
+        if (node.file && /^assets\/[A-Za-z0-9_./-]+\.js$/i.test(node.file)) {
+          files.add(node.file);
+        }
+        if (Array.isArray(node.imports)) {
+          for (const imp of node.imports) {
+            collect(imp);
+          }
+        }
+      };
+      collect(entryKey);
+
+      for (const file of files) {
+        tags.push(`    <link rel="modulepreload" crossorigin href="/${file}" />`);
+      }
+      return tags.join('\n');
+    };
+
     const COMPRESSIBLE_EXT_MIME: Record<string, string> = {
       '.html': 'text/html; charset=utf-8',
       '.js': 'application/javascript; charset=utf-8',
@@ -468,8 +664,25 @@ async function startServer() {
       '.css': 'text/css; charset=utf-8',
       '.svg': 'image/svg+xml',
       '.json': 'application/json; charset=utf-8',
+      '.webmanifest': 'application/manifest+json; charset=utf-8',
       '.xml': 'application/xml; charset=utf-8',
       '.txt': 'text/plain; charset=utf-8',
+    };
+
+    const readProductionBaseHtml = (): string | null => {
+      try {
+        const stat = fs.statSync(indexHtmlPath);
+        if (!stat.isFile()) return null;
+        if (!cachedIndexHtml || cachedIndexHtml.mtimeMs !== stat.mtimeMs) {
+          cachedIndexHtml = {
+            mtimeMs: stat.mtimeMs,
+            content: fs.readFileSync(indexHtmlPath, 'utf8'),
+          };
+        }
+        return cachedIndexHtml.content;
+      } catch {
+        return null;
+      }
     };
 
     const setStaticCacheHeader = (res: express.Response, filePath: string) => {
@@ -482,7 +695,7 @@ async function startServer() {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         return;
       }
-      if (/\.(avif|webp|png|jpe?g|svg|ico|pdf)$/i.test(normalized)) {
+      if (/\.(avif|webp|png|jpe?g|svg|ico|pdf|webmanifest)$/i.test(normalized)) {
         res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
       }
     };
@@ -537,11 +750,16 @@ async function startServer() {
     };
 
     app.use((req, res, next) => {
-      if (req.method !== 'GET' || req.path.startsWith('/api/')) {
+      if (
+        req.method !== 'GET' ||
+        req.path.startsWith('/api/') ||
+        req.path === '/' ||
+        req.path === '/index.html'
+      ) {
         next();
         return;
       }
-      const relativeReqPath = req.path === '/' ? 'index.html' : req.path.replace(/^\/+/, '');
+      const relativeReqPath = req.path.replace(/^\/+/, '');
       const candidate = path.join(distDir, relativeReqPath);
       if (sendGzippedFile(req, res, candidate)) return;
       next();
@@ -549,20 +767,36 @@ async function startServer() {
 
     app.use(
       express.static(distDir, {
+        index: false,
         etag: true,
         lastModified: true,
         setHeaders: setStaticCacheHeader,
       })
     );
     app.use((req, res, next) => {
-      if (req.method !== 'GET' || req.path.startsWith('/api/')) {
+      if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api/')) {
         next();
         return;
       }
-      if (fs.existsSync(indexHtmlPath)) {
-        if (sendGzippedFile(req, res, indexHtmlPath)) return;
+      const baseHtml = readProductionBaseHtml();
+      if (baseHtml) {
+        let seoHtml = injectSeoIntoHtml(
+          baseHtml,
+          req.path,
+          resolveCanonicalBaseUrl(req),
+          resolveVerificationToken()
+        );
+        const preloadTags = buildRoutePreloadTags(req.path);
+        if (preloadTags) {
+          seoHtml = seoHtml.replace('</head>', `${preloadTags}\n  </head>`);
+        }
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-        res.sendFile(indexHtmlPath);
+        if (req.method === 'HEAD') {
+          res.status(200).end();
+          return;
+        }
+        res.status(200).send(seoHtml);
       } else {
         res.status(404).send('Build output not found. Run npm run build first.');
       }

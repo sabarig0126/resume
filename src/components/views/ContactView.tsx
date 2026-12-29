@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Calendar, Loader2 } from 'lucide-react';
 import {
@@ -51,6 +52,7 @@ export function ContactView() {
   const [companyName, setCompanyName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [botcheck, setBotcheck] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FormFieldErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<SubmitStatusState>({
@@ -82,12 +84,24 @@ export function ContactView() {
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
 
+    const rootEl = document.getElementById('root');
+    if (rootEl) {
+      rootEl.setAttribute('aria-hidden', 'true');
+      rootEl.inert = true;
+    }
+    window.dispatchEvent(
+      new CustomEvent('portfolio:overlay-blur', {
+        detail: { source: 'contact-message-modal', active: true },
+      })
+    );
+
     const focusTimer = window.requestAnimationFrame(() => {
       companyInputRef.current?.focus();
     });
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         if (!submittingRef.current) {
           setIsMessageModalOpen(false);
         }
@@ -97,28 +111,48 @@ export function ContactView() {
       if (e.key === 'Tab' && modalRef.current) {
         const focusables = Array.from(
           modalRef.current.querySelectorAll<HTMLElement>(
-            'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])'
+            'button:not(:disabled):not([tabindex="-1"]), input:not(:disabled):not([tabindex="-1"]), textarea:not(:disabled):not([tabindex="-1"]), [href]:not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])'
           )
-        );
-        if (focusables.length === 0) return;
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        if (e.shiftKey) {
+          if (
+            document.activeElement === first ||
+            !modalRef.current.contains(document.activeElement)
+          ) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (
+          document.activeElement === last ||
+          !modalRef.current.contains(document.activeElement)
+        ) {
           e.preventDefault();
           first.focus();
         }
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, true);
     return () => {
       window.cancelAnimationFrame(focusTimer);
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keydown', handleKeyDown, true);
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
+      if (rootEl) {
+        rootEl.removeAttribute('aria-hidden');
+        rootEl.inert = false;
+      }
+      window.dispatchEvent(
+        new CustomEvent('portfolio:overlay-blur', {
+          detail: { source: 'contact-message-modal', active: false },
+        })
+      );
       previousFocusRef.current?.focus?.();
     };
   }, [isMessageModalOpen]);
@@ -169,6 +203,18 @@ export function ContactView() {
   const handleSubmitMessage = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (submittingRef.current || isSubmitting) return;
+
+    if (botcheck) {
+      setCompanyName('');
+      setEmail('');
+      setMessage('');
+      setBotcheck(false);
+      setSubmitState({
+        status: 'success',
+        message: "Your message has been sent to Sabari! He'll get back to you soon.",
+      });
+      return;
+    }
 
     const { valid, errors } = validateFields();
     setFieldErrors(errors);
@@ -300,7 +346,7 @@ export function ContactView() {
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
         className="mt-6 flex flex-1 flex-col sm:mt-7"
@@ -568,8 +614,10 @@ export function ContactView() {
       </motion.div>
 
       {/* Message to Sabari Modal (Web3Forms) */}
-      <AnimatePresence>
-        {isMessageModalOpen && (
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {isMessageModalOpen && (
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -631,6 +679,15 @@ export function ContactView() {
                 autoComplete="off"
                 className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6"
               >
+                <input
+                  type="checkbox"
+                  name="botcheck"
+                  checked={botcheck}
+                  onChange={(e) => setBotcheck(e.target.checked)}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="sr-only"
+                />
                 <div>
                   <label
                     htmlFor="contact-company-name"
@@ -811,8 +868,10 @@ export function ContactView() {
               </form>
             </motion.div>
           </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 }

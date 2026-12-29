@@ -117,7 +117,7 @@ export function ProjectsView({
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
         className="mt-3.5 flex flex-1 flex-col gap-3.5 sm:mt-4 sm:gap-4"

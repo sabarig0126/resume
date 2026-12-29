@@ -240,6 +240,7 @@ async function main() {
     assert.ok(netSrc.includes('mountEl.replaceChildren()'), 'Projects3DNetwork should use replaceChildren()');
     assert.ok(netSrc.includes('htmlEl.style.overflow = prevHtmlOverflow'), 'Projects3DNetwork scroll lock cleanup missing');
     assert.ok(netSrc.includes('window.removeEventListener(\'wheel\', preventBackgroundScroll)'), 'Projects3DNetwork wheel listener cleanup missing');
+    assert.ok(netSrc.includes('let rafId = 0') && netSrc.includes('let timeoutId = 0'), 'Projects3DNetwork must separate rafId and timeoutId handle pools');
 
     // Strict section isolation for Resume PDF & Portfolio PPTX download studios
     const resumeSrc = fs.readFileSync(path.join(ROOT, 'src/components/views/ResumeView.tsx'), 'utf8');
@@ -264,6 +265,12 @@ async function main() {
     assert.ok(modalSrc.includes('rootEl.inert = true'), 'FloatingStudioModal must lock #root with inert');
     assert.ok(modalSrc.includes("dataset.studioOpen = 'true'"), 'FloatingStudioModal must trigger full-website blur');
     assert.ok(modalSrc.includes('unlockBackgroundWebsite'), 'FloatingStudioModal must restore background state on close');
+    assert.ok(modalSrc.includes('onCloseRef') && modalSrc.includes('}, [isOpen]);'), 'FloatingStudioModal scroll-lock effect must depend only on [isOpen]');
+
+    const headerSrc = fs.readFileSync(path.join(ROOT, 'src/components/Header.tsx'), 'utf8');
+    assert.ok(headerSrc.includes('restoreFocusOnCloseRef'), 'Header must avoid refocusing Menu button when navigating to another section');
+
+    assert.ok(portfolioSrc.includes('prefersReducedMotion') && portfolioSrc.includes('isTabHidden'), 'PortfolioPdfView must pause autoplay for reduced motion and hidden tabs');
 
     const resumePanelSrc = fs.readFileSync(path.join(ROOT, 'src/components/ResumeDownloadPanel.tsx'), 'utf8');
     assert.ok(resumePanelSrc.includes('FloatingStudioModal'), 'ResumeDownloadPanel must use shared FloatingStudioModal');
@@ -327,6 +334,77 @@ async function main() {
     assert.ok(cursorSrc.includes("pointercancel"), 'CursorGlow must handle pointercancel to avoid stuck press state');
     assert.ok(!cursorSrc.includes('NATIVE_TEXT_SELECTOR'), 'CursorGlow must not hide completely on selectable text');
     assert.ok(!/cursor-energy-ripple|rippleRefs|trailRefs/.test(cursorSrc), 'CursorGlow must not spawn detached floating rings or ghost trail nodes');
+
+    // Web App Manifest, icons, CSP-safe index.html, skip link, modals, and honeypot checks
+    const manifestPath = path.join(ROOT, 'public/site.webmanifest');
+    assert.ok(fs.existsSync(manifestPath), 'Missing public/site.webmanifest');
+    const manifestJson = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+      icons?: Array<{ src?: string }>;
+    };
+    const manifestIconSrcs = (manifestJson.icons || []).map((i) => i.src || '');
+    assert.ok(manifestIconSrcs.includes('/assets/icon-192x192.png'), 'site.webmanifest missing 192x192 icon');
+    assert.ok(manifestIconSrcs.includes('/assets/icon-512x512.png'), 'site.webmanifest missing 512x512 icon');
+    assert.ok(fs.existsSync(path.join(ROOT, 'public/assets/icon-192x192.png')), 'Missing public/assets/icon-192x192.png');
+    assert.ok(fs.existsSync(path.join(ROOT, 'public/assets/icon-512x512.png')), 'Missing public/assets/icon-512x512.png');
+
+    const indexHtmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    assert.ok(indexHtmlSrc.includes('<!-- SEO:HEAD:START -->'), 'index.html missing SEO head start marker');
+    assert.ok(indexHtmlSrc.includes('<!-- SEO:HEAD:END -->'), 'index.html missing SEO head end marker');
+    assert.ok(indexHtmlSrc.includes('/site.webmanifest'), 'index.html missing site.webmanifest link');
+    assert.doesNotMatch(indexHtmlSrc, /\son(?:load|error|click)\s*=/i, 'index.html must not contain inline event handlers for strict CSP');
+
+    assert.ok(appSrc.includes('Skip to main content'), 'App.tsx missing keyboard skip-to-content control');
+    assert.ok(appSrc.includes('id="main-content"'), 'App.tsx missing #main-content target landmark');
+
+    const lightboxSrc = fs.readFileSync(path.join(ROOT, 'src/components/ProjectLightbox.tsx'), 'utf8');
+    assert.ok(lightboxSrc.includes('createPortal') && lightboxSrc.includes('rootEl.inert = true') && lightboxSrc.includes('onCloseRef'), 'ProjectLightbox modal hardening incomplete');
+
+    const aboutModalSrc = fs.readFileSync(path.join(ROOT, 'src/components/AboutMeHighlightModal.tsx'), 'utf8');
+    assert.ok(aboutModalSrc.includes('createPortal') && aboutModalSrc.includes('rootEl.inert = true') && aboutModalSrc.includes('onCloseRef'), 'AboutMeHighlightModal hardening incomplete');
+
+    const contactViewSrc = fs.readFileSync(path.join(ROOT, 'src/components/views/ContactView.tsx'), 'utf8');
+    assert.ok(
+      contactViewSrc.includes('createPortal') &&
+        contactViewSrc.includes('rootEl.inert = true') &&
+        contactViewSrc.includes('addEventListener(\'keydown\', handleKeyDown, true)'),
+      'ContactView Message modal must portal to document.body, lock #root with inert, and trap focus in capture phase'
+    );
+
+    const certsViewSrc = fs.readFileSync(path.join(ROOT, 'src/components/views/CertificationsView.tsx'), 'utf8');
+    assert.ok(
+      certsViewSrc.includes('createPortal') &&
+        certsViewSrc.includes('rootEl.inert = true') &&
+        certsViewSrc.includes('addEventListener(\'keydown\', handleKeyDown, true)'),
+      'CertificationsView certificate lightbox must portal to document.body, lock #root with inert, and trap focus in capture phase'
+    );
+
+    assert.ok(
+      headerSrc.includes("addEventListener('keydown', handleKeyDown, true)") &&
+        headerSrc.includes('!menuDialogRef.current.contains(document.activeElement)'),
+      'Header navigation drawer must trap focus in capture phase'
+    );
+
+    assert.ok(
+      chatSrc.includes('launcherRef.current?.focus()'),
+      'PortfolioChatbot must restore focus to launcher button when closed from inside chat'
+    );
+
+    assert.ok(
+      netSrc.includes("addEventListener('webglcontextlost', handleWebglContextLost)") &&
+        netSrc.includes("removeEventListener('webglcontextlost', handleWebglContextLost)"),
+      'Projects3DNetwork must handle webglcontextlost and clean up its listener'
+    );
+
+    const seoSrc = fs.readFileSync(path.join(ROOT, 'src/lib/seo.ts'), 'utf8');
+    const projectsDataSrc = fs.readFileSync(path.join(ROOT, 'src/data/projects.ts'), 'utf8');
+    assert.ok(
+      seoSrc.includes("from '../data/projects.ts'") &&
+        seoSrc.includes("import type { FeatureId } from '../types/portfolio.ts'") &&
+        projectsDataSrc.includes("import type {\n  CertificationTrack,") &&
+        projectsDataSrc.includes("from '../types/portfolio.ts'") &&
+        projectsDataSrc.includes("from './certificates.ts'"),
+      'Server-imported TS files must use explicit .ts extensions and import type for Node v22 npm start compatibility'
+    );
   });
 
   // 3. Server helper unit tests
@@ -391,28 +469,77 @@ async function main() {
     '/non-existent-route-check',
   ];
 
-  await runTest('All SPA routes return HTTP 200 HTML shell with security headers', async () => {
+  await runTest('All SPA routes return HTTP 200 HTML shell with SEO meta, JSON-LD, and security headers', async () => {
+    const expectedTitleSnippets: Record<string, string> = {
+      '/': 'Sabarivasan G — AI &amp; Data Science Portfolio',
+      '/achievements': 'Achievements — Sabarivasan G',
+      '/skills': 'Technical Skills — Sabarivasan G',
+      '/certifications': 'Certifications — Sabarivasan G',
+      '/education': 'Education — Sabarivasan G',
+      '/projects': 'Projects — Sabarivasan G',
+      '/resume': 'Resume — Sabarivasan G',
+      '/portfolio-deck': 'Portfolio Slides — Sabarivasan G',
+      '/contact': 'Contact — Sabarivasan G',
+      '/privacy': 'Privacy Policy — Sabarivasan G',
+      '/terms': 'Terms &amp; Conditions — Sabarivasan G',
+      '/non-existent-route-check': 'Page Not Found (404)',
+    };
+
     for (const route of routes) {
       const res = await fetch(`${BASE_URL}${route}`);
       assert.equal(res.status, 200, `${route} returned ${res.status}`);
       const html = await res.text();
       assert.ok(html.includes('<div id="root">'), `${route} missing root element`);
+      assert.ok(html.includes('<noscript>'), `${route} missing crawlable noscript fallback`);
       assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
       assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+      assert.equal(res.headers.get('permissions-policy'), 'camera=(), microphone=(), geolocation=()');
+      assert.equal(res.headers.get('cross-origin-opener-policy'), 'same-origin-allow-popups');
+      assert.equal(res.headers.get('cross-origin-resource-policy'), 'same-site');
       assert.equal(res.headers.get('x-powered-by'), null);
+
+      const expectedTitle = expectedTitleSnippets[route];
+      if (expectedTitle) {
+        assert.ok(html.includes(expectedTitle), `${route} missing route-specific <title> snippet "${expectedTitle}"`);
+      }
+
+      if (route === '/non-existent-route-check') {
+        assert.ok(html.includes('<meta name="robots" content="noindex, follow"'), '404 route must emit noindex, follow');
+      } else {
+        assert.ok(html.includes('<meta name="robots" content="index, follow"'), `${route} missing index, follow directive`);
+        const expectedCanonicalSuffix = route === '/' ? '/' : route;
+        assert.match(html, new RegExp(`<link rel="canonical" href="https?://[^"]+${expectedCanonicalSuffix.replace('/', '\\/')}"`));
+      }
+
+      const jsonLdMatch = html.match(/<script id="feature-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      assert.ok(jsonLdMatch?.[1], `${route} missing JSON-LD block`);
+      const parsedLd = JSON.parse(jsonLdMatch[1]) as { '@context'?: string; '@graph'?: unknown[] };
+      assert.equal(parsedLd['@context'], 'https://schema.org');
+      assert.ok(Array.isArray(parsedLd['@graph']) && parsedLd['@graph'].length >= 2, `${route} JSON-LD @graph incomplete`);
     }
+
+    const slashRedirect = await fetch(`${BASE_URL}/skills/`, { redirect: 'manual' });
+    assert.equal(slashRedirect.status, 301, 'Trailing slash route should return 301 canonical redirect');
+    assert.equal(slashRedirect.headers.get('location'), '/skills');
+
+    const manifestRes = await fetch(`${BASE_URL}/site.webmanifest`);
+    assert.equal(manifestRes.status, 200);
+    assert.match(manifestRes.headers.get('content-type') || '', /application\/manifest\+json/i);
   });
 
   await runTest('/robots.txt and /sitemap.xml return valid content and sanitize malicious Host headers', async () => {
     const robots = await fetch(`${BASE_URL}/robots.txt`);
     assert.equal(robots.status, 200);
-    assert.ok((await robots.text()).includes('Sitemap:'));
+    const robotsTxt = await robots.text();
+    assert.ok(robotsTxt.includes('Sitemap:'));
+    assert.ok(robotsTxt.includes('Disallow: /404'));
 
     const sitemap = await fetch(`${BASE_URL}/sitemap.xml`);
     assert.equal(sitemap.status, 200);
     const xml = await sitemap.text();
     assert.ok(xml.includes('<urlset'));
     assert.equal((xml.match(/<loc>/g) || []).length, 11);
+    assert.equal((xml.match(/<lastmod>/g) || []).length, 11);
 
     const injectedSitemap = await rawHttpGet(
       '/sitemap.xml',

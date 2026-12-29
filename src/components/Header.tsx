@@ -130,6 +130,7 @@ export function Header({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuDialogRef = useRef<HTMLDivElement | null>(null);
   const wasMenuOpenRef = useRef(false);
+  const restoreFocusOnCloseRef = useRef(true);
 
   useEffect(() => {
     const onScroll = () => {
@@ -152,6 +153,7 @@ export function Header({
     MENU_FEATURES[0].label;
 
   useEffect(() => {
+    restoreFocusOnCloseRef.current = false;
     setMenuOpen(false);
   }, [activeFeature]);
 
@@ -176,7 +178,10 @@ export function Header({
     if (!menuOpen) {
       if (wasMenuOpenRef.current) {
         wasMenuOpenRef.current = false;
-        menuButtonRef.current?.focus();
+        if (restoreFocusOnCloseRef.current) {
+          menuButtonRef.current?.focus();
+        }
+        restoreFocusOnCloseRef.current = true;
       }
       return;
     }
@@ -193,6 +198,7 @@ export function Header({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         soundEffects.playModalClose();
         triggerCrystalBurst(closeButtonRef.current, 'dissolve');
         setMenuOpen(false);
@@ -203,35 +209,48 @@ export function Header({
           menuDialogRef.current.querySelectorAll<HTMLElement>(
             'button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])'
           )
-        );
-        if (focusables.length === 0) return;
+        ).filter((el) => el.offsetParent !== null || el === closeButtonRef.current);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        if (e.shiftKey) {
+          if (
+            document.activeElement === first ||
+            !menuDialogRef.current.contains(document.activeElement)
+          ) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (
+          document.activeElement === last ||
+          !menuDialogRef.current.contains(document.activeElement)
+        ) {
           e.preventDefault();
           first.focus();
         }
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, true);
     return () => {
       window.cancelAnimationFrame(focusTimer);
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keydown', handleKeyDown, true);
     };
   }, [menuOpen]);
 
   const handleOpenMenu = () => {
+    restoreFocusOnCloseRef.current = true;
     prefetchAllNavigationChunks();
     soundEffects.playModalOpen();
     setMenuOpen(true);
   };
 
   const handleCloseMenu = (burstOrigin?: Element | null) => {
+    restoreFocusOnCloseRef.current = true;
     soundEffects.playModalClose();
     if (burstOrigin) {
       triggerCrystalBurst(burstOrigin, 'dissolve');
@@ -240,6 +259,7 @@ export function Header({
   };
 
   const handleChooseFeature = (id: FeatureId) => {
+    restoreFocusOnCloseRef.current = false;
     onSelectFeature(id);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });

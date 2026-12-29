@@ -1,10 +1,22 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Download } from 'lucide-react';
 import { getWebsiteResumeContent } from '../../data/websiteResumeContent';
 import { FeatureId } from '../../types/portfolio';
-import { ResumeDownloadPanel } from '../ResumeDownloadPanel';
 import { SmartTooltip } from '../SmartTooltip';
+
+const loadResumeDownloadPanel = () => import('../ResumeDownloadPanel');
+const LazyResumeDownloadPanel = lazy(() =>
+  loadResumeDownloadPanel().then((m) => ({ default: m.ResumeDownloadPanel }))
+);
+let resumePanelPrefetched = false;
+function prefetchResumeDownloadPanel(): void {
+  if (resumePanelPrefetched) return;
+  resumePanelPrefetched = true;
+  void loadResumeDownloadPanel().catch(() => {
+    resumePanelPrefetched = false;
+  });
+}
 
 interface ResumeViewProps {
   onNavigateFeature?: (feature: FeatureId) => void;
@@ -15,6 +27,10 @@ const PORTFOLIO_APP_LOGO_WEBP = '/assets/portal-logo.webp';
 export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
   const resume = getWebsiteResumeContent();
   const [isDownloadPanelOpen, setIsDownloadPanelOpen] = useState(false);
+  const [hasOpenedDownloadPanel, setHasOpenedDownloadPanel] = useState(false);
+  const handleCloseDownloadPanel = useCallback(() => {
+    setIsDownloadPanelOpen(false);
+  }, []);
   const sectionRef = useRef<HTMLElement | null>(null);
   const deskRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -30,11 +46,12 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
       return;
     }
 
-    // Reset dynamic variables before measuring natural dimensions
-    stage.style.removeProperty('--paper-transform');
-    stage.style.removeProperty('--paper-w');
-    stage.style.removeProperty('--paper-h');
-    stage.style.removeProperty('--paper-natural-w');
+    if (stage.style.getPropertyValue('--paper-transform')) {
+      stage.style.removeProperty('--paper-transform');
+      stage.style.removeProperty('--paper-w');
+      stage.style.removeProperty('--paper-h');
+      stage.style.removeProperty('--paper-natural-w');
+    }
 
     const deskStyle = window.getComputedStyle(desk);
     const padX =
@@ -181,7 +198,12 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
             <button
               {...tooltipProps}
               type="button"
-              onClick={() => setIsDownloadPanelOpen((open) => !open)}
+              onPointerEnter={prefetchResumeDownloadPanel}
+              onFocus={prefetchResumeDownloadPanel}
+              onClick={() => {
+                setHasOpenedDownloadPanel(true);
+                setIsDownloadPanelOpen((open) => !open);
+              }}
               aria-expanded={isDownloadPanelOpen}
               className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#C8FF00]/65 bg-[#081C1D]/85 px-3.5 py-1.5 font-kalam text-sm font-bold text-[#C8FF00] shadow-[0_6px_18px_-8px_rgba(200,255,0,0.4)] backdrop-blur-md transition-all duration-150 hover:border-[#C8FF00] hover:bg-[#C8FF00] hover:text-[#081C1D] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
             >
@@ -193,10 +215,14 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
       </div>
 
       {/* Floating Resume PDF Studio Modal (Strictly opened from Resume section) */}
-      <ResumeDownloadPanel
-        isOpen={isDownloadPanelOpen}
-        onClose={() => setIsDownloadPanelOpen(false)}
-      />
+      {hasOpenedDownloadPanel && (
+        <Suspense fallback={null}>
+          <LazyResumeDownloadPanel
+            isOpen={isDownloadPanelOpen}
+            onClose={handleCloseDownloadPanel}
+          />
+        </Suspense>
+      )}
 
       {/* Liquid Glass Desk Framing the Full-Width Tilted Newspaper Stack */}
       <div
@@ -224,7 +250,7 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
 
             {/* Single-Screen Foreground Cream Newspaper Broadsheet */}
             <motion.article
-              initial={{ opacity: 0, y: 6 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
               aria-label="Sabarivasan G Single-Page Newspaper Resume"
@@ -232,25 +258,10 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
               className="newspaper-sheet-front relative rounded-[2px] px-3 py-2 text-[#141414] sm:px-5 sm:py-3 md:-rotate-[0.2deg] lg:rotate-0 lg:px-[clamp(1rem,1.4vw,1.5rem)] lg:py-[clamp(0.4rem,0.75dvh,0.7rem)]"
             >
               {/* Subtle Newsprint Grain Overlay */}
-              <svg
+              <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-[0.055] mix-blend-multiply"
-              >
-                <filter id="editorial-newsprint-grain">
-                  <feTurbulence
-                    type="fractalNoise"
-                    baseFrequency="0.86"
-                    numOctaves="3"
-                    stitchTiles="stitch"
-                  />
-                  <feColorMatrix type="saturate" values="0" />
-                </filter>
-                <rect
-                  width="100%"
-                  height="100%"
-                  filter="url(#editorial-newsprint-grain)"
-                />
-              </svg>
+                className="pointer-events-none absolute inset-0 z-0 opacity-[0.045] [background-image:radial-gradient(rgba(20,20,20,0.42)_0.6px,transparent_0.6px)] [background-size:4px_4px]"
+              />
 
               <div className="relative z-10">
                 {/* Top Double Rule & Dateline Bar */}
@@ -732,9 +743,12 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                       </h2>
 
                       {onNavigateFeature && (
-                        <div className="font-news-body mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[8.5px] font-bold text-[#111111] sm:text-[9.5px] lg:text-[clamp(9.5px,min(1.22dvh,0.74vw),11.5px)]">
+                        <div className="font-news-body mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[8.5px] font-bold text-[#111111] sm:text-[9.5px] lg:gap-x-2 lg:gap-y-0.5 lg:text-[clamp(9.5px,min(1.22dvh,0.74vw),11.5px)]">
                           {resume.navLinks.map((nav, idx) => (
-                            <Fragment key={nav.feature}>
+                            <span
+                              key={nav.feature}
+                              className="inline-flex items-center gap-1.5 lg:contents"
+                            >
                               {idx > 0 && (
                                 <span aria-hidden="true" className="text-[#1A1A1A]/40">
                                   ·
@@ -744,17 +758,17 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                                 type="button"
                                 data-resume-nav-label="true"
                                 onClick={() => onNavigateFeature(nav.feature)}
-                                className="font-news-body cursor-pointer transition-colors hover:text-[#EC4186] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D]"
+                                className="font-news-body inline-flex min-h-[24px] min-w-[24px] items-center justify-start py-0.5 cursor-pointer transition-colors hover:text-[#EC4186] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081C1D] lg:inline lg:min-h-0 lg:min-w-0 lg:py-0"
                               >
                                 {nav.label}
                               </button>
-                            </Fragment>
+                            </span>
                           ))}
                         </div>
                       )}
 
-                      <dl className="font-news-body mt-1 space-y-0.5 border-t border-dotted border-[#1A1A1A]/30 pt-1 text-[8px] text-[#262626] sm:text-[9px] lg:text-[clamp(9.5px,min(1.2dvh,0.73vw),11.2px)]">
-                        <div className="flex flex-wrap items-baseline gap-1">
+                      <dl className="font-news-body mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 border-t border-dotted border-[#1A1A1A]/30 pt-1 text-[8px] text-[#262626] sm:text-[9px] lg:text-[clamp(9.5px,min(1.2dvh,0.73vw),11.2px)]">
+                        <div className="col-span-2 flex flex-wrap items-baseline gap-1">
                           <dt
                             data-resume-field="emailLabel"
                             className="font-bold text-[#111111] uppercase"
@@ -767,66 +781,62 @@ export function ResumeView({ onNavigateFeature }: ResumeViewProps) {
                             </span>
                           </dd>
                         </div>
-                        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                          <div className="flex items-baseline gap-1">
-                            <dt
-                              data-resume-field="phoneLabel"
-                              className="font-bold text-[#111111] uppercase"
-                            >
-                              {resume.copy.phoneLabel}
-                            </dt>
-                            <dd
-                              data-resume-field="phoneValue"
-                              className="tabular-nums"
-                            >
-                              {resume.copy.phoneValue}
-                            </dd>
-                          </div>
-                          <div className="flex items-baseline gap-1">
-                            <dt
-                              data-resume-field="locationLabel"
-                              className="font-bold text-[#111111] uppercase"
-                            >
-                              {resume.copy.locationLabel}
-                            </dt>
-                            <dd data-resume-field="locationValue">
-                              {resume.copy.locationValue}
-                            </dd>
-                          </div>
+                        <div className="flex items-baseline gap-1">
+                          <dt
+                            data-resume-field="phoneLabel"
+                            className="font-bold text-[#111111] uppercase"
+                          >
+                            {resume.copy.phoneLabel}
+                          </dt>
+                          <dd
+                            data-resume-field="phoneValue"
+                            className="tabular-nums"
+                          >
+                            {resume.copy.phoneValue}
+                          </dd>
                         </div>
-                        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                          <div className="flex items-baseline gap-1">
-                            <dt
-                              data-resume-field="githubLabel"
-                              className="font-bold text-[#111111] uppercase"
+                        <div className="flex items-baseline gap-1">
+                          <dt
+                            data-resume-field="locationLabel"
+                            className="font-bold text-[#111111] uppercase"
+                          >
+                            {resume.copy.locationLabel}
+                          </dt>
+                          <dd data-resume-field="locationValue">
+                            {resume.copy.locationValue}
+                          </dd>
+                        </div>
+                        <div className="flex items-baseline gap-1">
+                          <dt
+                            data-resume-field="githubLabel"
+                            className="font-bold text-[#111111] uppercase"
+                          >
+                            {resume.copy.githubLabel}
+                          </dt>
+                          <dd>
+                            <span
+                              data-resume-field="githubHandle"
+                              className="font-bold text-[#111111]"
                             >
-                              {resume.copy.githubLabel}
-                            </dt>
-                            <dd>
-                              <span
-                                data-resume-field="githubHandle"
-                                className="font-bold text-[#111111]"
-                              >
-                                {resume.copy.githubHandle}
-                              </span>
-                            </dd>
-                          </div>
-                          <div className="flex items-baseline gap-1">
-                            <dt
-                              data-resume-field="linkedinLabel"
-                              className="font-bold text-[#111111] uppercase"
+                              {resume.copy.githubHandle}
+                            </span>
+                          </dd>
+                        </div>
+                        <div className="flex items-baseline gap-1">
+                          <dt
+                            data-resume-field="linkedinLabel"
+                            className="font-bold text-[#111111] uppercase"
+                          >
+                            {resume.copy.linkedinLabel}
+                          </dt>
+                          <dd>
+                            <span
+                              data-resume-field="linkedinValue"
+                              className="font-bold text-[#111111]"
                             >
-                              {resume.copy.linkedinLabel}
-                            </dt>
-                            <dd>
-                              <span
-                                data-resume-field="linkedinValue"
-                                className="font-bold text-[#111111]"
-                              >
-                                {resume.copy.linkedinValue}
-                              </span>
-                            </dd>
-                          </div>
+                              {resume.copy.linkedinValue}
+                            </span>
+                          </dd>
                         </div>
                       </dl>
                     </section>

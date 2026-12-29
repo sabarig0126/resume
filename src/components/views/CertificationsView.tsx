@@ -1,4 +1,5 @@
 import { type FormEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   CheckVerifiedIcon,
@@ -173,6 +174,7 @@ interface OrganizationCardProps {
   orderNumber: string;
   matchingCount?: number;
   eager: boolean;
+  highPriority?: boolean;
   isAccentLime: boolean;
   onSelect: (orgName: string) => void;
 }
@@ -182,6 +184,7 @@ const OrganizationCard = memo(function OrganizationCard({
   orderNumber,
   matchingCount,
   eager,
+  highPriority = false,
   isAccentLime,
   onSelect,
 }: OrganizationCardProps) {
@@ -214,7 +217,6 @@ const OrganizationCard = memo(function OrganizationCard({
         onPointerDown={handleWarmOrgCertificates}
         onFocus={handleWarmOrgCertificates}
         onClick={() => onSelect(group.name)}
-        aria-label={`${group.name} — ${totalCount} ${totalCount === 1 ? 'Certificate' : 'Certificates'}`}
         className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
       >
         <div
@@ -235,7 +237,7 @@ const OrganizationCard = memo(function OrganizationCard({
                 width={logoAsset.width}
                 height={logoAsset.height}
                 loading={eager ? 'eager' : 'lazy'}
-                fetchPriority={eager ? undefined : 'low'}
+                fetchPriority={highPriority ? 'high' : eager ? undefined : 'low'}
                 decoding="async"
                 className="max-h-full max-w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
               />
@@ -313,7 +315,6 @@ const CertificateCard = memo(function CertificateCard({
         onPointerDown={handleWarmCertificate}
         onFocus={handleWarmCertificate}
         onClick={() => onSelect(cert)}
-        aria-label={`Inspect ${cert.title} certificate issued by ${cert.issuer}`}
         className="group touch-press flex h-full w-full flex-col rounded-2xl p-3.5 text-left sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
       >
         <div className="relative aspect-[14/10] w-full overflow-hidden rounded-xl border border-white/35 bg-white p-1.5 shadow-inner">
@@ -458,12 +459,19 @@ export function CertificationsView() {
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
 
+    const rootEl = document.getElementById('root');
+    if (rootEl) {
+      rootEl.setAttribute('aria-hidden', 'true');
+      rootEl.inert = true;
+    }
+
     const focusTimer = window.requestAnimationFrame(() => {
       closeCertButtonRef.current?.focus();
     });
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         handleCloseCert(closeCertButtonRef.current);
         return;
       }
@@ -473,26 +481,41 @@ export function CertificationsView() {
           certDialogRef.current.querySelectorAll<HTMLElement>(
             'button:not(:disabled), [href], input:not(:disabled), [tabindex]:not([tabindex="-1"])'
           )
-        );
-        if (focusables.length === 0) return;
+        ).filter((el) => el.offsetParent !== null || el === closeCertButtonRef.current);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        if (e.shiftKey) {
+          if (
+            document.activeElement === first ||
+            !certDialogRef.current.contains(document.activeElement)
+          ) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (
+          document.activeElement === last ||
+          !certDialogRef.current.contains(document.activeElement)
+        ) {
           e.preventDefault();
           first.focus();
         }
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, true);
     return () => {
       window.cancelAnimationFrame(focusTimer);
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keydown', handleKeyDown, true);
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
+      if (rootEl) {
+        rootEl.removeAttribute('aria-hidden');
+        rootEl.inert = false;
+      }
       previousFocusRef.current?.focus?.();
     };
   }, [selectedCert, handleCloseCert]);
@@ -569,7 +592,7 @@ export function CertificationsView() {
           <p className="font-kalam text-sm text-[#C8FF00] tabular-nums sm:text-[15px]">
             04 · Certifications &amp; Technical Courses
           </p>
-          <h1 className="mt-1.5 font-road-rage text-[2.4rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem] [text-wrap:balance]">
+          <h1 className="mt-1.5 font-road-rage text-[2.4rem] font-normal leading-[1.06] tracking-wide text-[#FF3B30] sm:text-5xl lg:text-[3.4rem]">
             <AnimatedCounter value={CERTIFICATES.length} /> Certificates ·{' '}
             <AnimatedCounter value={organizationGroups.length} /> Organizations
           </h1>
@@ -632,7 +655,7 @@ export function CertificationsView() {
       {selectedOrgGroup ? (
         <motion.div
           key={`org-${selectedOrgGroup.name}`}
-          initial={{ opacity: 0, y: 6 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
           className="mt-6 flex flex-1 flex-col sm:mt-8"
@@ -726,7 +749,7 @@ export function CertificationsView() {
       ) : (
         <motion.div
           key="org-overview"
-          initial={{ opacity: 0, y: 6 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.09, ease: [0.16, 1, 0.3, 1] }}
           className="mt-6 flex flex-1 flex-col sm:mt-8"
@@ -742,6 +765,7 @@ export function CertificationsView() {
                     normalizedQuery ? matchingCertificates.length : undefined
                   }
                   eager={idx < 3}
+                  highPriority={idx === 0}
                   isAccentLime={idx % 2 === 1}
                   onSelect={handleSelectOrg}
                 />
@@ -776,8 +800,10 @@ export function CertificationsView() {
         </motion.div>
       )}
 
-      <AnimatePresence>
-        {selectedCert && (
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedCert && (
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -867,8 +893,10 @@ export function CertificationsView() {
               </div>
             </motion.div>
           </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 }

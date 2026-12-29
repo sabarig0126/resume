@@ -217,11 +217,21 @@ export function AnimatedCounter({
 
   return (
     <span
-      ref={spanRef}
       aria-label={parsed.exactText}
-      className={`tabular-nums ${className}`.trim()}
+      className={`inline-grid align-baseline tabular-nums ${className}`.trim()}
     >
-      {parsed.exactText}
+      <span
+        aria-hidden="true"
+        className="invisible pointer-events-none select-none col-start-1 row-start-1"
+      >
+        {parsed.exactText}
+      </span>
+      <span
+        ref={spanRef}
+        className="col-start-1 row-start-1"
+      >
+        {parsed.exactText}
+      </span>
     </span>
   );
 }

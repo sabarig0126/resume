@@ -12,6 +12,7 @@ export default defineConfig(() => {
       },
     },
     build: {
+      manifest: true,
       rolldownOptions: {
         output: {
           codeSplitting: {
@@ -20,6 +21,11 @@ export default defineConfig(() => {
                 name: 'react-vendor',
                 test: /node_modules\/(react|react-dom|scheduler)\//,
                 priority: 30,
+              },
+              {
+                name: 'three-core',
+                test: /node_modules\/three\/build\/three\.core\.js/,
+                priority: 29,
               },
               {
                 name: 'three-vendor',

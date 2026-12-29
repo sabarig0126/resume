@@ -1,0 +1,32 @@
+{
+  "name": "Sabarivasan G — AI & Data Science Portfolio",
+  "short_name": "Sabari Portfolio",
+  "description": "Official AI & Data Science portfolio and resume of Sabarivasan G, B.Tech Artificial Intelligence & Data Science student at Sri Ramakrishna Institute of Technology.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#081C1D",
+  "theme_color": "#081C1D",
+  "lang": "en",
+  "categories": ["education", "portfolio", "technology"],
+  "icons": [
+    {
+      "src": "/assets/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

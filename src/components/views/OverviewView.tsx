@@ -23,7 +23,7 @@ export function OverviewView(_props: OverviewViewProps) {
         <div className="grid flex-1 grid-cols-1 gap-5 sm:gap-7 lg:grid-cols-12 lg:items-center lg:gap-8 xl:gap-12">
           {/* Left: About Me & Career Objective */}
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="flex min-w-0 flex-col justify-center lg:col-span-7"
@@ -61,7 +61,7 @@ export function OverviewView(_props: OverviewViewProps) {
 
           {/* Right: Personal Details Card */}
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.1, delay: 0.02, ease: [0.16, 1, 0.3, 1] }}
             className="flex min-w-0 justify-start lg:col-span-5 lg:justify-end"
@@ -89,35 +89,34 @@ export function OverviewView(_props: OverviewViewProps) {
                   {PROFILE.name}
                 </h2>
 
-                <dl className="mt-4 space-y-3 border-t border-white/25 pt-4 text-[15.5px] sm:mt-5 sm:space-y-3.5 sm:pt-4 sm:text-base lg:mt-[clamp(0.7rem,1.5dvh,1.25rem)] lg:space-y-[clamp(0.45rem,1dvh,0.85rem)] lg:pt-[clamp(0.7rem,1.4dvh,1.15rem)]">
-                  <div>
+                <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-white/25 pt-4 text-[15.5px] sm:mt-5 sm:gap-x-4 sm:gap-y-3.5 sm:pt-4 sm:text-base lg:mt-[clamp(0.7rem,1.5dvh,1.25rem)] lg:gap-y-[clamp(0.45rem,1dvh,0.85rem)] lg:pt-[clamp(0.7rem,1.4dvh,1.15rem)]">
+                  <div className="col-span-2">
                     <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">Department</dt>
                     <dd className="mt-0.5 font-medium text-[#FFFFFF]">
                       Artificial Intelligence &amp; Data Science
                     </dd>
                   </div>
 
-                  <div>
+                  <div className="col-span-2">
                     <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">College</dt>
                     <dd className="mt-0.5 font-medium text-[#FFFFFF]">
                       {PROFILE.college}
                     </dd>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                    <div className="min-w-0">
-                      <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">Year</dt>
-                      <dd className="mt-0.5 flex min-h-[28px] items-center font-semibold text-[#C8FF00]">
-                        {PROFILE.yearLabel}
-                      </dd>
-                    </div>
-                    <div className="min-w-0">
-                      <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">Location</dt>
-                      <dd className="mt-0.5 flex min-h-[28px] items-center gap-1.5 font-medium text-[#FFFFFF]">
-                        <Reference3DIcon name="map-pin" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
-                        <span className="truncate">{PROFILE.location}</span>
-                      </dd>
-                    </div>
+                  <div className="min-w-0">
+                    <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">Year</dt>
+                    <dd className="mt-0.5 flex min-h-[28px] items-center font-semibold text-[#C8FF00]">
+                      {PROFILE.yearLabel}
+                    </dd>
+                  </div>
+
+                  <div className="min-w-0">
+                    <dt className="text-[13.5px] text-[#FFFFFF]/84 sm:text-sm">Location</dt>
+                    <dd className="mt-0.5 flex min-h-[28px] items-center gap-1.5 font-medium text-[#FFFFFF]">
+                      <Reference3DIcon name="map-pin" surface="dark" tone="silver" className="h-5 w-5 shrink-0" />
+                      <span className="truncate">{PROFILE.location}</span>
+                    </dd>
                   </div>
                 </dl>
               </div>
@@ -132,7 +131,7 @@ export function OverviewView(_props: OverviewViewProps) {
           {PROOF_METRICS.map((metric, idx) => (
             <motion.div
               key={metric.label}
-              initial={{ opacity: 0, y: 8 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 duration: 0.09,

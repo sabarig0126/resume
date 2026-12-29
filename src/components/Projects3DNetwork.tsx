@@ -1996,7 +1996,8 @@ export function Projects3DNetwork({
     let hoveredTechId: string | null = null;
     let disposed = false;
     let isTabHidden = document.hidden;
-    let frameId = 0;
+    let rafId = 0;
+    let timeoutId = 0;
     const startMs = performance.now();
     let lastTimeMs = startMs;
 
@@ -2051,25 +2052,32 @@ export function Projects3DNetwork({
     const scheduleAfterDraw = (cb: () => void) => {
       const gl = renderer.getContext() as WebGL2RenderingContext;
       if (typeof gl.fenceSync !== 'function') {
-        frameId = window.setTimeout(cb, 80);
+        timeoutId = window.setTimeout(() => {
+          timeoutId = 0;
+          cb();
+        }, 80);
         return;
       }
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
+        timeoutId = 0;
         if (disposed) {
           if (sync) gl.deleteSync(sync);
           return;
         }
         const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
         if (state === gl.UNSIGNALED) {
-          frameId = window.setTimeout(poll, 5);
+          timeoutId = window.setTimeout(poll, 5);
         } else {
           if (sync) gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 80);
+          timeoutId = window.setTimeout(() => {
+            timeoutId = 0;
+            cb();
+          }, 80);
         }
       };
-      frameId = window.setTimeout(poll, 5);
+      timeoutId = window.setTimeout(poll, 5);
     };
 
     applyVisualStates(selectedIdRef.current);
@@ -2287,9 +2295,20 @@ export function Projects3DNetwork({
       }
     };
 
+    const cancelScheduledFrames = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (timeoutId) {
+        window.clearTimeout(timeoutId);
+        timeoutId = 0;
+      }
+    };
+
     const tick = (nowMs: number) => {
+      rafId = 0;
       if (disposed || isTabHidden) {
-        frameId = 0;
         return;
       }
       const dt = Math.min((nowMs - lastTimeMs) / 1000, 0.05);
@@ -2303,28 +2322,24 @@ export function Projects3DNetwork({
       if (isSoftwareGl) {
         scheduleAfterDraw(() => tick(performance.now()));
       } else {
-        frameId = window.requestAnimationFrame(tick);
+        rafId = window.requestAnimationFrame(tick);
       }
     };
 
     const startLoop = () => {
-      if (disposed || isTabHidden || frameId) return;
+      if (disposed || isTabHidden || rafId || timeoutId) return;
       lastTimeMs = performance.now();
       if (isSoftwareGl) {
         tick(lastTimeMs);
       } else {
-        frameId = window.requestAnimationFrame(tick);
+        rafId = window.requestAnimationFrame(tick);
       }
     };
 
     const handleVisibilityChange = () => {
       isTabHidden = document.hidden;
       if (isTabHidden) {
-        if (frameId) {
-          window.cancelAnimationFrame(frameId);
-          window.clearTimeout(frameId);
-          frameId = 0;
-        }
+        cancelScheduledFrames();
       } else {
         startLoop();
       }
@@ -2417,10 +2432,18 @@ export function Projects3DNetwork({
       }
     };
 
+    const handleWebglContextLost = (event: Event) => {
+      event.preventDefault();
+      disposed = true;
+      cancelScheduledFrames();
+      setWebglFallback(true);
+    };
+
     renderer.domElement.style.cursor = 'grab';
     renderer.domElement.addEventListener('pointerdown', handlePointerDown);
     renderer.domElement.addEventListener('pointerup', handlePointerUp);
     renderer.domElement.addEventListener('pointermove', handlePointerMove);
+    renderer.domElement.addEventListener('webglcontextlost', handleWebglContextLost);
 
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -2457,8 +2480,7 @@ export function Projects3DNetwork({
     return () => {
       disposed = true;
       resetViewRef.current = null;
-      window.cancelAnimationFrame(frameId);
-      window.clearTimeout(frameId);
+      cancelScheduledFrames();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       motionQuery.removeEventListener('change', handleMotionChange);
       controls.removeEventListener('start', handleControlsStart);
@@ -2467,6 +2489,7 @@ export function Projects3DNetwork({
       renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
       renderer.domElement.removeEventListener('pointerup', handlePointerUp);
       renderer.domElement.removeEventListener('pointermove', handlePointerMove);
+      renderer.domElement.removeEventListener('webglcontextlost', handleWebglContextLost);
 
       const geometries = new Set<THREE.BufferGeometry>();
       const materials = new Set<THREE.Material>();

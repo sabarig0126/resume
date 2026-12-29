@@ -1,9 +1,9 @@
-import {
+import type {
   CertificationTrack,
   PortfolioItem,
   ProofMetric,
-} from '../types/portfolio';
-import { CERTIFICATES } from './certificates';
+} from '../types/portfolio.ts';
+import { CERTIFICATES } from './certificates.ts';
 
 export const VERIFIED_CERTIFICATES_COUNT = CERTIFICATES.length;
 export const VERIFIED_ISSUER_COUNT = new Set(

@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   type MouseEvent,
   type PointerEvent,
   type TouchEvent,
@@ -16,8 +18,22 @@ import {
   PORTFOLIO_SLIDE_WATERMARK_PNG,
   type WebsitePortfolioSlideData,
 } from '../../data/websitePortfolioSlides';
-import { PortfolioPptxDownloadPanel } from '../PortfolioPptxDownloadPanel';
 import { SmartTooltip } from '../SmartTooltip';
+
+const loadPortfolioPptxDownloadPanel = () => import('../PortfolioPptxDownloadPanel');
+const LazyPortfolioPptxDownloadPanel = lazy(() =>
+  loadPortfolioPptxDownloadPanel().then((m) => ({
+    default: m.PortfolioPptxDownloadPanel,
+  }))
+);
+let pptxPanelPrefetched = false;
+function prefetchPortfolioPptxDownloadPanel(): void {
+  if (pptxPanelPrefetched) return;
+  pptxPanelPrefetched = true;
+  void loadPortfolioPptxDownloadPanel().catch(() => {
+    pptxPanelPrefetched = false;
+  });
+}
 
 interface PortfolioPdfViewProps {
   onReturnPreviousView?: () => void;
@@ -141,17 +157,35 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
   const [direction, setDirection] = useState(1);
   const [isDesktopAutoPlay, setIsDesktopAutoPlay] = useState(true);
   const [isPptxPanelOpen, setIsPptxPanelOpen] = useState(false);
+  const [hasOpenedPptxPanel, setHasOpenedPptxPanel] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const [isTabHidden, setIsTabHidden] = useState(() =>
+    typeof document !== 'undefined' ? document.hidden : false
+  );
 
   const [digitBuffer, setDigitBuffer] = useState('');
   const [remoteError, setRemoteError] = useState<string | null>(null);
+
+  const handleClosePptxPanel = useCallback(() => {
+    setIsPptxPanelOpen(false);
+  }, []);
 
   const { isPortrait, isMobile, isDesktop } = useTvViewport();
   const isTablet = !isMobile && !isDesktop;
 
   // Automatic playback policy per device:
-  // - Mobile & Tablet: ON continuously
+  // - Paused whenever prefers-reduced-motion is active, the tab is hidden, or the PPTX Studio modal is open
+  // - Mobile & Tablet: ON continuously otherwise
   // - Desktop/Laptop: ON by default until stopped/interacted with via remote
-  const isAutoPlayActive = isDesktop ? isDesktopAutoPlay : true;
+  const isAutoPlayActive =
+    !prefersReducedMotion &&
+    !isTabHidden &&
+    !isPptxPanelOpen &&
+    (isDesktop ? isDesktopAutoPlay : true);
 
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -352,6 +386,23 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
     setSlideIndex((prev) => (prev - 1 + TOTAL_SLIDES) % TOTAL_SLIDES);
   }, [clearRemoteState, isDesktop]);
 
+  // Pause slideshow cleanly when user prefers reduced motion or switches browser tabs
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleMotionChange = () => setPrefersReducedMotion(motionQuery.matches);
+    const handleVisibilityChange = () => setIsTabHidden(document.hidden);
+
+    handleMotionChange();
+    handleVisibilityChange();
+    motionQuery.addEventListener('change', handleMotionChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      motionQuery.removeEventListener('change', handleMotionChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
   // Continuous automatic slideshow loop when active for current device/mode
   useEffect(() => {
     if (!isAutoPlayActive) return;
@@ -538,7 +589,12 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
             <button
               {...tooltipProps}
               type="button"
-              onClick={() => setIsPptxPanelOpen((open) => !open)}
+              onPointerEnter={prefetchPortfolioPptxDownloadPanel}
+              onFocus={prefetchPortfolioPptxDownloadPanel}
+              onClick={() => {
+                setHasOpenedPptxPanel(true);
+                setIsPptxPanelOpen((open) => !open);
+              }}
               aria-expanded={isPptxPanelOpen}
               className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#C8FF00]/65 bg-[#081C1D]/85 px-3.5 py-1.5 font-kalam text-sm font-bold text-[#C8FF00] shadow-[0_6px_18px_-8px_rgba(200,255,0,0.4)] backdrop-blur-md transition-all duration-150 hover:border-[#C8FF00] hover:bg-[#C8FF00] hover:text-[#081C1D] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4186]"
             >
@@ -550,10 +606,14 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
       </div>
 
       {/* Floating Portfolio PPTX Studio Modal (Strictly opened from Portfolio section) */}
-      <PortfolioPptxDownloadPanel
-        isOpen={isPptxPanelOpen}
-        onClose={() => setIsPptxPanelOpen(false)}
-      />
+      {hasOpenedPptxPanel && (
+        <Suspense fallback={null}>
+          <LazyPortfolioPptxDownloadPanel
+            isOpen={isPptxPanelOpen}
+            onClose={handleClosePptxPanel}
+          />
+        </Suspense>
+      )}
 
       {/* Physical 55-Inch Liquid Glass Smart TV Display Stage (+ Compact SL TV Remote Beside the Right Side on Desktop/Laptop) */}
       <div
@@ -626,7 +686,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                     ref={stageHostRef}
                     className="tv-slide-stage z-10 flex flex-col px-11 py-8 font-kalam"
                   >
-                    <AnimatePresence mode="wait" custom={direction}>
+                    <AnimatePresence initial={false} mode="wait" custom={direction}>
                       <motion.article
                         key={slideIndex}
                         data-portfolio-slide-index={slideIndex}
@@ -763,8 +823,8 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                     aria-pressed={isDesktopAutoPlay}
                     aria-label={
                       isDesktopAutoPlay
-                        ? 'Pause automatic slideshow playback'
-                        : 'Resume automatic slideshow playback'
+                        ? 'AUTO PLAY active — pause automatic slideshow playback'
+                        : 'PAUSED — resume automatic slideshow playback'
                     }
                     className="mt-1 inline-flex h-[16px] items-center justify-center rounded-full border border-[#EC4186]/50 bg-[#081C1D]/85 px-2.5 text-[8px] font-medium tracking-[0.06em] text-white uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-150 hover:scale-[0.97] hover:border-[#EC4186] hover:text-white active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
                   >
@@ -845,7 +905,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                       handleRemoteButtonClick(e, handlePlayRemote)
                     }
                     aria-pressed={isDesktopAutoPlay}
-                    aria-label="Play automatic slideshow"
+                    aria-label="PLAY — Play automatic slideshow"
                     className={`tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186] ${
                       isDesktopAutoPlay
                         ? 'border-[#C8FF00]/85 bg-[#C8FF00]/12 text-[#C8FF00]'
@@ -862,7 +922,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                       handleRemoteButtonClick(e, handlePauseRemote)
                     }
                     aria-pressed={!isDesktopAutoPlay}
-                    aria-label="Pause automatic slideshow"
+                    aria-label="PAUSE — Pause automatic slideshow"
                     className={`tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186] ${
                       !isDesktopAutoPlay
                         ? 'border-[#EC4186]/85 bg-[#EC4186]/20 text-[#C8FF00]'
@@ -876,7 +936,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                   <button
                     type="button"
                     onClick={(e) => handleRemoteButtonClick(e, goPrevSlide)}
-                    aria-label="Previous slide"
+                    aria-label="PREV — Previous slide"
                     className="tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
                   >
                     <RemotePrevIcon className="h-2.5 w-2.5" />
@@ -886,7 +946,7 @@ export function PortfolioPdfView(_props: PortfolioPdfViewProps) {
                   <button
                     type="button"
                     onClick={(e) => handleRemoteButtonClick(e, goNextSlide)}
-                    aria-label="Next slide"
+                    aria-label="NEXT — Next slide"
                     className="tv-remote-key inline-flex h-[24px] items-center justify-center gap-1 rounded-[4px] text-[8.5px] font-semibold tracking-wider text-white cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EC4186]"
                   >
                     <span>NEXT</span>

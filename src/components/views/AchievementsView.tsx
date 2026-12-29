@@ -40,7 +40,7 @@ export function AchievementsView({
           return (
             <motion.div
               key={item.id}
-              initial={{ opacity: 0, y: 6 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 duration: 0.09,

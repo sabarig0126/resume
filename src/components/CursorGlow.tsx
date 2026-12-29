@@ -116,6 +116,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
     let surface: SurfaceContrast = 'dark';
     let hasCustomCursorClass = false;
     let pendingTarget: EventTarget | null = null;
+    let hasPendingTarget = false;
     let lastInspectedEl: Element | null = null;
     let needsScrollInspect = false;
     let lastScrollInspectTime = 0;
@@ -262,11 +263,13 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
 
       if (needsScrollInspect) {
         needsScrollInspect = false;
+        hasPendingTarget = false;
         lastScrollInspectTime = now;
         const under = document.elementFromPoint(pointerX, pointerY);
         pendingTarget = under;
         inspectElement(under, true);
-      } else if (pendingTarget !== undefined) {
+      } else if (hasPendingTarget) {
+        hasPendingTarget = false;
         const el = pendingTarget instanceof Element ? pendingTarget : null;
         inspectElement(el, false);
       }
@@ -319,6 +322,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       mode = 'default';
       lastInspectedEl = null;
       pendingTarget = null;
+      hasPendingTarget = false;
       stopLoop();
       applyVisualStates();
     };
@@ -334,6 +338,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       pointerX = e.clientX;
       pointerY = e.clientY;
       pendingTarget = e.target;
+      hasPendingTarget = true;
 
       if (!isVisible) {
         isVisible = true;
@@ -354,6 +359,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       pointerX = e.clientX;
       pointerY = e.clientY;
       pendingTarget = e.target;
+      hasPendingTarget = false;
       if (!isVisible) {
         isVisible = true;
         snapToTarget();
@@ -380,6 +386,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       isPressed = false;
       lastInspectedEl = null;
       pendingTarget = null;
+      hasPendingTarget = false;
       stopLoop();
       applyVisualStates();
     };
@@ -436,6 +443,12 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       applyVisualStates();
     };
 
+    const handleOverlayChange = () => {
+      if (!canUseCustomCursor || !isVisible || document.hidden) return;
+      needsScrollInspect = true;
+      scheduleTick();
+    };
+
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerRelease, { passive: true });
@@ -443,6 +456,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
     window.addEventListener('scroll', handleScroll, { capture: true, passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('blur', handleMouseLeave);
+    window.addEventListener('portfolio:overlay-blur', handleOverlayChange);
     document.addEventListener('pointerout', handlePointerOut, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -463,6 +477,7 @@ export function CursorGlow({ disabled = false }: CursorGlowProps) {
       window.removeEventListener('scroll', handleScroll, { capture: true });
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('blur', handleMouseLeave);
+      window.removeEventListener('portfolio:overlay-blur', handleOverlayChange);
       document.removeEventListener('pointerout', handlePointerOut);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('visibilitychange', handleVisibilityChange);

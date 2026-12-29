@@ -348,7 +348,30 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
     };
 
     resumeRef.current = startOrRenderStatic;
-    startOrRenderStatic();
+
+    const winWithIdle = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleCallbackId = 0;
+    let idleTimerId = 0;
+
+    if (pausedRef.current) {
+      startOrRenderStatic();
+    } else if (typeof winWithIdle.requestIdleCallback === 'function') {
+      idleCallbackId = winWithIdle.requestIdleCallback(
+        () => {
+          idleCallbackId = 0;
+          startOrRenderStatic();
+        },
+        { timeout: 220 }
+      );
+    } else {
+      idleTimerId = window.setTimeout(() => {
+        idleTimerId = 0;
+        startOrRenderStatic();
+      }, 140);
+    }
 
     const handleOverlayBlur = (e: Event) => {
       const detail = (e as CustomEvent<{ source?: string; active?: boolean }>).detail;
@@ -459,6 +482,8 @@ export function ParticleBackground({ paused = false }: ParticleBackgroundProps) 
     return () => {
       resumeRef.current = null;
 
+      if (idleCallbackId) winWithIdle.cancelIdleCallback?.(idleCallbackId);
+      if (idleTimerId) window.clearTimeout(idleTimerId);
       if (rafId) window.cancelAnimationFrame(rafId);
       if (resizeRafId) window.cancelAnimationFrame(resizeRafId);
       if (scrollResumeTimer) window.clearTimeout(scrollResumeTimer);

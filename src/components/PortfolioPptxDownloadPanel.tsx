@@ -273,7 +273,7 @@ export function PortfolioPptxDownloadPanel({
                 type="button"
                 disabled={!pptxResult}
                 onClick={() => setPreviewIdx(idx)}
-                aria-label={`Preview slide ${idx + 1}`}
+                aria-label={`Preview slide ${String(idx + 1).padStart(2, '0')}`}
                 className={`cursor-pointer rounded-md px-2 py-1 font-kalam text-[11.5px] font-bold tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                   idx === previewIdx
                     ? 'bg-[#C8FF00] text-[#081C1D]'

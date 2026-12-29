@@ -19,19 +19,15 @@ export function CookieConsentBanner({
   onNavigateFeature,
   onConsentChange,
 }: CookieConsentBannerProps) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? !readConsent() : false
+  );
   const [showPrefs, setShowPrefs] = useState(false);
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
+  const [analyticsEnabled, setAnalyticsEnabled] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? Boolean(readConsent()?.analytics) : false
+  );
 
   useEffect(() => {
-    const existing = readConsent();
-    if (!existing) {
-      setVisible(true);
-      setAnalyticsEnabled(false);
-    } else {
-      setAnalyticsEnabled(existing.analytics);
-    }
-
     return subscribeOpenCookiePreferences(() => {
       const latest = readConsent();
       setAnalyticsEnabled(latest?.analytics ?? false);
@@ -68,15 +64,15 @@ export function CookieConsentBanner({
   };
 
   return (
-    <AnimatePresence>
+    <AnimatePresence initial={false}>
       {visible && (
         <motion.aside
           role="region"
           aria-label="Cookie consent preferences"
-          initial={{ opacity: 0, y: 16 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
           className="fixed bottom-[5.25rem] left-3 right-3 z-30 md:bottom-6 md:left-6 md:right-auto md:max-w-[min(28rem,calc(100vw-20rem))]"
         >
           <div className="glass-surface-strong glass-accent-pink max-h-[calc(100dvh-6.5rem)] overflow-y-auto rounded-2xl border border-white/38 bg-gradient-to-br from-[#081C1D]/95 via-[#081C1D]/92 to-[#EC4186]/16 p-4 text-sm text-white shadow-[0_24px_56px_-14px_rgba(8,28,29,0.82),inset_0_1.5px_0_rgba(255,255,255,0.58)] backdrop-blur-2xl sm:p-5">
