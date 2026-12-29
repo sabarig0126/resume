@@ -1,67 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>/</loc>
+    <loc>https://sabari-resume.vercel.app/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>/achievements</loc>
+    <loc>https://sabari-resume.vercel.app/achievements</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/skills</loc>
+    <loc>https://sabari-resume.vercel.app/skills</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/certifications</loc>
+    <loc>https://sabari-resume.vercel.app/certifications</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/education</loc>
+    <loc>https://sabari-resume.vercel.app/education</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/projects</loc>
+    <loc>https://sabari-resume.vercel.app/projects</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>/resume</loc>
+    <loc>https://sabari-resume.vercel.app/resume</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/portfolio-deck</loc>
+    <loc>https://sabari-resume.vercel.app/portfolio-deck</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>/contact</loc>
+    <loc>https://sabari-resume.vercel.app/contact</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/privacy</loc>
+    <loc>https://sabari-resume.vercel.app/privacy</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>/terms</loc>
+    <loc>https://sabari-resume.vercel.app/terms</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>

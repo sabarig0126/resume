@@ -78,6 +78,26 @@ function isLocalHostname(host: string): boolean {
   );
 }
 
+const CANONICAL_PRODUCTION_URL = 'https://sabari-resume.vercel.app';
+
+function resolveSitemapBaseUrl(): string {
+  const envUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || '')
+    .replace(/[\r\n]/g, '')
+    .trim()
+    .replace(/\/+$/, '');
+  if (envUrl && /^https:\/\/[^\s"'<>]+$/i.test(envUrl)) {
+    try {
+      const parsed = new URL(envUrl);
+      if (!isLocalHostname(parsed.hostname)) {
+        return parsed.origin;
+      }
+    } catch {
+      // Fall back to canonical production URL
+    }
+  }
+  return CANONICAL_PRODUCTION_URL;
+}
+
 function resolveCanonicalBaseUrl(req: express.Request): string {
   const envUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || '')
     .replace(/[\r\n]/g, '')
@@ -85,7 +105,7 @@ function resolveCanonicalBaseUrl(req: express.Request): string {
     .replace(/\/+$/, '');
   if (envUrl && /^https?:\/\/[^\s"'<>]+$/i.test(envUrl)) return envUrl;
   const host = sanitizeHostHeader(req.get('host'));
-  if (!host) return '';
+  if (!host) return CANONICAL_PRODUCTION_URL;
   const proto = isLocalHostname(host) ? (req.protocol === 'https' ? 'https' : 'http') : 'https';
   return `${proto}://${host}`;
 }
@@ -265,19 +285,16 @@ async function startServer() {
 
   app.use(express.json({ limit: '96kb' }));
 
-  app.get('/robots.txt', (req, res) => {
-    const baseUrl = resolveCanonicalBaseUrl(req);
-    const sitemapUrl = baseUrl
-      ? `${baseUrl.replace(/[\r\n]/g, '')}/sitemap.xml`
-      : '/sitemap.xml';
+  app.get('/robots.txt', (_req, res) => {
+    const sitemapUrl = `${resolveSitemapBaseUrl()}/sitemap.xml`;
     res.type('text/plain; charset=utf-8');
     res.send(
       `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /404\n\nSitemap: ${sitemapUrl}\n`
     );
   });
 
-  app.get('/sitemap.xml', (req, res) => {
-    const baseUrl = resolveCanonicalBaseUrl(req);
+  app.get('/sitemap.xml', (_req, res) => {
+    const baseUrl = resolveSitemapBaseUrl();
     const urlEntries = SITEMAP_ROUTES.map(
       (entry) =>
         `  <url>\n    <loc>${escapeXml(`${baseUrl}${entry.path}`)}</loc>\n    <lastmod>${SITEMAP_LASTMOD}</lastmod>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`

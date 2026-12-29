@@ -527,19 +527,50 @@ async function main() {
     assert.match(manifestRes.headers.get('content-type') || '', /application\/manifest\+json/i);
   });
 
-  await runTest('/robots.txt and /sitemap.xml return valid content and sanitize malicious Host headers', async () => {
+  await runTest('/robots.txt and /sitemap.xml return valid absolute HTTPS URLs and sanitize malicious Host headers', async () => {
+    const expectedLocations = [
+      'https://sabari-resume.vercel.app/',
+      'https://sabari-resume.vercel.app/achievements',
+      'https://sabari-resume.vercel.app/skills',
+      'https://sabari-resume.vercel.app/certifications',
+      'https://sabari-resume.vercel.app/education',
+      'https://sabari-resume.vercel.app/projects',
+      'https://sabari-resume.vercel.app/resume',
+      'https://sabari-resume.vercel.app/portfolio-deck',
+      'https://sabari-resume.vercel.app/contact',
+      'https://sabari-resume.vercel.app/privacy',
+      'https://sabari-resume.vercel.app/terms',
+    ];
+
     const robots = await fetch(`${BASE_URL}/robots.txt`);
     assert.equal(robots.status, 200);
     const robotsTxt = await robots.text();
-    assert.ok(robotsTxt.includes('Sitemap:'));
+    assert.ok(robotsTxt.includes('Sitemap: https://sabari-resume.vercel.app/sitemap.xml'));
     assert.ok(robotsTxt.includes('Disallow: /404'));
+
+    const staticRobotsTxt = fs.readFileSync(path.join(ROOT, 'public', 'robots.txt'), 'utf8');
+    assert.ok(staticRobotsTxt.includes('Sitemap: https://sabari-resume.vercel.app/sitemap.xml'));
 
     const sitemap = await fetch(`${BASE_URL}/sitemap.xml`);
     assert.equal(sitemap.status, 200);
+    assert.match(sitemap.headers.get('content-type') || '', /application\/xml|text\/xml/i);
     const xml = await sitemap.text();
-    assert.ok(xml.includes('<urlset'));
-    assert.equal((xml.match(/<loc>/g) || []).length, 11);
+    assert.ok(xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+    const liveLocs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
+    assert.deepEqual(liveLocs, expectedLocations);
+    assert.equal(new Set(liveLocs).size, 11);
     assert.equal((xml.match(/<lastmod>/g) || []).length, 11);
+
+    const staticXml = fs.readFileSync(path.join(ROOT, 'public', 'sitemap.xml'), 'utf8');
+    const staticLocs = Array.from(staticXml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
+    assert.deepEqual(staticLocs, expectedLocations);
+
+    const distSitemapPath = path.join(ROOT, 'dist', 'sitemap.xml');
+    if (fs.existsSync(distSitemapPath)) {
+      const distXml = fs.readFileSync(distSitemapPath, 'utf8');
+      const distLocs = Array.from(distXml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
+      assert.deepEqual(distLocs, expectedLocations);
+    }
 
     const injectedSitemap = await rawHttpGet(
       '/sitemap.xml',

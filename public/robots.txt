@@ -3,5 +3,5 @@ Allow: /
 Disallow: /api/
 Disallow: /404
 
-Sitemap: /sitemap.xml
+Sitemap: https://sabari-resume.vercel.app/sitemap.xml
 
